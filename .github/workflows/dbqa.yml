@@ -1,0 +1,61 @@
+name: DB QA Matrix
+
+on:
+  pull_request:
+    paths:
+      - "backend/**"
+      - "pytest.ini"
+      - "backend/requirements-dev.txt"
+      - ".github/workflows/dbqa.yml"
+
+jobs:
+  db-qa:
+    name: DB QA (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [sqlite-only, mysql-mocked]
+
+    env:
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PYTHONPATH: backend/app
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+          pip install -r backend/requirements-dev.txt
+
+      - name: Configure database mode
+        run: |
+          if [ "${{ matrix.target }}" = "sqlite-only" ]; then
+            echo "DB_PROVIDER=sqlite" >> "$GITHUB_ENV"
+            echo "DATABASE_URL=sqlite+aiosqlite:///:memory:" >> "$GITHUB_ENV"
+          else
+            echo "DB_PROVIDER=mysql" >> "$GITHUB_ENV"
+            echo "MYSQL_HOST=localhost" >> "$GITHUB_ENV"
+            echo "MYSQL_PORT=3306" >> "$GITHUB_ENV"
+            echo "MYSQL_DATABASE=arboris" >> "$GITHUB_ENV"
+            echo "MYSQL_USER=arboris" >> "$GITHUB_ENV"
+            echo "MYSQL_PASSWORD=ChangeMe_Password123" >> "$GITHUB_ENV"
+            echo "DATABASE_URL=" >> "$GITHUB_ENV"
+          fi
+
+      - name: Run DB health matrix tests
+        run: pytest --no-cov backend/tests/test_db_health_matrix.py -q
+
+      - name: Run DB QA tests
+        run: pytest backend/tests -q
