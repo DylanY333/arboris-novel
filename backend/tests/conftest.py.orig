@@ -1,0 +1,46 @@
+from __future__ import annotations
+
+import asyncio
+import sys
+from pathlib import Path
+
+import pytest
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+BACKEND_DIR = ROOT_DIR / "backend"
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.append(str(BACKEND_DIR))
+
+from app.db.base import Base
+
+
+@pytest.fixture(scope="session")
+def event_loop():
+    loop = asyncio.new_event_loop()
+    yield loop
+    loop.close()
+
+
+async def _create_schema(engine):
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+
+
+@pytest.fixture(scope="session")
+def async_engine(event_loop):
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:", future=True)
+    event_loop.run_until_complete(_create_schema(engine))
+    yield engine
+    event_loop.run_until_complete(engine.dispose())
+
+
+@pytest.fixture()
+def db_session(async_engine, event_loop):
+    async_session = async_sessionmaker(async_engine, expire_on_commit=False, class_=AsyncSession)
+    session = async_session()
+    try:
+        yield session
+    finally:
+        event_loop.run_until_complete(session.rollback())
+        event_loop.run_until_complete(session.close())
