@@ -81,6 +81,7 @@
 - `openspec/specs/worldbook/universe_pack_data_flow_spec.md`
 - `openspec/specs/rag/ranking_surface_analyzer_spec.md`
 - openspec/specs/qa/multi_db_health_matrix_spec.md - Multi-DB Health Matrix Spec v1 — 定義多 DB Provider 健康檢查矩陣與輸出格式（與 unified drift/health report schema 相容，severity scale frozen）
+- openspec/specs/workflow/scenario_history_spec.md - Scenario History SSOT; read-only governance over payload_v3/orchestrator_context references
 
 ## Domain Context
 [Add domain-specific knowledge that AI assistants need to understand]
