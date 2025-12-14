@@ -81,6 +81,7 @@ class StoryAutoRagService:
         auto_rag: AutoRagResult,
         world_context: Optional[WorldbookContextResponse] = None,
     ) -> StoryEnginePayloadV3:
+        # NOTE: pure builder; caller controls request-scope caching
         template_context = self._normalize_template(auto_rag.response.template)
         pattern_feature_context = self._build_pattern_feature_context(
             ce_signals=auto_rag.ce_signals,

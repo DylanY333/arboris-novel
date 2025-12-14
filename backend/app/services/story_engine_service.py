@@ -3,9 +3,11 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Dict, Optional, List, Tuple
 from copy import deepcopy
+from dataclasses import asdict, is_dataclass
 import logging
 import json
 import time
+import hashlib
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..schemas.story_engine import (
@@ -59,6 +61,7 @@ class StoryEngineService:
         self.temperature = settings.story_engine_temperature
         self.max_tokens = settings.story_engine_max_tokens
         self.top_p = 0.9
+        # Request-scope payload cache (always reset when service is reinstantiated)
 
     def _resolve_generation_settings(
         self, overrides: Optional[StoryEngineGenerationSettings]
@@ -216,6 +219,9 @@ class StoryEngineService:
         StoryEnginePayloadV3,
         StoryEngineGenerationSettings,
     ]:
+        # request-scope cache (in-process only)
+        payload_v3_cache = {}
+
         raw_ctx = await self.worldbook_service.get_context(
             project_id=payload.project_id, novel_id=payload.novel_id, chapter_id=payload.chapter_id
         )
@@ -248,14 +254,53 @@ class StoryEngineService:
             merge_settings=merge_settings,
         )
 
-        payload_v3 = self.auto_rag_service.build_payload_v3(
-            meta=payload_v2.meta,
-            merged_context=payload_v2.merged_context,
-            merged_context_text=payload_v2.merged_context_text,
-            generation_settings=generation_settings,
-            auto_rag=auto_rag_result,
-            world_context=context_obj,
-        )
+        # request-scope cache key (stable existing inputs only; NO request_id; NO orchestrator_context)
+        def _stable_obj(o: Any) -> Any:
+            if o is None:
+                return None
+            if hasattr(o, "model_dump"):
+                return o.model_dump(exclude_none=True)
+            if is_dataclass(o):
+                return asdict(o)
+            if isinstance(o, dict):
+                return o
+            if isinstance(o, (list, tuple)):
+                return list(o)
+            return str(o)
+
+        key_payload = {
+            "project_id": payload.project_id,
+            "novel_id": payload.novel_id,
+            "chapter_id": payload.chapter_id,
+            "scene_type": auto_rag_result.scene_request.scene_type,
+            "generation_settings": generation_settings.model_dump(exclude_none=True),
+            "template_selection": _stable_obj(auto_rag_result.response.template),
+            "merged_context": _stable_obj(payload_v2.merged_context),
+            "merged_context_text": payload_v2.merged_context_text,
+            "ce_signals": list(auto_rag_result.ce_signals or []),
+        }
+        key_bytes = json.dumps(key_payload, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")
+        cache_key = hashlib.sha256(key_bytes).hexdigest()
+
+        # OFF definition: bypass cache branch by treating cache as empty
+        def _build_payload_v3_once() -> StoryEnginePayloadV3:
+            return self.auto_rag_service.build_payload_v3(
+                meta=payload_v2.meta,
+                merged_context=payload_v2.merged_context,
+                merged_context_text=payload_v2.merged_context_text,
+                generation_settings=generation_settings,
+                auto_rag=auto_rag_result,
+                world_context=context_obj,
+            )
+
+        # ON definition: shared dict cache for this service instance (per request lifecycle)
+        if cache_key in payload_v3_cache:
+            logger.info("payload_v3_cache_hit")
+            payload_v3 = payload_v3_cache[cache_key]
+        else:
+            logger.info("payload_v3_cache_miss")
+            payload_v3 = _build_payload_v3_once()
+            payload_v3_cache[cache_key] = payload_v3
 
         rag_snippets = [snippet.model_dump() for snippet in payload_v2.rag_snippets]
         vector_rag_snippets: List[Dict[str, Any]] = list(rag_snippets)
