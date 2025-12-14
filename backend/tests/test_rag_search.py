@@ -1,15 +1,14 @@
 from __future__ import annotations
 
-import asyncio
-
-from httpx import AsyncClient
+from httpx import ASGITransport, AsyncClient
 
 
-def test_rag_search_returns_hit(api_test_app):
+def test_rag_search_returns_hit(event_loop, api_test_app):
     app = api_test_app["app"]
 
     async def _run_search():
-        async with AsyncClient(app=app, base_url="http://testserver") as client:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://testserver") as client:
             ingest_payload = [
                 {
                     "id": "doc-search",
@@ -26,7 +25,7 @@ def test_rag_search_returns_hit(api_test_app):
                 json={"query": "hero journey", "project_id": "default", "top_k": 5},
             )
 
-    search_resp = asyncio.run(_run_search())
+    search_resp = event_loop.run_until_complete(_run_search())
     assert search_resp.status_code == 200
     data = search_resp.json()
 

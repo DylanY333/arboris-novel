@@ -38,13 +38,13 @@ def test_normalize_weapon_markdown() -> None:
     """
 
     entities = normalize(weapon_md)
-    weapon = _pick(entities, "weapon")
+    weapon = _pick(entities, "item")
 
-    _assert_valid_entity(weapon, "weapon")
-    assert weapon.tags and "domain:weapon" in weapon.tags
+    _assert_valid_entity(weapon, "item")
+    assert weapon.tags and "item:weapon" in weapon.tags
     ce_signals = weapon.data.get("ce_signals") or {}
     assert ce_signals.get("hook")
-    assert any(rel.get("relation_type") == "member-of" for rel in weapon.data.get("relations") or [])
+    assert any(rel.get("relation_type") == "belongs_to" for rel in weapon.data.get("relations") or [])
 
 
 def test_normalize_building_json() -> None:
@@ -59,12 +59,12 @@ def test_normalize_building_json() -> None:
     }
 
     entities = normalize(building_json)
-    building = _pick(entities, "building")
+    building = _pick(entities, "location")
 
-    _assert_valid_entity(building, "building")
+    _assert_valid_entity(building, "location")
     relations = building.data.get("relations") or []
-    assert any(rel.get("relation_type") == "located-in" and rel.get("target_id") == "glacial-harbor" for rel in relations)
-    assert any(rel.get("relation_type") == "member-of" for rel in relations)
+    assert any(rel.get("relation_type") == "located_in" and rel.get("target_id") == "glacial-harbor" for rel in relations)
+    assert any(rel.get("relation_type") == "belongs_to" for rel in relations)
 
 
 def test_normalize_religion_conflict() -> None:
@@ -77,11 +77,11 @@ def test_normalize_religion_conflict() -> None:
     ]
 
     entities = normalize(religion_payload)
-    religion = _pick(entities, "religion")
+    religion = _pick(entities, "faction")
 
-    _assert_valid_entity(religion, "religion")
-    assert religion.tags and "domain:religion" in religion.tags
+    _assert_valid_entity(religion, "faction")
+    assert religion.tags and "faction:religion" in religion.tags
     ce_signals = religion.data.get("ce_signals") or {}
     assert "conflict" in ce_signals
     relations = religion.data.get("relations") or []
-    assert any(rel.get("relation_type") == "hostile-to" for rel in relations)
+    assert any(rel.get("relation_type") == "enemy_of" for rel in relations)

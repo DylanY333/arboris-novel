@@ -1,12 +1,9 @@
 from __future__ import annotations
 
-import asyncio
-
-import pytest
-from httpx import AsyncClient
+from httpx import ASGITransport, AsyncClient
 
 
-def test_rag_ingest_minimal_flow(api_test_app):
+def test_rag_ingest_minimal_flow(event_loop, api_test_app):
     app = api_test_app["app"]
     vector_store = api_test_app["vector_store"]
     payload = [
@@ -18,11 +15,12 @@ def test_rag_ingest_minimal_flow(api_test_app):
     ]
 
     async def _run():
-        async with AsyncClient(app=app, base_url="http://testserver") as client:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://testserver") as client:
             response = await client.post("/api/rag/ingest", json=payload)
         return response
 
-    response = asyncio.run(_run())
+    response = event_loop.run_until_complete(_run())
     assert response.status_code == 200
     body = response.json()
 

@@ -19,6 +19,12 @@ os.environ.setdefault("DB_PROVIDER", "sqlite")
 os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///:memory:")
 os.environ.setdefault("VECTOR_DB_URL", "")
 
+
+@pytest.fixture(scope="session")
+def anyio_backend():
+    # Keep async backend explicit and stable across environments.
+    return "asyncio"
+
 ROOT_DIR = Path(__file__).resolve().parents[2]
 BACKEND_DIR = ROOT_DIR / "backend"
 if str(BACKEND_DIR) not in sys.path:

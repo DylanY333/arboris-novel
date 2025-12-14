@@ -3,7 +3,7 @@ from __future__ import annotations
 import fastapi
 import pytest
 from fastapi import FastAPI
-from httpx import AsyncClient
+from httpx import ASGITransport, AsyncClient
 
 # FastAPI < 0.110 不支持 APIRouter.response_model_exclude_none，沿用既有測試補丁。
 _orig_apirouter_init = fastapi.APIRouter.__init__
@@ -39,7 +39,7 @@ class DummyVectorStore:
 
 
 @pytest.fixture
-async def rag_debug_client(monkeypatch) -> tuple[AsyncClient, DummyVectorStore, RagEngineService]:
+def rag_debug_client(event_loop, monkeypatch) -> tuple[AsyncClient, DummyVectorStore, RagEngineService]:
     vector_store = DummyVectorStore()
     embedding_service = DummyEmbeddingService()
     monkeypatch.setattr(rag_engine, "_shared_vector_store", vector_store)
@@ -67,15 +67,20 @@ async def rag_debug_client(monkeypatch) -> tuple[AsyncClient, DummyVectorStore, 
     app.dependency_overrides[rag_engine.get_current_user] = _user_override
     app.dependency_overrides[rag_engine.get_service] = _service_override
 
-    async with AsyncClient(app=app, base_url="http://testserver") as client:
+    transport = ASGITransport(app=app)
+    client = AsyncClient(transport=transport, base_url="http://testserver")
+    try:
         yield client, vector_store, rag_service
+    finally:
+        event_loop.run_until_complete(client.aclose())
 
 
-@pytest.mark.anyio
-async def test_search_debug_empty_query_returns_empty_hits(rag_debug_client) -> None:
+def test_search_debug_empty_query_returns_empty_hits(event_loop, rag_debug_client) -> None:
     client, vector_store, _ = rag_debug_client
 
-    resp = await client.post("/api/rag/search/debug", json={"query": "   ", "top_k": 5})
+    resp = event_loop.run_until_complete(
+        client.post("/api/rag/search/debug", json={"query": "   ", "top_k": 5})
+    )
     assert resp.status_code == 200
     data = resp.json()
 
@@ -89,8 +94,7 @@ async def test_search_debug_empty_query_returns_empty_hits(rag_debug_client) -> 
     assert not vector_store.search_calls
 
 
-@pytest.mark.anyio
-async def test_search_debug_single_hit_breakdown(rag_debug_client) -> None:
+def test_search_debug_single_hit_breakdown(event_loop, rag_debug_client) -> None:
     client, vector_store, service = rag_debug_client
     vector_store.next_hits = [
         VectorSearchHit(
@@ -106,9 +110,11 @@ async def test_search_debug_single_hit_breakdown(rag_debug_client) -> None:
         )
     ]
 
-    resp = await client.post(
-        "/api/rag/search/debug",
-        json={"query": "修仙 靈根", "project_id": "default", "top_k": 3},
+    resp = event_loop.run_until_complete(
+        client.post(
+            "/api/rag/search/debug",
+            json={"query": "修仙 靈根", "project_id": "default", "top_k": 3},
+        )
     )
     assert resp.status_code == 200
     body = resp.json()
@@ -129,8 +135,7 @@ async def test_search_debug_single_hit_breakdown(rag_debug_client) -> None:
     assert breakdown["hybrid_score"] == pytest.approx(0.9)
 
 
-@pytest.mark.anyio
-async def test_search_debug_matched_terms_positions(rag_debug_client) -> None:
+def test_search_debug_matched_terms_positions(event_loop, rag_debug_client) -> None:
     client, vector_store, _ = rag_debug_client
     vector_store.next_hits = [
         VectorSearchHit(
@@ -146,9 +151,11 @@ async def test_search_debug_matched_terms_positions(rag_debug_client) -> None:
         )
     ]
 
-    resp = await client.post(
-        "/api/rag/search/debug",
-        json={"query": "修仙", "project_id": "default", "top_k": 2},
+    resp = event_loop.run_until_complete(
+        client.post(
+            "/api/rag/search/debug",
+            json={"query": "修仙", "project_id": "default", "top_k": 2},
+        )
     )
     assert resp.status_code == 200
     hit = resp.json()["hits"][0]

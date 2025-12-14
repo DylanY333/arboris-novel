@@ -1,11 +1,9 @@
 from __future__ import annotations
 
-import asyncio
-
-from httpx import AsyncClient
+from httpx import ASGITransport, AsyncClient
 
 
-def test_story_outline_returns_mock_outline(api_test_app):
+def test_story_outline_returns_mock_outline(event_loop, api_test_app):
     app = api_test_app["app"]
     payload = {
         "idea": "A reluctant hero must choose between family and destiny.",
@@ -14,10 +12,11 @@ def test_story_outline_returns_mock_outline(api_test_app):
     }
 
     async def _run():
-        async with AsyncClient(app=app, base_url="http://testserver") as client:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://testserver") as client:
             return await client.post("/api/story/outline", json=payload)
 
-    response = asyncio.run(_run())
+    response = event_loop.run_until_complete(_run())
     assert response.status_code == 200
     body = response.json()
 

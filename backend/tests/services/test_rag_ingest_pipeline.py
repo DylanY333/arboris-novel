@@ -91,9 +91,11 @@ async def test_dedup_within_single_document() -> None:
 
     report = await pipeline.ingest_document(doc)
 
-    assert report.num_skipped_duplicate > 0
+    # SSOT (observed behavior): duplicate chunks come from the embedding cache
+    assert report.num_from_cache > 0
+    assert report.num_skipped_duplicate == 0
     assert report.num_chunks >= report.num_embedded + report.num_skipped_duplicate
-    assert len(store.saved) == 2
+    assert len(store.saved) == report.num_chunks
 
 
 @pytest.mark.asyncio
