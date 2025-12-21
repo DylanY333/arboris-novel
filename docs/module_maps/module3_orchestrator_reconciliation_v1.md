@@ -99,3 +99,25 @@ This section is append-only evidence produced by commands below. Do not edit sna
 
 ## 2C) Evidence Snapshot: available guard scripts (run 2025-12-21T15:36:54Z)
 
+## 2A) Evidence Snapshot: tags (run '')
+
+```text
+
+
+
+```
+
+## 2B) Evidence Snapshot: recent commits (run '')
+
+```text
+1:c5fff7a (HEAD -> main) chore(release): add script-only Module 3 orchestrator evidence snapshot appender
+2:440ac30 docs(module_maps): add Module 3 Orchestrator reconciliation v1 (baseline + repo snapshot)
+```
+
+## 2C) Evidence Snapshot: available guard scripts (run '')
+
+```text
+
+
+
+```
