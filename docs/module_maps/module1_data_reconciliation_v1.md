@@ -151,3 +151,21 @@ Rules:
 ### Guard scripts present (ns_rag/ns_ingest/ns_wb/ns_qa_db)
 ```text
 ```
+
+## Evidence Snapshot (Module 1) v3 run 2025-12-21T17:25:26Z
+
+> REPAIR NOTICE: Prior snapshots may contain malformed fences due to earlier snapshot script bugs.
+> Those older blocks are preserved (append-only policy) but MUST be treated as non-authoritative.
+> Use v3 and later blocks only.
+
+### Tags (Data layer related)
+```text
+```
+
+### Recent commits (Data layer keywords)
+```text
+```
+
+### Guard scripts present (ns_rag/ns_ingest/ns_wb/ns_qa_db)
+```text
+```
