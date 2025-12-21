@@ -4,7 +4,6 @@ set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 
-# Shared hard checks (main + clean) via helper lib
 # shellcheck disable=SC1091
 source "scripts/release/_lib_release.sh"
 require_on_main
@@ -17,24 +16,21 @@ TS="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
 
 {
   echo
-  echo "## Evidence Snapshot (Module 1) run ${TS}"
+  echo "## Evidence Snapshot (Module 1) v2 run ${TS}"
   echo
   echo "### Tags (Data layer related)"
   echo '```text'
-  git tag --list "NS-RAG-*"   | sort || true
-  git tag --list "NS-INGEST-*"| sort || true
-  git tag --list "NS-WB-*"    | sort || true
-  git tag --list "NS-QA-DB-*" | sort || true
-  git tag --list "NS-CHAR-*"  | sort || true
+  git tag --list "NS-RAG-*"    | sort || true
+  git tag --list "NS-INGEST-*" | sort || true
+  git tag --list "NS-WB-*"     | sort || true
+  git tag --list "NS-QA-DB-*"  | sort || true
+  git tag --list "NS-CHAR-*"   | sort || true
   echo '```'
-
   echo
   echo "### Recent commits (Data layer keywords)"
   echo '```text'
-  git --no-pager log --oneline --decorate -n 400 | \
-    rg -n "NS-RAG-|NS-INGEST-|NS-WB-|NS-QA-DB-|NS-CHAR-|EmbeddingService|VectorStore|RagEngine|IngestPipeline|Worldbook|DBQA|Ranking Surface|Trace Debug" || true
+  git --no-pager log --oneline --decorate -n 400 | rg -n "NS-RAG-|NS-INGEST-|NS-WB-|NS-QA-DB-|NS-CHAR-|EmbeddingService|VectorStore|RagEngine|IngestPipeline|Worldbook|DBQA|Ranking Surface|Trace Debug" || true
   echo '```'
-
   echo
   echo "### Guard scripts present (ns_rag/ns_ingest/ns_wb/ns_qa_db)"
   echo '```text'
@@ -45,5 +41,5 @@ TS="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
   echo '```'
 } >> "$DOC"
 
-echo "OK: appended snapshot to $DOC"
+echo "OK: appended v2 snapshot to $DOC"
 exit 0
