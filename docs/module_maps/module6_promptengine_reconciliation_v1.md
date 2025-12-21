@@ -52,7 +52,19 @@ Goal:
 
 ## 2) Repo-Verified Reality (Corrections from Evidence)
 
-Status: NOT RECONCILED YET (evidence required)
+Status: PARTIALLY RECONCILED (evidence incomplete)
+
+Evidence snapshot (from main, 2025-12-21):
+- Tags (NS-PE-*): NONE
+- Guard scripts (scripts/guards/ns_pe_*): NONE
+- Commits mentioning PromptEngine/NS-PE:
+  - dddf8cf docs: finalize SSOT for NS-PE-GOLDEN-001 (PromptEngine Golden v1)
+
+Implication:
+- Baseline tasks (NS-PE-001 / NS-PE-002 / NS-PE-010 etc.) cannot be promoted/demoted using repo evidence yet (no tags/guards found).
+- Repo shows an additional task not present in baseline: NS-PE-GOLDEN-001.
+  This is "commit-only evidence" until a tag + guard entrypoint exists.
+
 
 When reconciling, only promote a task status if BOTH are true:
 - A tag exists on main (e.g., NS-PE-XXX-Impl-vY)
@@ -83,6 +95,7 @@ Corrections to record here:
 | P4 | NS-PE-003 | Backlog | TBD | TBD |
 | P4 | NS-PE-004 | Backlog | TBD | TBD |
 | P4 | NS-PE-005 | Backlog/Optional | TBD | TBD |
+| Extra | NS-PE-GOLDEN-001 | (not in baseline) | commit dddf8cf | TBD (needs tag+guard) |
 
 ---
 
