@@ -45,6 +45,9 @@ mkdir -p "artifacts/release/${TASK_ID}_${TS}"
 echo
 echo "=== PRE-GUARD ==="
 bash "$GUARD" | tee "artifacts/release/${TASK_ID}_${TS}/pre_guard.stdout.txt"
+GUARD_EXIT=$?
+echo "guard_exit=$GUARD_EXIT"
+if [[ "$GUARD_EXIT" -ne 0 ]]; then echo "FAIL: guard exit=$GUARD_EXIT"; exit "$GUARD_EXIT"; fi
 pre_exit="${PIPESTATUS[0]}"
 echo "pre_exit=$pre_exit" | tee "artifacts/release/${TASK_ID}_${TS}/pre_guard.exit.txt"
 if [[ "$pre_exit" != "0" ]]; then
@@ -82,6 +85,42 @@ echo "=== DELETE BRANCH ==="
 git branch -D "$CUR_BRANCH"
 
 echo
+
+echo
+echo "=== WORKLOG: append freeze record ==="
+LOG="docs/worklog/freeze_log.md"
+mkdir -p "$(dirname "$LOG")"
+
+# HARD-CHECKS (before worklog append)
+if [[ "${GUARD_EXIT:-1}" -ne 0 ]]; then
+  echo "FAIL: guard_exit=${GUARD_EXIT:-unknown}"
+  exit "${GUARD_EXIT:-1}"
+fi
+echo "OK: guard exit=0"
+
+if ! git rev-parse -q --verify "refs/tags/${TASK_ID}" >/dev/null; then
+  echo "FAIL: tag missing: ${TASK_ID}"
+  exit 1
+fi
+echo "OK: tag exists: ${TASK_ID}"
+
+# ensure main is checked out & clean before logging
+git checkout -q main
+if [[ -n "$(git status --porcelain)" ]]; then
+  echo "FAIL: main not clean"
+  git status --porcelain
+  exit 1
+fi
+echo "OK: main clean"
+
+MAIN_SHA="$(git rev-parse --short main)"
+TAG_SHA="$(git rev-list -n 1 "${TASK_ID}" | cut -c1-7)"
+TS="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+
+printf "%s	%s	%s	%s	%s
+" "$TS" "$TASK_ID" "$GUARD" "$MAIN_SHA" "$TAG_SHA" >> "$LOG"
+echo "OK: appended to $LOG"
+
 echo "=== DONE ==="
 echo "task=$TASK_ID"
 echo "guard=$GUARD"
