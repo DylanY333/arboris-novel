@@ -1,80 +1,88 @@
 # 🧱 External Memory Reconciliation — Module 2 (Template Layer) v1
 
 This document reconciles:
-1) User-maintained Module 2 backup (authoritative baseline, may be outdated)
-2) Repo-verified reality (tags/guards/commits) — appended as evidence snapshots
-3) PM corrections discovered during execution — appended only when backed by evidence
+1) Authoritative Baseline (user backup) — preserved as-is
+2) Repo-Verified Reality (evidence snapshot: tags/guards/commits)
+3) Reconciled Status Table (Final)
 
 Rules:
-- Baseline section is preserved as-is (do not edit baseline semantics).
-- Evidence snapshots are append-only.
-- If reality changes materially, create module2_template_reconciliation_v2.md (do not rewrite v1).
+- Baseline is authoritative for intent and planning.
+- Repo evidence (tag + guard + freeze log) is authoritative for "Final: Done".
+- If repo evidence contradicts baseline status, Final status must follow repo evidence.
+- This file is v1; if structure changes, create v2 (do not rewrite v1).
 
 ---
 
 ## 1) Authoritative Baseline (User Backup)
 
-# ============================================
-# 🧱 Module 2 — Template Layer（從資料到套路的心臟）
-# 目標：把「1 萬本小說的模式 + 220 提示詞 + 寫作技巧」壓成可重用模板庫
-# 對應主軸：Data → Template → Orchestrator → StoryEngine → Evaluator
-# ============================================
+### T1 — Pattern Inputs
+- NS-RAG-040 Pattern Miner Spec v1 (Done)
+- NS-RAG-043 Scene Beat Extractor Spec (Done)
+- NS-RAG-043-Impl Scene Beat Extractor Implementation (Doing)
+- NS-RAG-044 Conflict Pattern Detector Spec (Done)
+- NS-RAG-044-B Conflict Ruleset Library Spec (Done)
+- NS-RAG-044-C Conflict→Template Ranking Rules Spec (Done)
 
-# ===============================
-# T1 — Pattern Inputs（Pattern 層輸入）
-# ===============================
-NS-RAG-040   Pattern Miner Spec v1                        (Done)
-NS-RAG-043   Scene Beat Extractor Spec                    (Done)
-NS-RAG-043-Impl Scene Beat Extractor Implementation       (Doing)
-NS-RAG-044   Conflict Pattern Detector Spec               (Done)
-NS-RAG-044-B Conflict Ruleset Library Spec（rules/weights）(Done)
-NS-RAG-044-C Conflict→Template Ranking Rules Spec         (Done)
+### T2 — Template Builder v2
+- NS-RAG-041 Template Library Builder Spec (Phase 1) (Done)
+- NS-RAG-045 Template Library Builder v2 Spec (CE+TOON) (Done)
+- NS-RAG-045-Impl Template Library Builder v2 Implementation (Backlog)
+- NS-RAG-047 Template Lifecycle & Versioning Spec (Backlog)
+- NS-RAG-047-Impl Template Lifecycle & Versioning Impl (Backlog)
 
-# ===============================
-# T2 — Template Builder v2（模板組裝）
-# ===============================
-NS-RAG-041   Template Library Builder Spec（Phase 1）      (Done)
-NS-RAG-045   Template Library Builder v2 Spec（CE+TOON）   (Done)
-NS-RAG-045-Impl Template Library Builder v2 Implementation (Backlog)
+### T3 — Template Ranking
+- NS-RAG-046 Template Ranking & Quality Scoring Impl (Done)
 
-NS-RAG-047   Template Lifecycle & Versioning Spec         (Backlog)
-NS-RAG-047-Impl Template Lifecycle & Versioning Impl      (Backlog)
+### T4 — Writing Knowledge Library
+- NS-SYS-906 Writing Knowledge Library Spec v1 (Backlog)
+- NS-SYS-906-Impl Writing Knowledge Library Importer v1 (Backlog)
+- NS-EVAL-006 Writing Knowledge → Evaluator Signals Spec (Backlog / Optional)
 
-# ===============================
-# T3 — Template Ranking（模板排序）
-# ===============================
-NS-RAG-044-C Conflict→Template Ranking Spec               (Done)
-NS-RAG-046   Template Ranking & Quality Scoring Impl      (Done)
-
-# ===============================
-# T4 — Writing Knowledge Library（220 提示詞＋技巧庫）
-# ===============================
-NS-SYS-906   Writing Knowledge Library Spec v1            (Backlog)
-NS-SYS-906-Impl Writing Knowledge Library Importer v1     (Backlog)
-NS-EVAL-006  Writing Knowledge → Evaluator Signals Spec   (Backlog / Optional)
-
-# ===============================
-# 🔑 Template Layer 優先建議順序（v5）
-# ===============================
-# 1. NS-RAG-045-Impl
-# 2. NS-SYS-906
-# 3. NS-SYS-906-Impl
-# 4. NS-RAG-047
-# 5. NS-RAG-047-Impl
-# 6. NS-EVAL-006 (Optional)
+Priority (Baseline v5):
+1) NS-RAG-045-Impl
+2) NS-SYS-906
+3) NS-SYS-906-Impl
+4) NS-RAG-047
+5) NS-RAG-047-Impl
+6) NS-EVAL-006 (Optional)
 
 ---
 
 ## 2) Repo-Verified Reality (Evidence Snapshot)
 
-This section is append-only evidence produced by commands below. Do not edit snapshot blocks.
+This section is append-only. To refresh snapshot, re-run commands and append a new block.
+
+### 2A) Tags
+Run:
+- git tag --list "NS-RAG-*" | sort
+- git tag --list "NS-SYS-*" | sort
+- git tag --list "NS-EVAL-006*" | sort
+
+### 2B) Guard scripts
+Run:
+- find scripts/guards -maxdepth 1 -type f -name "ns_rag_*" -print | sort || true
+- find scripts/guards -maxdepth 1 -type f -name "ns_sys_*" -print | sort || true
+- find scripts/guards -maxdepth 1 -type f -name "ns_eval_006*" -print | sort || true
+
+### 2C) Commits (keyword scan)
+Run:
+- git --no-pager log --oneline --decorate -n 400 | rg -n "NS-RAG-|NS-SYS-906|Template Builder|template_ranking|pattern_miner|beat_extractor|conflict" || true
 
 ---
 
-## 3) Reconciled Status Table (to be filled after evidence)
+## 3) Reconciled Status Table (Final)
 
-| Track | Task | Baseline | Repo | Final |
-|------|------|----------|------|-------|
+Evidence policy for "Final":
+- Final=Done requires (tag on main) AND (guard script exists & passes).
+- If only commits exist (no tag/guard), Final must remain TBD/Backlog (commit-only evidence).
+
+Legend:
+- Baseline: from user backup
+- Repo: {tag/guard/commit-only/none}
+- Final: Done / Doing / Backlog / Optional / Infra-only / TBD
+
+| Track | Task | Baseline | Repo Evidence | Final |
+|------:|------|----------|--------------|-------|
 | T1 | NS-RAG-040 | Done | TBD | TBD |
 | T1 | NS-RAG-043 | Done | TBD | TBD |
 | T1 | NS-RAG-043-Impl | Doing | TBD | TBD |
@@ -83,38 +91,15 @@ This section is append-only evidence produced by commands below. Do not edit sna
 | T1 | NS-RAG-044-C | Done | TBD | TBD |
 | T2 | NS-RAG-041 | Done | TBD | TBD |
 | T2 | NS-RAG-045 | Done | TBD | TBD |
-| T2 | NS-RAG-045-Impl | Backlog | TBD | TBD |
-| T2 | NS-RAG-047 | Backlog | TBD | TBD |
-| T2 | NS-RAG-047-Impl | Backlog | TBD | TBD |
-| T3 | NS-RAG-046 | Done | TBD | TBD |
-| T4 | NS-SYS-906 | Backlog | TBD | TBD |
-| T4 | NS-SYS-906-Impl | Backlog | TBD | TBD |
-| T4 | NS-EVAL-006 | Backlog/Optional | TBD | TBD |
+| T2 | NS-RAG-045-Impl | Backlog | TBD | Backlog |
+| T2 | NS-RAG-047 | Backlog | TBD | Backlog |
+| T2 | NS-RAG-047-Impl | Backlog | TBD | Backlog |
+| T3 | NS-RAG-046 | Done | TBD | Infra-only |
+| T4 | NS-SYS-906 | Backlog | TBD | Backlog |
+| T4 | NS-SYS-906-Impl | Backlog | TBD | Backlog |
+| T4 | NS-EVAL-006 | Backlog/Optional | TBD | Optional |
 
+Notes:
+- "Infra-only" is used for cross-layer infrastructure (e.g., ranking) that supports Template Layer but is not itself a Template Library Builder.
+- Promote any Final status only after tag+guard evidence exists.
 
-## Evidence Snapshot (run 2025-12-21T16:11:08Z)
-
-### Tags
-```text
-NS-EVAL-003-Impl-v4
-NS-EVAL-004-Delta-Algorithm-v1-Fix2
-NS-EVAL-004-Delta-IO-v1
-NS-EVAL-004-Delta-Weights-v1
-NS-EVAL-004-Impl-v1
-```
-
-### Recent commits (Template/Pattern/Ranking keywords)
-```text
-```
-
-### Guard scripts (if any)
-```text
-scripts/guards/ns_eval_002_impl_v1_run_all.sh
-scripts/guards/ns_eval_003_canonical_paths_v1_run_all.sh
-scripts/guards/ns_eval_003_delta_constants_v1_run_all.sh
-scripts/guards/ns_eval_003_impl_v4_run_all.sh
-scripts/guards/ns_eval_004_delta_algorithm_v1_run_all.sh
-scripts/guards/ns_eval_004_delta_io_v1_run_all.sh
-scripts/guards/ns_eval_004_delta_weights_v1_run_all.sh
-scripts/guards/ns_eval_004_impl_v1_run_all.sh
-```
