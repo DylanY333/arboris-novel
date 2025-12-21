@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "=== NS-EVAL-004-Impl-v1 | RUN_ALL (script-only evidence) ==="
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+echo "root=$ROOT"
+
+echo
+echo "=== EVD-0 workspace status (porcelain) ==="
+git status --porcelain
+
+echo
+echo "=== EVD-0 scope guard (ONLY these files may be changed) ==="
+ALLOWED=(
+  "backend/app/services/evaluator/scene_quality_predictor_v1.py"
+  "backend/tests/evaluator/test_scene_quality_predictor_v1.py"
+  "scripts/guards/ns_eval_004_impl_v1_run_all.sh"
+)
+changed="$(git status --porcelain | awk '{print $2}' | sort -u)"
+bad=()
+while IFS= read -r f; do
+  [[ -z "$f" ]] && continue
+  ok=0
+  for a in "${ALLOWED[@]}"; do
+    [[ "$f" == "$a" ]] && ok=1
+  done
+  [[ $ok -eq 0 ]] && bad+=("$f")
+done <<< "$changed"
+
+echo "changed:"
+if [[ -z "$changed" ]]; then
+  echo "  (none)"
+else
+  echo "$changed" | sed 's/^/  - /'
+fi
+
+if [[ ${#bad[@]} -ne 0 ]]; then
+  echo "BAD: files outside scope detected:"
+  printf "  - %s\n" "${bad[@]}"
+  exit 1
+fi
+echo "OK: scope clean"
+
+echo
+echo "=== EVD-1 SSOT existence ==="
+for f in \
+  openspec/specs/eval/scene_quality_predictor_inputs_v1.md \
+  openspec/specs/eval/scene_quality_predictor_outputs_v1.md \
+  openspec/specs/eval/scene_quality_predictor_rules_v1.md \
+  openspec/specs/eval/scene_quality_predictor_weights_v1.md \
+  openspec/specs/eval/scene_quality_predictor_algorithm_v1.md
+do
+  [[ -f "$f" ]] && echo "OK: exists: $f" || { echo "FAIL: missing: $f"; exit 1; }
+done
+
+echo
+echo "=== EVD-2 pytest (targeted) ==="
+# Avoid repo-wide addopts coverage coupling; keep deterministic.
+PYTHONPATH=backend pytest -q -o addopts= backend/tests/evaluator/test_scene_quality_predictor_v1.py
+
+echo
+echo "PASS"
+exit 0
