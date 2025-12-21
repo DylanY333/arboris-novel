@@ -72,3 +72,12 @@ TODO:
 
 ## 2C) Evidence Snapshot: available guard scripts
 
+
+## 2A) Evidence Snapshot: tags (rerun 2025-12-21T15:31:52Z)
+
+
+## 2B) Evidence Snapshot: recent commits (rerun 2025-12-21T15:31:52Z)
+
+
+## 2C) Evidence Snapshot: available guard scripts (rerun 2025-12-21T15:31:52Z)
+
