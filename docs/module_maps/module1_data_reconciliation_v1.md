@@ -1,0 +1,125 @@
+# 🧱 External Memory Reconciliation — Module 1 (Data Layer) v1
+
+This document reconciles:
+1) Authoritative baseline (user backup) — SOURCE OF TRUTH for intended plan
+2) Repo-verified reality (tags/guards/commits) — append-only evidence snapshots
+3) PM corrections — only applied when backed by repo evidence (tag+guard) or an explicit PM decision record
+
+Rules:
+- Baseline section is preserved as-is (do not rewrite it).
+- Evidence snapshots are append-only (never edit old snapshots).
+- If a baseline status conflicts with repo evidence:
+  - Repo wins ONLY when there is tag + guard entrypoint on main.
+  - Otherwise keep baseline as historical and mark Final as TBD/partial.
+
+---
+
+## 1) Authoritative Baseline (User Backup)
+
+# ============================================
+# 🧱 Module 1 — Data Layer / Ingest / Worldbook / DBQA
+# 目標：穩定 ingest + 結構化 + 檢索 1 萬本小說＋世界觀知識＋作者筆記
+# ============================================
+
+# ===============================
+# D1 — Core RAG 基礎（RAG v2.x + Debug）
+# ===============================
+
+# RAG v2.x Core
+NS-RAG-001  EmbeddingService v2                         (Done)
+NS-RAG-002  VectorStoreService v2                       (Done)
+NS-RAG-003  RagEngineService v2                         (Done)
+NS-RAG-004  IngestPipeline v2                           (Done)
+NS-RAG-010  Multi-project Partition                     (Done)
+
+# RAG Debug / Trace / Ranking Surface
+NS-RAG-011  Search Debug v2                             (Done)
+NS-RAG-012  Trace Debug v3（core schema/engine）        (Ready)
+NS-RAG-012-B Search Trace Debug v3（Rank Surface + UI） (Done)
+NS-RAG-012-C Ranking Surface Analyzer Spec              (Done)
+NS-RAG-012-D Ranking Surface Analyzer Implementation    (Done)
+
+# ===============================
+# D2 — Novel Decomposition Pipeline（拆書流水線）
+# ===============================
+
+NS-INGEST-001 Novel Decomposition Pipeline Spec v1      (Backlog)
+NS-INGEST-002 Novel Decomp Engine v1 Implementation     (Backlog)
+NS-INGEST-003 Decomp → RAG Ingest Adapter               (Backlog)
+NS-INGEST-004 Novel Decomp QA Suite v1                  (Backlog)
+
+# ===============================
+# D3 — Worldbook / Character 知識注入
+# ===============================
+
+NS-WB-001   Worldbook Entity v2 Spec                    (Done)
+NS-WB-002   Worldbook Patch Flow Spec v2                (Done)
+NS-WB-003   Worldbook × RAG Integration Spec            (Done)
+NS-WB-004   Worldbook Editor v1 Spec                    (Done)
+
+NS-WB-003-Impl Worldbook × RAG Integration Impl         (Done)
+
+NS-WB-010   World Knowledge Normalization Spec v1       (Backlog)
+NS-WB-010-Impl World Knowledge Normalization Engine     (Backlog)
+
+NS-WB-011   Universe Pack Format Spec                   (Backlog)
+NS-WB-011-Impl Universe Pack Loader                     (Backlog)
+
+NS-CHAR-005 RAG ingest 角色資訊強化                     (Backlog)
+
+# ===============================
+# D4 — DBQA Pipeline（Config→Init→Admin→Boot→CI）
+# ===============================
+
+NS-QA-DB-001   DB Config + Init QA Harness v1           (Done)
+NS-QA-DB-001-A Smoke Test /api/health                   (Done)
+NS-QA-DB-001-B Admin Credential Edge Cases Tests        (Done)
+NS-QA-DB-001-C CI Matrix（sqlite-only + mysql-mocked）  (Done)
+NS-QA-DB-001-D Full Pipeline Integration Spec           (Done)
+
+NS-QA-DB-002   DB Drift Detector Spec                   (Backlog)
+NS-QA-DB-003   Multi-DB Health Matrix Spec             (Backlog)
+
+# ===============================
+# 🔑 Data Layer 優先順序（v5）
+# ===============================
+# 1. NS-INGEST-001  Spec
+# 2. NS-INGEST-002  Impl
+# 3. NS-INGEST-003  Adapter
+# 4. NS-INGEST-004  QA Suite
+# 5. NS-WB-010      Spec
+# 6. NS-WB-010-Impl Impl
+
+---
+
+## 2) Repo-Verified Reality (Append-only Evidence Snapshots)
+
+Status: PARTIALLY RECONCILED (until tag+guard evidence exists on main)
+
+Do not edit snapshot blocks below once appended.
+
+---
+
+## 3) PM Corrections (Only if backed by evidence)
+
+Rules:
+- Record PM corrections as bullet points with:
+  - What changed
+  - Why (PM decision)
+  - Evidence requirement (tag+guard OR explicit PM decision record)
+- If no evidence yet: keep as "pending".
+
+
+## Evidence Snapshot (Module 1) run 2025-12-21T17:00:47Z
+
+### Tags (Data layer related)
+```text
+```
+
+### Recent commits (Data layer keywords)
+```text
+```
+
+### Guard scripts present (ns_rag/ns_ingest/ns_wb/ns_qa_db)
+```text
+```
