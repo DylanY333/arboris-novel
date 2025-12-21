@@ -137,3 +137,17 @@ Rules:
 ### Guard scripts present (ns_rag/ns_ingest/ns_wb/ns_qa_db)
 ```text
 ```
+
+## Evidence Snapshot (Module 1) v2 run 2025-12-21T17:20:59Z
+
+### Tags (Data layer related)
+```text
+```
+
+### Recent commits (Data layer keywords)
+```text
+```
+
+### Guard scripts present (ns_rag/ns_ingest/ns_wb/ns_qa_db)
+```text
+```
