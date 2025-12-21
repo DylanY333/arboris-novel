@@ -103,3 +103,20 @@ Notes:
 - "Infra-only" is used for cross-layer infrastructure (e.g., ranking) that supports Template Layer but is not itself a Template Library Builder.
 - Promote any Final status only after tag+guard evidence exists.
 
+
+## 2A) Evidence Snapshot: tags (run 2025-12-21T16:45:01Z)
+```text
+```
+
+## 2B) Evidence Snapshot: recent commits (run 2025-12-21T16:45:01Z)
+```text
+2:51c8b51 docs(module_maps): add Module 2 Template reconciliation v1 (baseline + status table)
+3:bd6d46f docs(module_maps): add Module 2 Template reconciliation v1 (baseline + repo snapshot)
+21:4914a5c (task/NS-EVAL-005-Impl-v1) spec(eval): add Pattern Fit Scorer weights SSOT v1
+23:e17edf1 spec(eval): add Pattern Fit Scorer outputs SSOT v1
+24:6ef9023 spec(eval): add Pattern Fit Scorer inputs SSOT v1
+```
+
+## 2C) Evidence Snapshot: available guard scripts (run 2025-12-21T16:45:01Z)
+```text
+```
