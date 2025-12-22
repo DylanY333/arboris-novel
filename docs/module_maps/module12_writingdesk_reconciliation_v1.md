@@ -104,3 +104,18 @@ Rules:
 ### Guard scripts present (ns_ux/ns_wf/ns_se)
 ```text
 ```
+
+## Evidence Snapshot (Module 12) run 2025-12-22T07:24:06Z
+
+### Tags (NS-UX/NS-WF/NS-SE related)
+```text
+```
+
+### Recent commits (WritingDesk/Workflow/StoryEngine keywords)
+```text
+1:938520d (HEAD -> main) docs(module_maps): add Module 12 WritingDesk reconciliation v1 + snapshot appender
+```
+
+### Guard scripts present (ns_ux/ns_wf/ns_se)
+```text
+```
