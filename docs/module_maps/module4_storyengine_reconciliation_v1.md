@@ -81,3 +81,19 @@ TODO:
 
 ## 2C) Evidence Snapshot: available guard scripts (rerun 2025-12-21T15:31:52Z)
 
+
+## Evidence Snapshot (Module 4) run 2025-12-22T01:35:05Z
+
+### Tags (StoryEngine/Workflow related)
+```text
+```
+
+### Recent commits (StoryEngine/Workflow/PromptEngine keywords)
+```text
+17:ca54f66 docs(module_maps): add Module 4 StoryEngine reconciliation v1 (baseline + repo snapshot)
+35:dddf8cf docs: finalize SSOT for NS-PE-GOLDEN-001 (PromptEngine Golden v1)
+```
+
+### Guard scripts present (ns_se/ns_wf/ns_pe)
+```text
+```
