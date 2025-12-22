@@ -32,14 +32,26 @@ Rules:
 
 # 需要統一：
 NS-RAG-016       AuthorSceneRequest Schema Spec          (Backlog)
+# - 明文化完整 ASR schema（scene_type, tone, tension, pacing, emotional_arc, intent 等）
+# - 定義 constraints, focus_characters, world_tags, squad, etc.
+# - 消除 “前後端各有不同版本的 ASR” 問題
+
 NS-RAG-016-Impl  AuthorSceneRequest Validator v1         (Backlog)
+# - 單一路徑 validator
+# - ASR canonical schema 轉換（前端→後端→Orchestrator）
 
 # ===============================
 # O2 — Query Planner & Multi-Source Collector
 # ===============================
 
 NS-RAG-017       Orchestrator Query Planner Spec         (Backlog)
+# - 定義 scene_type x intent → Query profile（模板/RAG/WB/Character 的取材比例）
+# - 如何分配取材 budget（例如模板 50%、世界觀 20%、小說 corpus 30%）
+# - 定義 multi-source query merging
+
 NS-RAG-017-Impl  Query Planner Service v1                (Backlog)
+# - 抽離 Orchestrator v3 的 Query 計畫邏輯，形成獨立 service
+# - 可單元測試、可偵錯
 
 # ===============================
 # O3 — Multi-Objective Ranking & Material Grouping
@@ -50,15 +62,30 @@ NS-RAG-015-Impl  Orchestrator v3 Implementation           (Done)
 NS-RAG-046       Template Ranking Implementation          (Done)
 
 NS-RAG-018       Material Grouping Spec                   (Backlog)
+# - 定義 groups：character_backstory / previous_conflicts / location_context / world_rules / beats etc.
+# - 定義 group 的排序・優先等級
+# - 定義 WritingDesk UI 要看到的 group schema
+
 NS-RAG-018-Impl  Material Grouping Service                (Backlog)
+# - 實作 grouping：把 orchestrator v3 原始結果 → 結構化 material groups
+# - 供 StoryEngine payload_v3.orchestrator_context / WritingDesk 使用
 
 # ===============================
 # O4 — Traces / Debug / Surface + Workflow Integration
 # ===============================
 
 NS-RAG-019       Orchestrator Trace & Explain Spec        (Backlog)
+# - 定義 trace schema（decision tree, score breakdown, source lineage）
+# - 定義 trace 與 Ranking Surface / Search Trace 的關係
+# - 定義 Debug UI / StoryEngine Debug Panel 的渲染格式
+
 NS-RAG-019-Impl  Trace Builder v1                         (Backlog)
+# - 實作：產生完整 decision trace
+# - 供 Debug Panel / Evaluator Preview / Analyzer consumption
+
+# Glue：StoryEngine Debug Panel 使用 Orchestrator trace
 NS-SE-008-Impl   StoryEngine Debug Glue Implementation    (Backlog)
+# - 將 orchestrator_trace + evaluator_context + payload_v3 整合到 Debug Panel
 
 # ===============================
 # O5 — Workflow / StoryEngine / Evaluator Integration
@@ -69,20 +96,28 @@ NS-WF-002         Auto-RAG-in-StoryEngine Impl             (Done)
 NS-WF-003         StoryEngine Payload v3 Impl              (Done)
 NS-WF-004         Evaluator Preview Spec                   (Done)
 NS-WF-004-Impl    Evaluator Preview UI/Backend             (Backlog)
+# - Orchestrator 與 Workflow 的主要依賴是 NS-RAG-016/017/018/019 完成後自然串接
 
 # ===============================
 # 🔑 Orchestrator Layer 優先建議順序（v5）
 # ===============================
 
-1. NS-RAG-016
-2. NS-RAG-016-Impl
-3. NS-RAG-017
-4. NS-RAG-017-Impl
-5. NS-RAG-018
-6. NS-RAG-018-Impl
-7. NS-RAG-019
-8. NS-RAG-019-Impl
-9. NS-SE-008-Impl
+1. NS-RAG-016       AuthorSceneRequest Schema Spec
+2. NS-RAG-016-Impl  ASR Validation 引擎
+3. NS-RAG-017       Query Planner Spec
+4. NS-RAG-017-Impl  Query Planner Service
+5. NS-RAG-018       Material Grouping Spec
+6. NS-RAG-018-Impl  Material Grouping Service
+7. NS-RAG-019       Orchestrator Trace & Explain Spec
+8. NS-RAG-019-Impl  Trace Builder v1
+9. NS-SE-008-Impl   StoryEngine Debug Glue
+
+# 完成上述，Orchestrator Layer 即具備：
+# - 可機器解析的 ASR（作者意圖）
+# - 獨立可測試的 Query Planner
+# - 完整 Material Package Grouping
+# - ranking + eval + template-aware decision chain
+# - trace / explain / surface 全配套
 
 ---
 

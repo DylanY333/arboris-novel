@@ -39,14 +39,31 @@ NS-RAG-012-B Search Trace Debug v3（Rank Surface + UI） (Done)
 NS-RAG-012-C Ranking Surface Analyzer Spec              (Done)
 NS-RAG-012-D Ranking Surface Analyzer Implementation    (Done)
 
+# 說明：
+# - D1 的骨幹已經成熟，可以穩定支持 ingest + search + debug。
+# - NS-RAG-012 仍是 Ready，後續可視需要補上更完整 trace/Explain 行為。
+
 # ===============================
 # D2 — Novel Decomposition Pipeline（拆書流水線）
 # ===============================
 
 NS-INGEST-001 Novel Decomposition Pipeline Spec v1      (Backlog)
+# - 定義：raw_text → chapters → scenes → segments → pattern_payload
+# - 分段規則（標點 / 空行 / 章節標題模式）
+# - 避免打爛對話與小節（錯誤 segmentation 防護）
+
 NS-INGEST-002 Novel Decomp Engine v1 Implementation     (Backlog)
+# - 輸入：檔案路徑 / 原始文字
+# - 輸出：結構化 JSON（chapter/scene/segment + metadata）
+
 NS-INGEST-003 Decomp → RAG Ingest Adapter               (Backlog)
+# - 把 NS-INGEST-002 的 JSON 輸出轉成 NS-RAG-004 IngestPipeline v2 可吃的格式
+# - 對接 Pattern Layer（NS-RAG-040/043/044）
+
 NS-INGEST-004 Novel Decomp QA Suite v1                  (Backlog)
+# - 定義 golden cases（短篇 / 長篇 / 對話密集 / 章節命名混亂）
+# - 測試 segmentation 是否符合 Spec
+# - 避免 1 萬本小說拆錯一片
 
 # ===============================
 # D3 — Worldbook / Character 知識注入
@@ -58,14 +75,27 @@ NS-WB-003   Worldbook × RAG Integration Spec            (Done)
 NS-WB-004   Worldbook Editor v1 Spec                    (Done)
 
 NS-WB-003-Impl Worldbook × RAG Integration Impl         (Done)
+# - Ingest pipeline 注入 worldbook metadata
+# - Search API worldbook_filters / worldbook_hints
+# - ranking formula 不變
 
 NS-WB-010   World Knowledge Normalization Spec v1       (Backlog)
+# - 定義：raw domain text → WorldbookEntity v2
+# - 專門吃「武器/建築/文化/社會/宗教/派系/魔法/歷史」等資料
+
 NS-WB-010-Impl World Knowledge Normalization Engine     (Backlog)
+# - 將現有世界觀資料（JSON / Markdown / 表格）→ 轉為 WorldbookEntity，入庫
+# - 支援批量導入與基本校驗
 
 NS-WB-011   Universe Pack Format Spec                   (Backlog)
+# - 定義「一個完整世界」的打包格式（entities / tags / relations / rules）
+
 NS-WB-011-Impl Universe Pack Loader                     (Backlog)
+# - 實作一鍵切換世界設定（仙俠 / 科幻 / 現代 / 奇幻）
 
 NS-CHAR-005 RAG ingest 角色資訊強化                     (Backlog)
+# - 將角色 ID / CITAF tags / story_signals 注入 RAG metadata
+# - 讓 Orchestrator / Pattern Layer 能直接用角色訊號取材
 
 # ===============================
 # D4 — DBQA Pipeline（Config→Init→Admin→Boot→CI）
@@ -79,6 +109,20 @@ NS-QA-DB-001-D Full Pipeline Integration Spec           (Done)
 
 NS-QA-DB-002   DB Drift Detector Spec                   (Backlog)
 NS-QA-DB-003   Multi-DB Health Matrix Spec             (Backlog)
+
+# ===============================
+# 🔑 Data Layer 優先建議順序（v5）
+# ===============================
+# 1. NS-INGEST-001  Novel Decomposition Pipeline Spec v1
+# 2. NS-INGEST-002  Novel Decomp Engine v1 Impl
+# 3. NS-INGEST-003  Decomp→RAG Adapter
+# 4. NS-INGEST-004  Decomp QA Suite
+# 5. NS-WB-010      World Knowledge Normalization Spec
+# 6. NS-WB-010-Impl World Knowledge Normalization Engine
+
+# 做完上述，Data 層即可穩定吃進：
+# 1 萬本拆書資料 + 世界觀素材 + 作者筆記，
+# 並提供乾淨的 pattern_payload / worldbook_context 給 Template Layer 使用。
 
 # ===============================
 # 🔑 Data Layer 優先順序（v5）

@@ -84,6 +84,11 @@ NS-QA-DB-001-B  Admin Credential Edge Cases Tests        (Done)
 NS-QA-DB-001-C  CI Matrix（sqlite-only + mysql-mocked）  (Done)
 NS-QA-DB-001-D  Full Pipeline Integration Spec           (Done)
 
+# 說明（Dbg3 職責）：
+# - Config→Init→Admin→Boot→Smoke→CI 全流程的 fail-fast 行為
+# - 任何 DB 問題在啟動/CI 階段就暴露，不留到 runtime
+# Architect 評估：Dbg3 現階段不需新增任務，專注維護既有 Spec/實作同步。
+
 # ===============================
 # Dbg4 — Evaluator / Quality Debug
 # ===============================
@@ -96,16 +101,43 @@ NS-EVAL-003     RAG Setting Evaluator Spec               (Done)
 NS-EVAL-004     Scene Quality Predictor Spec             (Done)
 NS-EVAL-005     Revision Advisor Spec                    (Done)
 
+# Debug 層目標：
+# - 讓你看得清楚每個維度（hook/pacing/conflict/emotion/clarity）如何算出來
+# - 讓作者理解「為什麼被扣分」與「應該怎麼改」
+
 # 建議新增 Evaluator Debug 視圖 Spec
 NS-EVAL-D01     Evaluator Debug View Spec                (Backlog)
+# - 定義 UI/資料結構：
+#   - 雷達圖：5 維分數（hook/pacing/conflict/emotion/clarity）
+#   - 梯度 / textual breakdown（為什麼扣分）
+#   - 對應 Revision Advisor 建議項目
+# - 整合：
+#   - evaluator_context（from payload_v3）
+#   - EVAL-001/002/004/005 outputs
 
 # ===============================
 # 🔑 Debug & Observability Layer 優先建議順序（v5）
 # ===============================
 
+# 第一階：強化 StoryEngine 端 debug 能力
 1. NS-SE-008-Impl   StoryEngine Debug Glue Implementation
+
+# 第二階：整理 RAG Debug 為一套完整 Suite
 2. NS-RAG-020       RAG Debug Suite Spec
+#   - 把 011 / 012 / 012-C / 012-D 行為統一到一份 Spec 中
+#   - 定義 trace / surface / movement 的對外 schema
+
+# 第三階：補 Evaluator Debug 視圖
 3. NS-EVAL-D01      Evaluator Debug View Spec
+
+# DBQA 部分（Dbg3）目前已達高成熟度：
+# - 只需隨 infra 變化更新既有 Spec / 測試，不需額外大量新任務。
+
+# 完成上述後，Debug Layer 將具備：
+# - RAG 側：Search / Trace / Surface / Movement 全面可視化
+# - StoryEngine 側：從 context → payload → trace → diff 的完整 debug flow
+# - DB 側：Config → Init → Admin → Boot → CI 的教科書級 QA safety net
+# - Evaluator 側：清楚理解每一分數與修訂建議的來源，支援精準優化
 
 ---
 

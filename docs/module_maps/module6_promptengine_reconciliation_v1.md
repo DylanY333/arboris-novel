@@ -15,38 +15,122 @@ Rules:
 
 ## 1) Authoritative Baseline (User Backup)
 
-### Module 6 — PromptEngine Layer
-Goal:
-- Transform payload_v3 + Writing Knowledge Library + Evaluator signals
-  into multi-block prompts (controllable / versioned / debuggable).
+# ============================================
+# 🧱 Module 6 — PromptEngine Layer（從 payload_v3 → LLM 的語言編排器）
+# 目標：把「payload_v3 + Writing Knowledge Library + Evaluator signals」
+#     轉成最適合 LLM 的 multi-block prompt（可控、可版本化、可 Debug）
+# 對應主軸：Data → Template → Orchestrator → StoryEngine → PromptEngine → Evaluator
+# ============================================
 
-#### P1 — Prompt Registry
-- NS-PE-001 Prompt Registry (220 prompts modularization) (Done)
-  - Note: lacks formal Spec (schema/family/slots/version definitions).
-- NS-PE-001-Spec Prompt Registry Spec v1 (Backlog)
-- NS-PE-001-Import Prompt Registry Importer (Backlog)
 
-#### P2 — Param Resolver
-- NS-PE-002 Prompt Param Resolver v1 (Done)
-- NS-PE-002-Spec Param Resolver Spec v1 (Backlog)
+# ===============================
+# P1 — Prompt Registry（Prompt Library）
+# ===============================
 
-#### P3 — Prompt Orchestrator
-- NS-PE-010 StoryEngine Prompt Orchestration Spec (Backlog)
-- NS-PE-010-Impl StoryEngine Prompt Orchestrator v1 (Backlog)
+# 現有任務（初版／概念存在）
+NS-PE-001          Prompt Registry（220 prompts 模組化）       (Done)
+# - 但缺正式 Spec，缺 schema / family / slots / version 定義
 
-#### P4 — Debug / Versioning / Safety
-- NS-PE-003 Prompt Versioning (Backlog)
-- NS-PE-004 Prompt Debug View (Backlog)
-- NS-PE-005 Prompt Safety Boundary Spec (Backlog / Optional)
+# 正式 Spec（新增）
+NS-PE-001-Spec     Prompt Registry Spec v1                  (Backlog)
+# - 定義：
+#   - prompt_id
+#   - family（outline/chapter/rewrite/eval/debug/...）
+#   - input_slots（template_context / worldbook_context / evaluator_context ...）
+#   - output expectations（LLM 回應格式 / block 型式）
+#   - version tags（v1/v2/v3）
+# - 與 Writing Knowledge Library（NS-SYS-906）結構保持對齊
 
-#### Priority (v5)
-1. NS-PE-010 (Spec)
-2. NS-PE-010-Impl
-3. NS-PE-001-Spec
-4. NS-PE-002-Spec
-5. NS-PE-003
-6. NS-PE-004
-7. NS-PE-001-Import
+# 未來可能需要 Import / Migration：
+NS-PE-001-Import   Prompt Registry Importer（從 220 套提示詞） (Backlog)
+# - 將 220 prompts 標準化成 Spec v1 定義的 schema
+# - 與 NS-SYS-906-Impl 協作（Writing Knowledge Library Importer）
+
+
+# ===============================
+# P2 — Param Resolver（Prompt Slot Injection）
+# ===============================
+
+NS-PE-002          Prompt Param Resolver v1                 (Done)
+# - 已具備基本槽位注入能力（payload_v3.x → prompt slots）
+
+NS-PE-002-Spec     Param Resolver Spec v1                  (Backlog)
+# - 補上缺失的 OpenSpec：
+#   - required vs optional slots
+#   - fallback / default 行為
+#   - multi-block prompt injection 邏輯
+#   - 長度限制、over-injection、無資料欄位的保護
+#   - error semantics（resolver 錯誤該如何回傳）
+
+
+# ===============================
+# P3 — Prompt Orchestrator（Prompt 組裝與選擇邏輯）
+# ===============================
+
+# 缺的最重要核心 Spec（新增）
+NS-PE-010          StoryEngine Prompt Orchestration Spec    (Backlog)
+# - 定義：
+#   1. Outline / Draft / Rewrite / Eval 等 workflow stages 使用哪些 prompt families
+#   2. payload_v3 欄位如何映射到 prompt blocks（template/worldbook/orchestrator/evaluator）
+#   3. Writing Knowledge Library（NS-SYS-906）如何被整合（pattern_features / writing_moves）
+#   4. Evaluator（hook/pacing/conflict/emotion/clarity）如何影響 prompt 組裝
+#   5. Prompt versioning（配合 NS-PE-003）
+
+NS-PE-010-Impl     StoryEngine Prompt Orchestrator v1       (Backlog)
+# - 實作 Spec：
+#   - consume payload_v3 → blocks[]
+#   - 整合：Template / Worldbook / Orchestrator / Evaluator / Knowledge Library
+#   - 多階段 prompt（system / planning / instruction / context blocks）
+
+
+# ===============================
+# P4 — Prompt Debug / Versioning / Safety
+# ===============================
+
+NS-PE-003          Prompt Versioning                        (Backlog)
+# - LLM prompt 每一次迭代 MUST 有版本
+# - StoryEngine MUST 記錄「本次生成使用的 prompt_version set」
+
+NS-PE-004          Prompt Debug View（UI / Debug 面板）      (Backlog)
+# - UI 顯示：
+#   - payload_v3
+#   - 最終 prompt text（完整序列）
+#   - 使用的 prompt blocks + 版本
+#   - 哪些 WritingKnowledgeLibrary 條目被引用
+#   - 哪些 Evaluator signals 被導入 prompt
+# - 用來 debug「為什麼模型這次寫成這樣？」
+
+# （Optional）PromptSafety（可後續補）
+NS-PE-005          Prompt Safety Boundary Spec              (Backlog / Optional)
+# - 防 prompt 泄漏、結構破壞、惡意注入等
+# - 將安全規則內置於 orchestrator / resolver 階段
+
+
+# ===============================
+# 🔑 PromptEngine Layer 優先建議順序（v5）
+# ===============================
+
+# 第一線（影響 StoryEngine 生成品質最大）
+1. NS-PE-010          StoryEngine Prompt Orchestration Spec  
+2. NS-PE-010-Impl     Prompt Orchestrator v1  
+
+# 第二線（補齊 PromptEngine 可維護性）
+3. NS-PE-001-Spec     Prompt Registry Spec v1  
+4. NS-PE-002-Spec     Param Resolver Spec v1  
+
+# 第三線（觀測性＋品質控制）
+5. NS-PE-003          Prompt Versioning  
+6. NS-PE-004          Prompt Debug View  
+
+# 第四線（與 Writing Knowledge Library 打通）
+7. NS-PE-001-Import   Prompt Registry Importer（220 prompts normalization）
+
+# 完成上述後，PromptEngine Layer 將具備：
+# - 可機器管控的 prompt blocks
+# - 可追蹤的 prompt versions
+# - 可插拔的預設套路（Knowledge Library）
+# - 完整的 payload_v3 → prompt orchestration pipeline
+# - 可對應 Evaluator（EVAL-001/002/004/005）動態調整生成品質
 
 ---
 
