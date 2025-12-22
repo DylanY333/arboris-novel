@@ -95,3 +95,38 @@ scripts/guards/ns_eval_004_delta_io_v1_run_all.sh
 scripts/guards/ns_eval_004_delta_weights_v1_run_all.sh
 scripts/guards/ns_eval_004_impl_v1_run_all.sh
 ```
+
+## Evidence Snapshot (Module 5) run 2025-12-22T01:27:24Z
+
+### Tags (Evaluator related)
+```text
+NS-EVAL-003-Impl-v4
+NS-EVAL-004-Delta-Algorithm-v1-Fix2
+NS-EVAL-004-Delta-IO-v1
+NS-EVAL-004-Delta-Weights-v1
+NS-EVAL-004-Impl-v1
+```
+
+### Recent commits (Evaluator keywords)
+```text
+21:d9f998c (tag: NS-EVAL-004-Impl-v1) eval: NS-EVAL-004 scene_quality_predictor v1 (SSOT-aligned) + guard v1
+22:d06c6ec (NS-EVAL-003-Delta-ImplPaths-v1) chore(release): add freeze worklog + hard-checks before append
+23:247db8b (tag: NS-EVAL-004-Delta-Algorithm-v1-Fix2) spec(eval): freeze EVAL-004 algorithm SSOT v1 + guard
+24:58a2927 (tag: NS-EVAL-004-Delta-Weights-v1) spec(eval): freeze EVAL-004 weights SSOT v1
+25:09ce888 (tag: NS-EVAL-004-Delta-IO-v1) spec(eval): freeze EVAL-004 IO SSOT v1
+28:bccc204 (tag: NS-EVAL-003-Impl-v4) eval: NS-EVAL-003 rag_setting_evaluator v1 (SSOT-aligned) + guard v4
+29:4914a5c (task/NS-EVAL-005-Impl-v1) spec(eval): add Pattern Fit Scorer weights SSOT v1
+30:9785eca ops(guards): add script-only evidence runner for NS-EVAL-002-Impl-v1
+```
+
+### Guard scripts present (ns_eval_*)
+```text
+scripts/guards/ns_eval_002_impl_v1_run_all.sh
+scripts/guards/ns_eval_003_canonical_paths_v1_run_all.sh
+scripts/guards/ns_eval_003_delta_constants_v1_run_all.sh
+scripts/guards/ns_eval_003_impl_v4_run_all.sh
+scripts/guards/ns_eval_004_delta_algorithm_v1_run_all.sh
+scripts/guards/ns_eval_004_delta_io_v1_run_all.sh
+scripts/guards/ns_eval_004_delta_weights_v1_run_all.sh
+scripts/guards/ns_eval_004_impl_v1_run_all.sh
+```
