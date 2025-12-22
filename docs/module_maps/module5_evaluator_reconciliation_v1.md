@@ -1,20 +1,20 @@
 # 🧱 External Memory Reconciliation — Module 5 (Evaluator) v1
 
-This document is an external memory reconciliation artifact.
+This document reconciles:
+1) Authoritative baseline (user backup) — SOURCE OF TRUTH for intended plan
+2) Repo-verified reality (tags/guards/commits) — append-only evidence snapshots
+3) PM corrections — only applied when backed by repo evidence (tag+guard) or an explicit PM decision record
 
-It merges:
-1) User-maintained Module 5 backup (authoritative baseline)
-2) Repo-verified reality (tags / guards / commits)
-3) PM / Architect corrections discovered during execution
-
-Rule:
-- This file is append-only by version (v1, v2, …).
-- Do NOT retroactively edit baseline meaning.
-- If reality changes, create a new reconciliation version.
+Rules:
+- Baseline section is preserved as-is (do not rewrite it).
+- Evidence snapshots are append-only (never edit old snapshots).
+- If a baseline status conflicts with repo evidence:
+  - Repo wins ONLY when there is tag + guard entrypoint on main.
+  - Otherwise keep baseline as historical and mark Final as TBD/partial.
 
 ---
 
-## 1. Authoritative Baseline (User Backup)
+## 1) Authoritative Baseline (User Backup)
 
 Source: User-provided Module 5 backup. Semantics preserved.
 
@@ -43,70 +43,20 @@ Source: User-provided Module 5 backup. Semantics preserved.
 
 ---
 
-## 2. Repo-Verified Reality (Corrective Facts)
+## 2) Repo-Verified Reality (Append-only Evidence Snapshots)
 
-Confirmed via tags and script-only guards on main.
+Status: PARTIALLY RECONCILED (until tag+guard evidence exists on main)
 
-- NS-EVAL-003-Impl-v4
-  - RAG Setting Evaluator Implementation exists and is frozen
-  - Guard: scripts/guards/ns_eval_003_impl_v4_run_all.sh
-  - Status correction: Backlog -> Done
-
-- NS-EVAL-004-Impl-v1
-  - Scene Quality Predictor Implementation exists and is frozen
-  - Guard: scripts/guards/ns_eval_004_impl_v1_run_all.sh
-  - Status correction: Backlog -> Done
-
-Both passed:
-- SSOT existence
-- Scope guards
-- Targeted pytest
-- freeze_task.sh finalization
-- Annotated tags on main
+Do not edit snapshot blocks below once appended.
 
 ---
 
-## 3. Reconciled Status (Single Source of Truth)
+## 3) PM Corrections (Only if backed by evidence)
 
-| Evaluator | Spec | Impl | Final Status |
-|----------|------|------|--------------|
-| E1 — Scene Metrics | Done | Done | Done |
-| E2 — Pattern Fit | Done | Backlog | Backlog |
-| E3 — RAG Setting Evaluator | Done | Done | Done (Corrected) |
-| E4 — Scene Quality Predictor | Done | Done | Done (Corrected) |
-| E5 — Revision Advisor | Done | Backlog | Backlog |
-| EX — Pipeline / Market | Backlog | — | Backlog / Future |
+Rules:
+- Record PM corrections as bullet points with:
+  - What changed
+  - Why (PM decision)
+  - Evidence requirement (tag+guard OR explicit PM decision record)
+- If no evidence yet: keep as "pending".
 
----
-
-## 4. What Changed vs Baseline
-
-- Two corrections introduced by execution:
-  - NS-EVAL-003-Impl is Done
-  - NS-EVAL-004-Impl is Done
-
-No baseline items removed.
-No speculative tasks added.
-Only repo-proven facts promoted.
-
----
-
-## 5. Planning Implications
-
-Remaining implementation work in Module 5:
-
-1. NS-EVAL-002-Impl — Pattern Fit Scorer
-2. NS-EVAL-005-Impl — Revision Advisor
-3. NS-EVAL-010 / 011 / 012 — Pipeline / Logging / Market (future)
-
-All future planning, PM summaries, Codex tasks, and CI mappings
-MUST reference this reconciled state.
-
----
-
-## 6. Governance Rules
-
-- This document overrides chat memory drift.
-- PM summaries must cite this file for Module 5 status.
-- Codex tasks must not reopen items already frozen on main.
-- If discrepancies appear, create module5_evaluator_reconciliation_v2.md
