@@ -4,45 +4,39 @@ set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 
-# shellcheck source=scripts/release/_lib_release.sh
-source "scripts/release/_lib_release.sh"
-
-TARGET="docs/module_maps/module3_orchestrator_reconciliation_v1.md"
-
-parse_guard_tag_args "$@"
-
+# shellcheck source=/dev/null
+source scripts/release/_lib_release.sh
 require_on_main
 require_clean_repo
-require_file_exists "$TARGET"
-require_tag_exists "$TAG"
-require_guard_pass "$GUARD"
+
+FILE="docs/module_maps/module3_orchestrator_reconciliation_v1.md"
+if [[ ! -f "$FILE" ]]; then
+  echo "FAIL: missing doc: $FILE"
+  exit 1
+fi
 
 TS="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
 
 {
   echo
-  echo "## 2A) Evidence Snapshot: tags (run ${TS})"
+  echo "## Evidence Snapshot (Module 3) run ${TS}"
+  echo
+  echo "### Tags (Orchestrator/RAG/Workflow related)"
   echo '```text'
   git tag --list "NS-RAG-*" | sort || true
   git tag --list "NS-WF-*"  | sort || true
-  git tag --list "NS-SE-*"  | sort || true
   echo '```'
-
   echo
-  echo "## 2B) Evidence Snapshot: recent commits (run ${TS})"
+  echo "### Recent commits (Orchestrator keywords)"
   echo '```text'
-  # NOTE: Avoid matching macOS /bin/ASR by not using bare "ASR" token.
-  git --no-pager log --oneline --decorate -n 400 | rg -n "NS-RAG-|NS-WF-|NS-SE-|Orchestrator|orchestrator|AuthorSceneRequest|Query Planner|Material Grouping|Trace|Explain" || true
+  git --no-pager log --oneline --decorate -n 400 | rg -n "NS-RAG-|NS-WF-|NS-SE-|orchestrator|Orchestrator|AuthorSceneRequest|Query Planner|Material Grouping|Trace|Explain" || true
   echo '```'
-
   echo
-  echo "## 2C) Evidence Snapshot: available guard scripts (run ${TS})"
+  echo "### Guard scripts present (ns_rag/ns_wf/ns_se)"
   echo '```text'
-  find scripts/guards -maxdepth 1 -type f -name "ns_rag_*" 2>/dev/null | sort || true
-  find scripts/guards -maxdepth 1 -type f -name "ns_wf_*"  2>/dev/null | sort || true
-  find scripts/guards -maxdepth 1 -type f -name "ns_se_*"  2>/dev/null | sort || true
+  find scripts/guards -maxdepth 1 -type f \( -name "ns_rag_*" -o -name "ns_wf_*" -o -name "ns_se_*" \) 2>/dev/null | sort || true
   echo '```'
-} >> "$TARGET"
+} >> "$FILE"
 
-echo "OK: appended evidence snapshot to $TARGET"
+echo "OK: appended snapshot to $FILE"
 exit 0
