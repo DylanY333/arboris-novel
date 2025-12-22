@@ -174,3 +174,18 @@ Rules:
 ### Guard scripts present (ns_char)
 ```text
 ```
+
+## Evidence Snapshot (Module 7) run 2025-12-22T03:11:40Z
+
+### Tags (Character related)
+```text
+```
+
+### Recent commits (Character keywords)
+```text
+1:5217277 (HEAD -> main) docs(module_maps): fill Module 7 Character baseline (author backup)
+```
+
+### Guard scripts present (ns_char)
+```text
+```
