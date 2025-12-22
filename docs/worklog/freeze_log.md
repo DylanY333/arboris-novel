@@ -4,3 +4,4 @@
 
 # Format (tab-separated):
 # ISO8601<TAB>TASK_ID<TAB>GUARD<TAB>MAIN_SHA<TAB>TAG_SHA
+2025-12-22T13:30:18Z	NS-PE-909-Delta-E2E-Dependencies-v1	scripts/guards/ns_pe_909_delta_e2e_dependencies_v1_run_all.sh	29e8eac	29e8eac
