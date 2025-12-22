@@ -153,3 +153,27 @@ This section is append-only evidence produced by commands below. Do not edit sna
 ### Guard scripts present (ns_rag/ns_wf/ns_se)
 ```text
 ```
+
+## Evidence Snapshot (Module 3) v2 run 2025-12-22T01:49:09Z
+
+> REPAIR NOTICE: Prior snapshots may contain malformed fences or empty run markers.
+> Those older blocks are preserved (append-only policy) but MUST be treated as non-authoritative.
+> Use v2 and later blocks only.
+
+### Tags (Orchestrator/RAG/Workflow related)
+```text
+
+
+```
+
+### Recent commits (Orchestrator keywords)
+```text
+15:94e5276 docs(module_maps): append Module 3 orchestrator repo evidence snapshot v1
+16:c5fff7a chore(release): add script-only Module 3 orchestrator evidence snapshot appender
+17:440ac30 docs(module_maps): add Module 3 Orchestrator reconciliation v1 (baseline + repo snapshot)
+```
+
+### Guard scripts present (ns_rag/ns_wf/ns_se)
+```text
+
+```
