@@ -44,14 +44,14 @@ mkdir -p "artifacts/release/${TASK_ID}_${TS}"
 
 echo
 echo "=== PRE-GUARD ==="
-bash "$GUARD" | tee "artifacts/release/${TASK_ID}_${TS}/pre_guard.stdout.txt"
+set +e
+bash "$GUARD" > >(tee "artifacts/release/${TASK_ID}_${TS}/pre_guard.stdout.txt")
 GUARD_EXIT=$?
+set -e
 echo "guard_exit=$GUARD_EXIT"
-if [[ "$GUARD_EXIT" -ne 0 ]]; then echo "FAIL: guard exit=$GUARD_EXIT"; exit "$GUARD_EXIT"; fi
-pre_exit="${PIPESTATUS[0]}"
-echo "pre_exit=$pre_exit" | tee "artifacts/release/${TASK_ID}_${TS}/pre_guard.exit.txt"
-if [[ "$pre_exit" != "0" ]]; then
-  echo "FAIL: guard failed before freeze"
+echo "pre_exit=$GUARD_EXIT" | tee "artifacts/release/${TASK_ID}_${TS}/pre_guard.exit.txt"
+if [[ "$GUARD_EXIT" -ne 0 ]]; then
+  echo "FAIL: guard failed (PRE-GUARD)"
   exit 1
 fi
 
@@ -63,11 +63,13 @@ git commit -m "$MSG"
 
 echo
 echo "=== POST-GUARD ==="
-bash "$GUARD" | tee "artifacts/release/${TASK_ID}_${TS}/post_guard.stdout.txt"
-post_exit="${PIPESTATUS[0]}"
+set +e
+bash "$GUARD" > >(tee "artifacts/release/${TASK_ID}_${TS}/post_guard.stdout.txt")
+post_exit=$?
+set -e
 echo "post_exit=$post_exit" | tee "artifacts/release/${TASK_ID}_${TS}/post_guard.exit.txt"
-if [[ "$post_exit" != "0" ]]; then
-  echo "FAIL: guard failed after squash"
+if [[ "$post_exit" -ne 0 ]]; then
+  echo "FAIL: guard failed (POST-GUARD)"
   exit 1
 fi
 
