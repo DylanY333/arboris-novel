@@ -4,14 +4,19 @@ Goal:
 - Make "return to which layer" mechanical.
 - Prevent rabbit-hole loops caused by wrong escalation.
 
+## GX Precedence (Hard Rule)
+- Router MUST run GX detection first.
+- If GX triggers, it overrides G0–G5 routing.
+- Canonical router entrypoint is scripts/gates/route_from_review_v2.sh.
+
 ## Canonical Router Command (single source)
 - Input: full reviewer verdict text OR full guard stdout
 - Output: 4 lines (gate/owner/next/task_type)
 
 ```bash
-cat review.txt | bash scripts/gates/route_from_review_v1.sh
+cat review.txt | bash scripts/gates/route_from_review_v2.sh
 # or
-bash scripts/gates/route_from_review_v1.sh review.txt
+bash scripts/gates/route_from_review_v2.sh review.txt
 ```
 
 ## Reviewer Rule (MANDATORY on FAIL)

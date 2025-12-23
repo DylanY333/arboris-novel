@@ -2,6 +2,11 @@
 
 This contract applies to any Codex-produced submission intended for Reviewer.
 
+## GX Precedence (Hard Rule)
+- Router MUST run GX detection first.
+- If GX triggers, it overrides G0–G5 routing.
+- Canonical router entrypoint is scripts/gates/route_from_review_v2.sh.
+
 ## Allowed content (ONLY)
 1) Evidence stdout produced by ONE repo-local guard script:
 - Run:
@@ -10,7 +15,7 @@ This contract applies to any Codex-produced submission intended for Reviewer.
 
 2) Router output (verbatim) for the same FAIL/PASS context:
 - Run:
-  cat review.txt | bash scripts/gates/route_from_review_v1.sh
+  cat review.txt | bash scripts/gates/route_from_review_v2.sh
 - Paste the 4 lines verbatim:
   gate=...
   owner=...
