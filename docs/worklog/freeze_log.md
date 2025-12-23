@@ -8,3 +8,4 @@
 2025-12-23T09:08:38Z	NS-GOV-CODEX-PREFLIGHT-v1	scripts/guards/ns_gov_codex_preflight_v1_run_all.sh	27c4d12	27c4d12
 2025-12-23T13:47:15Z	NS-GOV-GX-PREFLIGHT-v1	scripts/guards/ns_gov_gx_preflight_v1_run_all.sh	7b701ee	7b701ee
 2025-12-23T14:09:53Z	NS-GOV-GATE-ROUTER-GX-PRECEDENCE-v1	scripts/gates/route_from_review_v2.sh	32ffdac	32ffdac
+2025-12-23T16:59:27Z	NS-PE-911-E2E-FullLoop-v1	scripts/guards/ns_pe_911_e2e_fullloop_v1_run_all.sh	d4b8615	d4b8615
