@@ -41,7 +41,7 @@ fi
 
 # Gate classify
 OUT="$(printf "%s" "$TEXT" | bash scripts/gates/gate_tree_classify_v1.sh --from-stdin)"
-GATE="$(echo "$OUT" | rg -n '^gate=' | sed -E 's/^gate=//' | head -n1)"
+GATE="$(echo "$OUT" | rg '^gate=' | sed -E 's/^gate=//' | head -n1)"
 
 emit() {
   local gate="$1" owner="$2" next="$3" ttype="$4"
