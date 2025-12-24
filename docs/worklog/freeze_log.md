@@ -25,3 +25,4 @@
 2025-12-24T15:33:26Z	NS-SE-930-Delta-CanonicalPaths+Guard-v1	scripts/guards/ns_se_930_canonicalpaths_guard_v1_run_all.sh	892f341	892f341
 2025-12-24T16:05:28Z	NS-PE-911-E2E-FullLoop-v1__RETAG_HEAD	N/A	33c060e	33c060e
 2025-12-24T16:05:28Z	NS-UX-120-Consume-Snapshot-SSOT-v1__RETAG_HEAD	N/A	33c060e	33c060e
+2025-12-24T17:30:25Z	NS-GOV-EVIDENCE-TOOLCHAIN-v1	scripts/release/evidence_reply_pack.sh	2d4cead	2d4cead
