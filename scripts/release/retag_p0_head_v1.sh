@@ -32,7 +32,8 @@ for tag in "${P0_TAGS[@]}"; do
     echo "FAIL: missing tag: $tag"
     exit 1
   fi
-  echo "tag=$tag tag_commit=$(git rev-parse --short \"refs/tags/${tag}^{}\")"
+  TAG_SHA="$(git rev-parse --short "refs/tags/${tag}^{}")"
+  echo "tag=$tag tag_commit=$TAG_SHA"
 done
 
 HEAD_SHA="$(git rev-parse --short HEAD)"
