@@ -28,3 +28,4 @@
 2025-12-24T17:30:25Z	NS-GOV-EVIDENCE-TOOLCHAIN-v1	scripts/release/evidence_reply_pack.sh	2d4cead	2d4cead
 2025-12-24T17:50:46Z	NS-PE-911-E2E-FullLoop-v1__RETAG_HEAD	N/A	13957ce	13957ce
 2025-12-24T17:50:46Z	NS-UX-120-Consume-Snapshot-SSOT-v1__RETAG_HEAD	N/A	13957ce	13957ce
+2025-12-24T17:58:00Z	NS-UX-121-Delta-CanonicalPaths-v1	scripts/guards/ns_ux_121_delta_canonicalpaths_v1_run_all.sh	78f82e9	78f82e9
