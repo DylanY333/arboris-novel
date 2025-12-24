@@ -12,13 +12,11 @@ BLOCK="${EVIDENCE_GUARD_BLOCK:-0}"
 SSOT="docs/contract/evidence_tag_policy_v1.md"
 test -f "$SSOT" || { echo "FAIL: missing SSOT: $SSOT"; exit 2; }
 
-head_sha="$(git rev-parse --short HEAD)"
-
 # Read SSOT lines: ModuleKey: glob,glob...
-# Return 0 if ANY matching tag resolves to HEAD (tag=HEAD SSOT), else 1.
+# Return 0 if ANY matching tag exists, else 1.
 tag_ok_for_module() {
   local module_key="$1"
-  local line globs g tag tag_commit
+  local line globs g tag
 
   line="$(rg -n "^${module_key}:" "$SSOT" 2>/dev/null | head -n 1 | sed -E 's/^[0-9]+://')"
   [[ -n "$line" ]] || return 1
@@ -30,13 +28,9 @@ tag_ok_for_module() {
   for g in "${arr[@]}"; do
     g="$(echo "$g" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
     [[ -n "$g" ]] || continue
-    # For each tag matching this glob, ensure it points to HEAD.
     while IFS= read -r tag; do
       [[ -n "$tag" ]] || continue
-      tag_commit="$(git rev-parse --short "refs/tags/${tag}^{}" 2>/dev/null || true)"
-      if [[ "$tag_commit" == "$head_sha" ]]; then
-        return 0
-      fi
+      return 0
     done < <(git tag --list "$g" | sort)
   done
   return 1

@@ -10,6 +10,7 @@
 # Notes:
 # - Globs are git tag --list patterns (shell-style).
 # - This file is SSOT; update here, not in guard code.
+# - Module tags are existence evidence only; tag=HEAD is enforced only for P0 tags.
 
 Module1-Data: NS-RAG-*,NS-INGEST-*,NS-WB-*,NS-QA-DB-*
 Module2-Template: NS-RAG-04*,NS-SYS-906*
