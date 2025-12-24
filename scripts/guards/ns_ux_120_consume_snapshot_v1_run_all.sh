@@ -7,6 +7,16 @@ cd "$ROOT"
 echo "=== NS-UX-120-CONSUME-SNAPSHOT-v1 | RUN_ALL ==="
 echo "root=$ROOT"
 
+# Resolve rg deterministically for LaunchAgent runs.
+if [[ -x "/opt/homebrew/bin/rg" ]]; then
+  RG_BIN="/opt/homebrew/bin/rg"
+elif command -v rg >/dev/null 2>&1; then
+  RG_BIN="rg"
+else
+  echo "FAIL: rg not found"
+  exit 1
+fi
+
 DOC="docs/module_maps/module12_writingdesk_consume_snapshot_v1.md"
 GUARD="scripts/guards/ns_ux_120_consume_snapshot_v1_run_all.sh"
 
@@ -78,7 +88,7 @@ if [[ ! -f "$DOC" ]]; then
 fi
 
 echo "--- required token hits ---"
-rg -n "snapshot_id|snapshot_sha256|generation_result|evaluation_preview" "$DOC"
+"$RG_BIN" -n "snapshot_id|snapshot_sha256|generation_result|evaluation_preview" "$DOC"
 
 required_tokens=(
   "snapshot_id"
@@ -88,7 +98,7 @@ required_tokens=(
 )
 
 for token in "${required_tokens[@]}"; do
-  if ! rg -q "$token" "$DOC"; then
+  if ! "$RG_BIN" -q "$token" "$DOC"; then
     echo "FAIL: missing required token: $token"
     exit 1
   fi
@@ -97,7 +107,7 @@ done
 forbidden_pattern="WritingDesk (MUST|SHALL) invoke PromptEngine|WritingDesk (MUST|SHALL) invoke Evaluator|WritingDesk (MUST|SHALL) mutate snapshot|WritingDesk (MUST|SHALL) bypass"
 
 echo "--- forbidden token hits (expected 0) ---"
-if rg -n -S "$forbidden_pattern" .; then
+if "$RG_BIN" -n -S "$forbidden_pattern" .; then
   echo "FAIL: forbidden tokens detected"
   exit 1
 fi

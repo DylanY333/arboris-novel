@@ -7,6 +7,16 @@ cd "$ROOT"
 echo "=== NS-EVIDENCE-META-GUARD-v1 | RUN_ALL ==="
 echo "root=$ROOT"
 
+# Resolve rg deterministically for LaunchAgent runs.
+if [[ -x "/opt/homebrew/bin/rg" ]]; then
+  RG_BIN="/opt/homebrew/bin/rg"
+elif command -v rg >/dev/null 2>&1; then
+  RG_BIN="rg"
+else
+  echo "FAIL: rg not found"
+  exit 1
+fi
+
 # Non-blocking by default; set EVIDENCE_GUARD_BLOCK=1 to enforce.
 BLOCK_MODE="${EVIDENCE_GUARD_BLOCK:-0}"
 
@@ -14,7 +24,7 @@ missing=()
 
 has_tag() {
   local pattern="$1"
-  if git tag --list "$pattern" | rg -q .; then
+  if git tag --list "$pattern" | "$RG_BIN" -q .; then
     return 0
   fi
   return 1
@@ -22,7 +32,7 @@ has_tag() {
 
 has_guard() {
   local pattern="$1"
-  if find scripts/guards -maxdepth 1 -type f -name "$pattern" 2>/dev/null | rg -q .; then
+  if find scripts/guards -maxdepth 1 -type f -name "$pattern" 2>/dev/null | "$RG_BIN" -q .; then
     return 0
   fi
   return 1
@@ -33,7 +43,7 @@ has_snapshot() {
   if [[ ! -f "$file" ]]; then
     return 1
   fi
-  if rg -q "Evidence Snapshot" "$file"; then
+  if "$RG_BIN" -q "Evidence Snapshot" "$file"; then
     return 0
   fi
   return 1

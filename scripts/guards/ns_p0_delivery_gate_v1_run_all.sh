@@ -7,6 +7,16 @@ cd "$ROOT"
 echo "=== NS-P0-DELIVERY-GATE-v1 | RUN_ALL ==="
 echo "root=$ROOT"
 
+# Resolve rg deterministically for LaunchAgent runs.
+if [[ -x "/opt/homebrew/bin/rg" ]]; then
+  RG_BIN="/opt/homebrew/bin/rg"
+elif command -v rg >/dev/null 2>&1; then
+  RG_BIN="rg"
+else
+  echo "FAIL: rg not found"
+  exit 1
+fi
+
 # Non-blocking by default; set P0_GATE_BLOCK=1 to enforce.
 BLOCK_MODE="${P0_GATE_BLOCK:-0}"
 
@@ -44,13 +54,13 @@ if ! bash scripts/guards/ns_ux_120_consume_snapshot_v1_run_all.sh; then
 fi
 
 echo "--- P0: Orchestrator carriers (groups + decision_trace) ---"
-if ! rg -n "class AuthorOrchestratorV3Context" -n backend/app/schemas/rag_author.py >/dev/null; then
+if ! "$RG_BIN" -n "class AuthorOrchestratorV3Context" -n backend/app/schemas/rag_author.py >/dev/null; then
   failures+=("Orchestrator context class missing")
 else
-  if ! rg -n "groups:.*AuthorRagPatternGroup" backend/app/schemas/rag_author.py >/dev/null; then
+  if ! "$RG_BIN" -n "groups:.*AuthorRagPatternGroup" backend/app/schemas/rag_author.py >/dev/null; then
     failures+=("Orchestrator groups carrier missing")
   fi
-  if ! rg -n "decision_trace" backend/app/schemas/rag_author.py >/dev/null; then
+  if ! "$RG_BIN" -n "decision_trace" backend/app/schemas/rag_author.py >/dev/null; then
     failures+=("Orchestrator decision_trace carrier missing")
   fi
 fi
