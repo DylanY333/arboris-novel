@@ -22,3 +22,4 @@
 2025-12-24T14:52:31Z	NS-UX-120-Consume-Snapshot-SSOT-v1__RETAG_HEAD	N/A	9a4b553	9a4b553
 2025-12-24T15:01:45Z	NS-PE-911-E2E-FullLoop-v1__RETAG_HEAD	N/A	8e8664f	8e8664f
 2025-12-24T15:01:45Z	NS-UX-120-Consume-Snapshot-SSOT-v1__RETAG_HEAD	N/A	8e8664f	8e8664f
+2025-12-24T15:33:26Z	NS-SE-930-Delta-CanonicalPaths+Guard-v1	scripts/guards/ns_se_930_canonicalpaths_guard_v1_run_all.sh	892f341	892f341
