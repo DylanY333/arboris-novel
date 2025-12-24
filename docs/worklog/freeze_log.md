@@ -11,3 +11,4 @@
 2025-12-23T16:59:27Z	NS-PE-911-E2E-FullLoop-v1	scripts/guards/ns_pe_911_e2e_fullloop_v1_run_all.sh	d4b8615	d4b8615
 2025-12-23T17:18:16Z	NS-GOV-EVIDENCE-REPLY-PACK-v1	scripts/guards/ns_gov_evidence_reply_pack_v1_run_all.sh	0b3683a	0b3683a
 2025-12-24T11:32:46Z	NS-RAG-920-Delta-CanonicalPaths+Guard-v1	scripts/guards/ns_rag_920_canonicalpaths_guard_v1_run_all.sh	0637d0a	0637d0a
+2025-12-24T13:45:52Z    NS-UX-120-Consume-Snapshot-SSOT-v1    scripts/guards/ns_ux_120_consume_snapshot_v1_run_all.sh    88a608f    88a608f
