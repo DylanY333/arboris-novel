@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+echo "=== NS-P0-AUTOTEST-v1 | RUN_ALL ==="
+echo "root=$ROOT"
+echo
+
+echo "=== EVD-0 workspace status (porcelain) ==="
+git status --porcelain
+echo
+
+# Hard requirement for daily-run: clean repo (you can relax later if needed)
+if [[ -n "$(git status --porcelain)" ]]; then
+  echo "FAIL: repo not clean"
+  exit 1
+fi
+echo "OK: repo clean"
+echo
+
+echo "=== STEP 1: P0 delivery gate ==="
+bash scripts/guards/ns_p0_delivery_gate_v1_run_all.sh
+echo "p0_gate_exit=$?"
+echo
+
+echo "=== STEP 2: Evidence meta guard ==="
+bash scripts/guards/ns_evidence_meta_guard_v1_run_all.sh
+echo "meta_guard_exit=$?"
+echo
+
+echo "=== STEP 3: tag=HEAD check (P0 tags) ==="
+# Adjust tags here if you renamed them
+P0_TAGS=(
+  "NS-PE-911-E2E-FullLoop-v1"
+  "NS-UX-120-Consume-Snapshot-SSOT-v1"
+)
+
+HEAD_SHA="$(git rev-parse --short HEAD)"
+echo "head=$HEAD_SHA"
+
+for t in "${P0_TAGS[@]}"; do
+  if ! git rev-parse -q --verify "refs/tags/${t}^{}" >/dev/null; then
+    echo "FAIL: missing tag: $t"
+    exit 1
+  fi
+  TAG_SHA="$(git rev-parse --short "refs/tags/${t}^{}")"
+  echo "tag=$t tag_commit=$TAG_SHA"
+  if [[ "$TAG_SHA" != "$HEAD_SHA" ]]; then
+    echo "FAIL: tag not pointing to HEAD: $t"
+    exit 1
+  fi
+done
+
+echo
+echo "PASS"
+exit 0
