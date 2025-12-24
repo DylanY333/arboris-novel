@@ -188,3 +188,34 @@ Corrections to record here:
 - Script-only evidence is mandatory (repo-local .sh + exit code).
 - Freeze/merge must follow scripts/release/freeze_task.sh (no manual freeze steps).
 - Module Task Map policy is mandatory before starting new module work.
+
+## Evidence Snapshot (Module 6) run 2025-12-24T11:07:57Z
+
+### Tags (PromptEngine related)
+```text
+NS-PE-909-Delta-E2E-Dependencies-v1
+NS-PE-910-Impl-SnapshotRenderer-v1
+NS-PE-911-E2E-FullLoop-v1
+```
+
+### Recent commits (PromptEngine keywords)
+```text
+1:127dcc6 (HEAD -> main) chore(release): add Module 6 PromptEngine snapshot appender
+6:5033011 (tag: NS-PE-911-E2E-FullLoop-v1) chore(worklog): record freeze NS-PE-911-E2E-FullLoop-v1
+7:d4b8615 impl(prompt_engine): freeze NS-PE-911 E2E FullLoop v1
+26:73defed (tag: NS-PE-910-Impl-SnapshotRenderer-v1) prompt_engine: add snapshot-only E2E renderer v1 + tests + guard (NS-PE-910 dependency)
+28:a7743a9 spec(prompt_engine): freeze Module 6 canonical paths v1 + guard
+29:90d755b docs(worklog): append freeze record for NS-PE-909-Delta-E2E-Dependencies-v1
+30:29e8eac (tag: NS-PE-909-Delta-E2E-Dependencies-v1) spec(prompt_engine): freeze Module 6 E2E dependencies v1 (snapshot-only) + guard
+64:cd4674a docs(module_maps): reconcile Module 6 PromptEngine v1 with repo evidence snapshot
+65:66a3c6a docs(module_maps): add Module 6 PromptEngine reconciliation v1
+81:dddf8cf docs: finalize SSOT for NS-PE-GOLDEN-001 (PromptEngine Golden v1)
+```
+
+### Guard scripts present (ns_pe_*)
+```text
+scripts/guards/ns_pe_900_canonicalpaths_v1_run_all.sh
+scripts/guards/ns_pe_909_delta_e2e_dependencies_v1_run_all.sh
+scripts/guards/ns_pe_910_impl_snapshotrenderer_v1_run_all.sh
+scripts/guards/ns_pe_911_e2e_fullloop_v1_run_all.sh
+```
