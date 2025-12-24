@@ -91,6 +91,12 @@ if [[ "$fail_count" -eq 0 ]]; then
   echo "OK: no evidence gaps"
 fi
 
+# Governance regression guard: freeze_task must not invoke evidence_reply_pack.
+if ! bash scripts/guards/ns_gov_freeze_task_no_reply_pack_v1_run_all.sh >/dev/null; then
+  echo "FAIL: freeze_task regression guard failed"
+  ((fail_count+=1)) || true
+fi
+
 if [[ "$BLOCK" == "1" && "$fail_count" -ne 0 ]]; then
   echo "FAIL: evidence gaps found (blocking)"
   exit 1

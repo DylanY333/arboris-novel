@@ -1,14 +1,7 @@
-Codex Reviewer Reply Contract v2
+# Codex/Builder Reviewer Reply Contract v2 (Evidence + Router)
 
-For any non-STOP submission, Codex MUST include:
-1) Script-only Evidence (stdout)
-2) Router output (stdout) from:
-   bash scripts/gates/route_from_review_v2.sh
+For any non-STOP submission, the reviewer-facing reply MUST be produced by:
+- bash scripts/release/evidence_reply_pack.sh <EVIDENCE_SCRIPT> "<TASK_ID>" "<TASK_TITLE>"; echo "exit=$?"
 
-Forbidden:
-- Free-form explanations
-- Manual rollback decisions
-- Mixing router output with narrative
-
-If router output is missing:
-Reviewer MUST FAIL as Non-reviewable Submission.
+If a task FAILs review, attach Router v2 stdout as a separate fenced block:
+- bash scripts/gates/route_from_review_v2.sh < reviewer_fail.txt; echo "exit=$?"
