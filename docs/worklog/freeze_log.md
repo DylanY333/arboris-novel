@@ -33,3 +33,4 @@
 2025-12-25T02:25:25Z	NS-OPS-RETAG-IN-FREEZE-v1	scripts/guards/ns_ops_retag_in_freeze_v1_run_all.sh	2c68a24	2c68a24
 2025-12-25T02:39:09Z	NS-PE-911-E2E-FullLoop-v1__RETAG_HEAD	N/A	a10239e	a10239e
 2025-12-25T02:39:09Z	NS-UX-120-Consume-Snapshot-SSOT-v1__RETAG_HEAD	N/A	a10239e	a10239e
+2025-12-25T03:02:59Z	NS-OPS-RETAG-IN-FREEZE-v2	scripts/guards/ns_ops_retag_in_freeze_v1_run_all.sh	ec65006	ec65006
