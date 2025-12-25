@@ -138,6 +138,13 @@ printf "%s	%s	%s	%s	%s
 " "$TS" "$TASK_ID" "$GUARD" "$MAIN_SHA" "$TAG_SHA" >> "$LOG"
 echo "OK: appended to $LOG"
 
+# === WORKLOG COMMIT (required before P0 retag; retag requires clean repo) ===
+if ! git diff --quiet -- "$LOG"; then
+  echo "=== COMMIT: freeze_log.md (make repo clean for retag) ==="
+  git add "$LOG"
+  git commit -m "ops(worklog): freeze log append (${TASK_ID})" >/dev/null
+fi
+
 # After merge to main + worklog append commit is complete, enforce P0 tag drift elimination.
 maybe_retag_p0_head || exit 1
 
