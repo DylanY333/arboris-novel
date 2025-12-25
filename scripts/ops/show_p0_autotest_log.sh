@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-LINES="${1:-200}"
+MODE="${1:-}"
+LINES="${2:-200}"
 PLIST="${HOME}/Library/LaunchAgents/arboris.p0_autotest.plist"
 
 if [[ ! -f "$PLIST" ]]; then
@@ -28,4 +29,19 @@ if [[ ! -f "$LOG_PATH" ]]; then
   exit 1
 fi
 
-tail -n "$LINES" "$LOG_PATH"
+if [[ "$MODE" == "--latest" ]]; then
+  /usr/bin/python3 - <<'PY' "$LOG_PATH"
+from pathlib import Path
+import sys
+
+log_path = Path(sys.argv[1])
+text = log_path.read_text()
+marker = "=== NS-P0-AUTOTEST-v1 | RUN_ALL ==="
+idx = text.rfind(marker)
+if idx == -1:
+    raise SystemExit("FAIL: marker not found in log")
+print(text[idx:], end="")
+PY
+else
+  tail -n "$LINES" "$LOG_PATH"
+fi
