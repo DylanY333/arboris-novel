@@ -50,3 +50,4 @@
 2025-12-25T08:55:55Z	NS-UX-124-WritingDesk-Minimal-View-v1	scripts/guards/ns_ux_124_minimal_view_v1_run_all.sh	e1d99b4	e1d99b4
 2025-12-25T08:55:55Z	NS-PE-911-E2E-FullLoop-v1__RETAG_HEAD	N/A	d1a2a37	d1a2a37
 2025-12-25T08:55:55Z	NS-UX-120-Consume-Snapshot-SSOT-v1__RETAG_HEAD	N/A	d1a2a37	d1a2a37
+2025-12-25T09:16:46Z	NS-UX-125-WritingDesk-E2E-Smoke-v1	scripts/guards/ns_ux_125_e2e_smoke_v1_run_all.sh	089c6cd	089c6cd
