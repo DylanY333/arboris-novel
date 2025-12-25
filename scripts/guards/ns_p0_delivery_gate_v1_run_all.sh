@@ -53,6 +53,11 @@ if ! bash scripts/guards/ns_ux_120_consume_snapshot_v1_run_all.sh; then
   failures+=("WritingDesk consume-only guard")
 fi
 
+echo "--- P0: WritingDesk E2E smoke guard ---"
+if ! bash scripts/guards/ns_ux_125_e2e_smoke_v1_run_all.sh; then
+  failures+=("WritingDesk E2E smoke guard")
+fi
+
 echo "--- P0: Orchestrator carriers (groups + decision_trace) ---"
 if ! "$RG_BIN" -n "class AuthorOrchestratorV3Context" -n backend/app/schemas/rag_author.py >/dev/null; then
   failures+=("Orchestrator context class missing")
