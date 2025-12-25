@@ -31,3 +31,5 @@
 2025-12-24T17:58:00Z	NS-UX-121-Delta-CanonicalPaths-v1	scripts/guards/ns_ux_121_delta_canonicalpaths_v1_run_all.sh	78f82e9	78f82e9
 2025-12-24T18:02:15Z	NS-UX-121-WritingDesk-Minimal-Consume-Impl-v1	scripts/guards/ns_ux_121_consume_snapshot_impl_v1_run_all.sh	6dd19e3	6dd19e3
 2025-12-25T02:25:25Z	NS-OPS-RETAG-IN-FREEZE-v1	scripts/guards/ns_ops_retag_in_freeze_v1_run_all.sh	2c68a24	2c68a24
+2025-12-25T02:39:09Z	NS-PE-911-E2E-FullLoop-v1__RETAG_HEAD	N/A	a10239e	a10239e
+2025-12-25T02:39:09Z	NS-UX-120-Consume-Snapshot-SSOT-v1__RETAG_HEAD	N/A	a10239e	a10239e
