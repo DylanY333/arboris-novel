@@ -1,6 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+maybe_retag_p0_head() {
+  local retag_script="scripts/release/retag_p0_head_v1.sh"
+  if [[ -x "${retag_script}" ]]; then
+    echo "=== P0 retag (post-freeze) ==="
+    bash "${retag_script}" || {
+      echo "FAIL: P0 retag failed: ${retag_script}" >&2
+      return 1
+    }
+    echo "OK: P0 retag complete"
+    return 0
+  fi
+  echo "FAIL: missing or non-executable retag script: ${retag_script}" >&2
+  return 1
+}
+
 if [[ $# -lt 3 ]]; then
   echo "usage: $0 <TASK_ID> <GUARD_SCRIPT_PATH> <SQUASH_COMMIT_MESSAGE>"
   echo "example: $0 NS-EVAL-003-Impl-v4 scripts/guards/ns_eval_003_impl_v4_run_all.sh \"eval: ...\""
@@ -122,6 +137,9 @@ TS="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
 printf "%s	%s	%s	%s	%s
 " "$TS" "$TASK_ID" "$GUARD" "$MAIN_SHA" "$TAG_SHA" >> "$LOG"
 echo "OK: appended to $LOG"
+
+# After merge to main + worklog append commit is complete, enforce P0 tag drift elimination.
+maybe_retag_p0_head || exit 1
 
 echo "=== DONE ==="
 echo "task=$TASK_ID"
