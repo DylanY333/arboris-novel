@@ -53,6 +53,21 @@ for t in "${P0_TAGS[@]}"; do
   fi
 done
 
+SSOT="docs/contract/p0_autotest_auto_retag_policy_v1.md"
+RETAG="scripts/release/retag_p0_head_v1.sh"
+if [[ ! -f "$SSOT" ]]; then
+  echo "FAIL: missing SSOT: $SSOT"
+  exit 1
+fi
+if [[ ! -x "$RETAG" ]]; then
+  echo "FAIL: missing or non-executable: $RETAG"
+  exit 1
+fi
+
+echo
+echo "=== AUTO-RETAG: P0 tags (autotest PASS) ==="
+bash "$RETAG" || echo "WARN: auto-retag failed (non-blocking)"
+
 echo
 echo "PASS"
 exit 0
