@@ -56,3 +56,4 @@
 2025-12-25T09:37:54Z	NS-OPS-P0-GATE-ADD-UX125-v1	scripts/guards/ns_ops_p0_gate_add_ux125_v1_run_all.sh	9bbd6f1	9bbd6f1
 2025-12-25T09:37:54Z	NS-PE-911-E2E-FullLoop-v1__RETAG_HEAD	N/A	8534623	8534623
 2025-12-25T09:37:54Z	NS-UX-120-Consume-Snapshot-SSOT-v1__RETAG_HEAD	N/A	8534623	8534623
+2025-12-25T16:20:03Z	NS-OPS-P0-AUTOTEST-AUTO-RETAG-v1	scripts/guards/ns_ops_p0_autotest_auto_retag_v1_run_all.sh	70b229e	70b229e
