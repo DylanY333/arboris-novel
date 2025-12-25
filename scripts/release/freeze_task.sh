@@ -153,3 +153,31 @@ echo "task=$TASK_ID"
 echo "guard=$GUARD"
 echo "main=$(git rev-parse --short main)"
 exit 0
+echo
+echo "=== POSTCHECK: P0 tags must point to HEAD ==="
+
+# HEAD after freeze (worklog commits may have advanced HEAD)
+HEAD_SHA="$(git rev-parse --short HEAD)"
+echo "head=${HEAD_SHA}"
+
+# Task tag: existence-only (NOT required to equal HEAD)
+if git rev-parse -q --verify "refs/tags/${TASK_ID}^{}" >/dev/null; then
+  TASK_TAG_SHA="$(git rev-parse --short "refs/tags/${TASK_ID}^{}")"
+  echo "task_tag=${TASK_ID} task_tag_commit=${TASK_TAG_SHA}"
+else
+  echo "FAIL: missing task tag: ${TASK_ID}" >&2
+  exit 1
+fi
+
+# Enforce P0 tag drift elimination (P0 tags MUST equal HEAD)
+bash scripts/release/retag_p0_head_v1.sh
+
+# Print P0 tag commits for audit (retag script already enforces == HEAD)
+for t in "NS-PE-911-E2E-FullLoop-v1" "NS-UX-120-Consume-Snapshot-SSOT-v1"; do
+  if git rev-parse -q --verify "refs/tags/${t}^{}" >/dev/null; then
+    echo "p0_tag=${t} p0_tag_commit=$(git rev-parse --short "refs/tags/${t}^{}")"
+  else
+    echo "FAIL: missing P0 tag: ${t}" >&2
+    exit 1
+  fi
+done
