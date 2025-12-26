@@ -1,0 +1,325 @@
+{
+  "generated_utc": "DETERMINISTIC",
+  "packs": {
+    "character": [],
+    "conflict": [
+      {
+        "entry_id": "s1-opening-hook",
+        "guardrails": [
+          "\u7981\u6b62\u5148\u89e3\u91ca\u80cc\u666f\u3002"
+        ],
+        "pack": "conflict",
+        "pattern_features": [
+          "focus:conflict",
+          "focus:pacing"
+        ],
+        "prompt_text": "DECOMP TEMPLATE (conflict): Extract conflict models.\n\n- \u5f00\u573a150\u2013300\u5b57\u5185\u5236\u9020\u51b2\u7a81\u6216\u5f02\u5e38\u3002\n- \u8ba9\u8bfb\u8005\u5728\u7b2c\u4e00\u5c4f\u770b\u5230\u53d8\u5316\u6216\u5371\u673a\u3002\n\nGuardrails:\n- \u7981\u6b62\u5148\u89e3\u91ca\u80cc\u666f\u3002\n",
+        "source_refs": [
+          "knowledge/scene/scene-continuation-84dd3213.md",
+          "knowledge/scene/scene-opening-478e3a53.md",
+          "knowledge/scene/scene-opening-cfccec42.md"
+        ],
+        "template_id": "decomp_conflict_s1-opening-hook",
+        "title": "s1-opening-hook",
+        "writing_moves": [
+          "\u5f00\u573a150\u2013300\u5b57\u5185\u5236\u9020\u51b2\u7a81\u6216\u5f02\u5e38\u3002",
+          "\u8ba9\u8bfb\u8005\u5728\u7b2c\u4e00\u5c4f\u770b\u5230\u53d8\u5316\u6216\u5371\u673a\u3002"
+        ]
+      },
+      {
+        "entry_id": "s2-conflict-progress",
+        "guardrails": [
+          "\u7981\u6b62\u539f\u5730\u6253\u8f6c\u5bf9\u8bdd\u3002"
+        ],
+        "pack": "conflict",
+        "pattern_features": [
+          "focus:conflict"
+        ],
+        "prompt_text": "DECOMP TEMPLATE (conflict): Extract conflict models.\n\n- \u7528\u884c\u52a8\u6216\u5bf9\u8bdd\u5236\u9020\u5c40\u52bf\u53d8\u5316\u3002\n- \u786e\u4fdd\u6bcf\u6bb5\u90fd\u63a8\u8fdb\u5c40\u52bf\u6216\u8ba4\u77e5\u3002\n\nGuardrails:\n- \u7981\u6b62\u539f\u5730\u6253\u8f6c\u5bf9\u8bdd\u3002\n",
+        "source_refs": [
+          "knowledge/scene/scene-continuation-84dd3213.md",
+          "knowledge/scene/scene-opening-630bfd9e.md",
+          "knowledge/scene/scene-opening-cfccec42.md"
+        ],
+        "template_id": "decomp_conflict_s2-conflict-progress",
+        "title": "s2-conflict-progress",
+        "writing_moves": [
+          "\u7528\u884c\u52a8\u6216\u5bf9\u8bdd\u5236\u9020\u5c40\u52bf\u53d8\u5316\u3002",
+          "\u786e\u4fdd\u6bcf\u6bb5\u90fd\u63a8\u8fdb\u5c40\u52bf\u6216\u8ba4\u77e5\u3002"
+        ]
+      },
+      {
+        "entry_id": "s3-turning-point",
+        "guardrails": [
+          "\u7981\u6b62\u65e0\u56e0\u679c\u53cd\u8f6c\u3002"
+        ],
+        "pack": "conflict",
+        "pattern_features": [
+          "focus:conflict",
+          "move:twist"
+        ],
+        "prompt_text": "DECOMP TEMPLATE (conflict): Extract conflict models.\n\n- \u5728\u573a\u666f\u4e2d\u6bb5\u89e6\u53d1\u53cd\u8f6c\u6216\u65b0\u53d8\u91cf\u3002\n- \u8ba9\u53cd\u8f6c\u6539\u53d8\u89d2\u8272\u9009\u62e9\u6216\u5c40\u52bf\u3002\n\nGuardrails:\n- \u7981\u6b62\u65e0\u56e0\u679c\u53cd\u8f6c\u3002\n",
+        "source_refs": [
+          "knowledge/scene/scene-continuation-4b308754.md",
+          "knowledge/scene/scene-continuation-84dd3213.md"
+        ],
+        "template_id": "decomp_conflict_s3-turning-point",
+        "title": "s3-turning-point",
+        "writing_moves": [
+          "\u5728\u573a\u666f\u4e2d\u6bb5\u89e6\u53d1\u53cd\u8f6c\u6216\u65b0\u53d8\u91cf\u3002",
+          "\u8ba9\u53cd\u8f6c\u6539\u53d8\u89d2\u8272\u9009\u62e9\u6216\u5c40\u52bf\u3002"
+        ]
+      },
+      {
+        "entry_id": "s6-scene-closure",
+        "guardrails": [
+          "\u7981\u6b62\u65e0\u9a71\u52a8\u529b\u7ed3\u5c3e\u3002"
+        ],
+        "pack": "conflict",
+        "pattern_features": [
+          "focus:conflict",
+          "focus:pacing"
+        ],
+        "prompt_text": "DECOMP TEMPLATE (conflict): Extract conflict models.\n\n- \u4ee5\u95ee\u9898\u6216\u884c\u52a8\u9a71\u52a8\u8fdb\u5165\u4e0b\u4e00\u7ae0\u3002\n- \u6536\u675f\u573a\u666f\u5e76\u9501\u5b9a\u4e0b\u4e00\u884c\u52a8\u3002\n\nGuardrails:\n- \u7981\u6b62\u65e0\u9a71\u52a8\u529b\u7ed3\u5c3e\u3002\n",
+        "source_refs": [
+          "knowledge/scene/scene-continuation-84dd3213.md",
+          "knowledge/scene/scene-opening-478e3a53.md",
+          "knowledge/scene/scene-opening-cfccec42.md"
+        ],
+        "template_id": "decomp_conflict_s6-scene-closure",
+        "title": "s6-scene-closure",
+        "writing_moves": [
+          "\u4ee5\u95ee\u9898\u6216\u884c\u52a8\u9a71\u52a8\u8fdb\u5165\u4e0b\u4e00\u7ae0\u3002",
+          "\u6536\u675f\u573a\u666f\u5e76\u9501\u5b9a\u4e0b\u4e00\u884c\u52a8\u3002"
+        ]
+      },
+      {
+        "entry_id": "t1-dialogue-conflict",
+        "guardrails": [
+          "\u7981\u6b62\u7a7a\u6d1e\u95f2\u804a\u3002"
+        ],
+        "pack": "conflict",
+        "pattern_features": [
+          "focus:conflict"
+        ],
+        "prompt_text": "DECOMP TEMPLATE (conflict): Extract conflict models.\n\n- \u7528\u5bf9\u8bdd\u5236\u9020\u9009\u62e9\u6216\u5bf9\u7acb\u3002\n- \u8ba9\u6bcf\u8f6e\u5bf9\u8bdd\u6539\u53d8\u7acb\u573a\u3002\n\nGuardrails:\n- \u7981\u6b62\u7a7a\u6d1e\u95f2\u804a\u3002\n",
+        "source_refs": [
+          "knowledge/technique/technique-analysis-d63dd49d.md",
+          "knowledge/technique/technique-ideation-bf0631c3.md",
+          "knowledge/technique/technique-style-a93f9a81.md"
+        ],
+        "template_id": "decomp_conflict_t1-dialogue-conflict",
+        "title": "t1-dialogue-conflict",
+        "writing_moves": [
+          "\u7528\u5bf9\u8bdd\u5236\u9020\u9009\u62e9\u6216\u5bf9\u7acb\u3002",
+          "\u8ba9\u6bcf\u8f6e\u5bf9\u8bdd\u6539\u53d8\u7acb\u573a\u3002"
+        ]
+      },
+      {
+        "entry_id": "t5-tension-amplify",
+        "guardrails": [
+          "\u7981\u6b62\u65e0\u9009\u62e9\u56f0\u5883\u3002"
+        ],
+        "pack": "conflict",
+        "pattern_features": [
+          "focus:conflict",
+          "move:climax"
+        ],
+        "prompt_text": "DECOMP TEMPLATE (conflict): Extract conflict models.\n\n- \u6bcf\u573a\u81f3\u5c11\u51fa\u73b0\u4e00\u6b21\u5f3a\u8feb\u9009\u62e9\u3002\n- \u7528\u903c\u8feb\u9009\u62e9\u6216\u62c9\u626f\u589e\u5f3a\u5f20\u529b\u3002\n\nGuardrails:\n- \u7981\u6b62\u65e0\u9009\u62e9\u56f0\u5883\u3002\n",
+        "source_refs": [
+          "knowledge/technique/technique-style-a93f9a81.md"
+        ],
+        "template_id": "decomp_conflict_t5-tension-amplify",
+        "title": "t5-tension-amplify",
+        "writing_moves": [
+          "\u6bcf\u573a\u81f3\u5c11\u51fa\u73b0\u4e00\u6b21\u5f3a\u8feb\u9009\u62e9\u3002",
+          "\u7528\u903c\u8feb\u9009\u62e9\u6216\u62c9\u626f\u589e\u5f3a\u5f20\u529b\u3002"
+        ]
+      }
+    ],
+    "structure": [
+      {
+        "entry_id": "o1-chapter-goal",
+        "guardrails": [
+          "\u7981\u6b62\u53ea\u6709\u4e16\u754c\u89c2\u4ecb\u7ecd\u800c\u65e0\u76ee\u6807\u63a8\u8fdb\u3002"
+        ],
+        "pack": "structure",
+        "pattern_features": [
+          "focus:conflict",
+          "focus:pacing",
+          "output:outline"
+        ],
+        "prompt_text": "DECOMP TEMPLATE (structure): Extract structure highlights.\n\n- \u5b9a\u4e49\u672c\u7ae0\u76ee\u6807\u4e00\u53e5\u8bdd\uff08\u4e3b\u89d2+\u884c\u52a8+\u7ed3\u679c\uff09\u3002\n- \u786e\u4fdd\u6bcf\u6bb5\u5185\u5bb9\u670d\u52a1\u4e8e\u8be5\u76ee\u6807\uff0c\u4e0d\u504f\u79fb\u3002\n\nGuardrails:\n- \u7981\u6b62\u53ea\u6709\u4e16\u754c\u89c2\u4ecb\u7ecd\u800c\u65e0\u76ee\u6807\u63a8\u8fdb\u3002\n",
+        "source_refs": [
+          "knowledge/outline/outline-detailed-outline-1ec0fd47.md",
+          "knowledge/outline/outline-outline-51bbfc1a.md",
+          "knowledge/outline/outline-outline-a046fd36.md"
+        ],
+        "template_id": "decomp_structure_o1-chapter-goal",
+        "title": "o1-chapter-goal",
+        "writing_moves": [
+          "\u5b9a\u4e49\u672c\u7ae0\u76ee\u6807\u4e00\u53e5\u8bdd\uff08\u4e3b\u89d2+\u884c\u52a8+\u7ed3\u679c\uff09\u3002",
+          "\u786e\u4fdd\u6bcf\u6bb5\u5185\u5bb9\u670d\u52a1\u4e8e\u8be5\u76ee\u6807\uff0c\u4e0d\u504f\u79fb\u3002"
+        ]
+      },
+      {
+        "entry_id": "o2-conflict-ladder",
+        "guardrails": [
+          "\u7981\u6b62\u91cd\u590d\u540c\u7ea7\u522b\u51b2\u7a81\u3002"
+        ],
+        "pack": "structure",
+        "pattern_features": [
+          "focus:conflict",
+          "output:outline"
+        ],
+        "prompt_text": "DECOMP TEMPLATE (structure): Extract structure highlights.\n\n- \u82e5\u4e0d\u80fd\u5347\u7ea7\uff0c\u65b0\u589e\u53d8\u91cf\u6216\u4ee3\u4ef7\u63a8\u8fdb\u3002\n- \u8bbe\u7f6e\u672c\u7ae0\u51b2\u7a81\u5f3a\u5ea6\u4e0d\u4f4e\u4e8e\u4e0a\u4e00\u7ae0\u3002\n\nGuardrails:\n- \u7981\u6b62\u91cd\u590d\u540c\u7ea7\u522b\u51b2\u7a81\u3002\n",
+        "source_refs": [
+          "knowledge/outline/outline-detailed-outline-1ec0fd47.md",
+          "knowledge/outline/outline-detailed-outline-c1d42977.md",
+          "knowledge/outline/outline-outline-a046fd36.md"
+        ],
+        "template_id": "decomp_structure_o2-conflict-ladder",
+        "title": "o2-conflict-ladder",
+        "writing_moves": [
+          "\u82e5\u4e0d\u80fd\u5347\u7ea7\uff0c\u65b0\u589e\u53d8\u91cf\u6216\u4ee3\u4ef7\u63a8\u8fdb\u3002",
+          "\u8bbe\u7f6e\u672c\u7ae0\u51b2\u7a81\u5f3a\u5ea6\u4e0d\u4f4e\u4e8e\u4e0a\u4e00\u7ae0\u3002"
+        ]
+      },
+      {
+        "entry_id": "o3-end-hook",
+        "guardrails": [
+          "\u7981\u6b62\u7ed3\u5c3e\u5b8c\u5168\u6536\u675f\u65e0\u60ac\u5ff5\u3002"
+        ],
+        "pack": "structure",
+        "pattern_features": [
+          "focus:pacing",
+          "move:twist",
+          "output:outline"
+        ],
+        "prompt_text": "DECOMP TEMPLATE (structure): Extract structure highlights.\n\n- \u7528\u4e00\u53e5\u8bdd\u660e\u786e\u4e0b\u4e00\u7ae0\u9a71\u52a8\u529b\u3002\n- \u8bbe\u8ba1\u7ae0\u672b\u94a9\u5b50\uff0c\u7559\u4e0b\u672a\u5b8c\u6210\u884c\u52a8\u6216\u65b0\u5a01\u80c1\u3002\n\nGuardrails:\n- \u7981\u6b62\u7ed3\u5c3e\u5b8c\u5168\u6536\u675f\u65e0\u60ac\u5ff5\u3002\n",
+        "source_refs": [
+          "knowledge/outline/outline-outline-0e2bcedb.md",
+          "knowledge/outline/outline-synopsis-57af4aec.md"
+        ],
+        "template_id": "decomp_structure_o3-end-hook",
+        "title": "o3-end-hook",
+        "writing_moves": [
+          "\u7528\u4e00\u53e5\u8bdd\u660e\u786e\u4e0b\u4e00\u7ae0\u9a71\u52a8\u529b\u3002",
+          "\u8bbe\u8ba1\u7ae0\u672b\u94a9\u5b50\uff0c\u7559\u4e0b\u672a\u5b8c\u6210\u884c\u52a8\u6216\u65b0\u5a01\u80c1\u3002"
+        ]
+      },
+      {
+        "entry_id": "o4-character-cost",
+        "guardrails": [
+          "\u7981\u6b62\u53ea\u6709\u76ee\u6807\u6ca1\u6709\u4ee3\u4ef7\u3002"
+        ],
+        "pack": "structure",
+        "pattern_features": [
+          "focus:character-profile",
+          "focus:conflict"
+        ],
+        "prompt_text": "DECOMP TEMPLATE (structure): Extract structure highlights.\n\n- \u5199\u6e05\u89d2\u8272\u76ee\u6807\u3001\u963b\u529b\u3001\u4ee3\u4ef7\u4e09\u5143\u7ec4\u3002\n- \u6bcf\u7ae0\u81f3\u5c11\u51fa\u73b0\u4e00\u6b21\u4ee3\u4ef7\u4f53\u73b0\u3002\n\nGuardrails:\n- \u7981\u6b62\u53ea\u6709\u76ee\u6807\u6ca1\u6709\u4ee3\u4ef7\u3002\n",
+        "source_refs": [
+          "knowledge/outline/outline-detailed-outline-117827be.md",
+          "knowledge/outline/outline-outline-b73d7dbd.md",
+          "knowledge/outline/outline-synopsis-57af4aec.md"
+        ],
+        "template_id": "decomp_structure_o4-character-cost",
+        "title": "o4-character-cost",
+        "writing_moves": [
+          "\u5199\u6e05\u89d2\u8272\u76ee\u6807\u3001\u963b\u529b\u3001\u4ee3\u4ef7\u4e09\u5143\u7ec4\u3002",
+          "\u6bcf\u7ae0\u81f3\u5c11\u51fa\u73b0\u4e00\u6b21\u4ee3\u4ef7\u4f53\u73b0\u3002"
+        ]
+      },
+      {
+        "entry_id": "o5-world-constraint",
+        "guardrails": [
+          "\u7981\u6b62\u65e0\u5173\u8bbe\u5b9a\u5806\u53e0\u3002"
+        ],
+        "pack": "structure",
+        "pattern_features": [
+          "focus:worldbuilding"
+        ],
+        "prompt_text": "DECOMP TEMPLATE (structure): Extract structure highlights.\n\n- \u690d\u5165\u4e00\u6761\u4e16\u754c\u89c2\u786c\u7ea6\u675f\u5e76\u5f71\u54cd\u884c\u52a8\u3002\n- \u8ba9\u7ea6\u675f\u6210\u4e3a\u63a8\u52a8\u6216\u963b\u529b\u4e4b\u4e00\u3002\n\nGuardrails:\n- \u7981\u6b62\u65e0\u5173\u8bbe\u5b9a\u5806\u53e0\u3002\n",
+        "source_refs": [
+          "knowledge/outline/outline-detailed-outline-1ec0fd47.md",
+          "knowledge/outline/outline-outline-0e2bcedb.md",
+          "knowledge/outline/outline-outline-a046fd36.md"
+        ],
+        "template_id": "decomp_structure_o5-world-constraint",
+        "title": "o5-world-constraint",
+        "writing_moves": [
+          "\u690d\u5165\u4e00\u6761\u4e16\u754c\u89c2\u786c\u7ea6\u675f\u5e76\u5f71\u54cd\u884c\u52a8\u3002",
+          "\u8ba9\u7ea6\u675f\u6210\u4e3a\u63a8\u52a8\u6216\u963b\u529b\u4e4b\u4e00\u3002"
+        ]
+      },
+      {
+        "entry_id": "o6-pacing-ratio",
+        "guardrails": [
+          "\u7981\u6b62\u5168\u7ae0\u540c\u4e00\u8282\u594f\u3002"
+        ],
+        "pack": "structure",
+        "pattern_features": [
+          "focus:pacing"
+        ],
+        "prompt_text": "DECOMP TEMPLATE (structure): Extract structure highlights.\n\n- \u63a7\u5236\u5feb\u6162\u6bb5\u6bd4\u4f8b\u4e3a6:4\u62167:3\u3002\n- \u660e\u786e\u5feb\u6bb5\u4e3a\u884c\u52a8\u63a8\u8fdb\uff0c\u6162\u6bb5\u4e3a\u4fe1\u606f/\u60c5\u7eea\u3002\n\nGuardrails:\n- \u7981\u6b62\u5168\u7ae0\u540c\u4e00\u8282\u594f\u3002\n",
+        "source_refs": [
+          "knowledge/outline/outline-outline-0e2bcedb.md",
+          "knowledge/outline/outline-outline-331ae8b2.md"
+        ],
+        "template_id": "decomp_structure_o6-pacing-ratio",
+        "title": "o6-pacing-ratio",
+        "writing_moves": [
+          "\u63a7\u5236\u5feb\u6162\u6bb5\u6bd4\u4f8b\u4e3a6:4\u62167:3\u3002",
+          "\u660e\u786e\u5feb\u6bb5\u4e3a\u884c\u52a8\u63a8\u8fdb\uff0c\u6162\u6bb5\u4e3a\u4fe1\u606f/\u60c5\u7eea\u3002"
+        ]
+      },
+      {
+        "entry_id": "t1-dialogue-conflict",
+        "guardrails": [
+          "\u7981\u6b62\u7a7a\u6d1e\u95f2\u804a\u3002"
+        ],
+        "pack": "structure",
+        "pattern_features": [
+          "focus:conflict"
+        ],
+        "prompt_text": "DECOMP TEMPLATE (structure): Extract structure highlights.\n\n- \u7528\u5bf9\u8bdd\u5236\u9020\u9009\u62e9\u6216\u5bf9\u7acb\u3002\n- \u8ba9\u6bcf\u8f6e\u5bf9\u8bdd\u6539\u53d8\u7acb\u573a\u3002\n\nGuardrails:\n- \u7981\u6b62\u7a7a\u6d1e\u95f2\u804a\u3002\n",
+        "source_refs": [
+          "knowledge/technique/technique-analysis-d63dd49d.md",
+          "knowledge/technique/technique-ideation-bf0631c3.md",
+          "knowledge/technique/technique-style-a93f9a81.md"
+        ],
+        "template_id": "decomp_structure_t1-dialogue-conflict",
+        "title": "t1-dialogue-conflict",
+        "writing_moves": [
+          "\u7528\u5bf9\u8bdd\u5236\u9020\u9009\u62e9\u6216\u5bf9\u7acb\u3002",
+          "\u8ba9\u6bcf\u8f6e\u5bf9\u8bdd\u6539\u53d8\u7acb\u573a\u3002"
+        ]
+      },
+      {
+        "entry_id": "t2-foreshadow-plant",
+        "guardrails": [
+          "\u7981\u6b62\u65e0\u7528\u4f0f\u7b14\u3002"
+        ],
+        "pack": "structure",
+        "pattern_features": [
+          "move:twist"
+        ],
+        "prompt_text": "DECOMP TEMPLATE (structure): Extract structure highlights.\n\n- \u57cb\u8bbe\u4f4d\u7f6e\u4e0d\u665a\u4e8e\u524d\u534a\u6bb5\u3002\n- \u63d0\u524d\u57cb\u8bbe\u53ef\u56de\u6536\u7ebf\u7d22\u3002\n\nGuardrails:\n- \u7981\u6b62\u65e0\u7528\u4f0f\u7b14\u3002\n",
+        "source_refs": [
+          "knowledge/technique/technique-analysis-d63dd49d.md",
+          "knowledge/technique/technique-ideation-00552472.md",
+          "knowledge/technique/technique-style-a93f9a81.md"
+        ],
+        "template_id": "decomp_structure_t2-foreshadow-plant",
+        "title": "t2-foreshadow-plant",
+        "writing_moves": [
+          "\u57cb\u8bbe\u4f4d\u7f6e\u4e0d\u665a\u4e8e\u524d\u534a\u6bb5\u3002",
+          "\u63d0\u524d\u57cb\u8bbe\u53ef\u56de\u6536\u7ebf\u7d22\u3002"
+        ]
+      }
+    ]
+  },
+  "source": "knowledge_hot_core",
+  "version": "v1"
+}
