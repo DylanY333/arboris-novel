@@ -6,6 +6,7 @@ from copy import deepcopy
 from typing import Any, Dict
 
 from app.services.prompt_engine.e2e_render_snapshot_v1 import build_e2e_render_snapshot
+from app.services.prompt_engine.prompt_orchestrator_hotcore_v1 import build_prompt_blocks
 
 
 def _stable_json(obj: Any) -> str:
@@ -39,11 +40,16 @@ def run_full_loop(*, payload_v3: dict) -> dict:
     """
     payload_snapshot = _payload_snapshot(payload_v3)
     rendered = build_e2e_render_snapshot(payload_v3=payload_snapshot)
+    prompt_blocks_result = build_prompt_blocks(payload_v3=payload_snapshot)
 
     snapshot_base: Dict[str, Any] = {
         "task_id": "NS-PE-911-E2E-FullLoop-v1",
         "payload_v3": payload_snapshot,
         "rendered": rendered,
+        "meta": {
+            "prompt_blocks_result": prompt_blocks_result,
+            "hotcore_orchestrator": "prompt_orchestrator_hotcore_v1",
+        },
     }
     snapshot = dict(snapshot_base)
     snapshot["sha256"] = _snapshot_sha256(snapshot_base)
