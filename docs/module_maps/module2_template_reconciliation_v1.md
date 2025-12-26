@@ -181,3 +181,10 @@ Notes:
 ## 2C) Evidence Snapshot: available guard scripts (run 2025-12-21T16:45:01Z)
 ```text
 ```
+
+---
+
+## Note: Decomp Template Pack v1 (Asset-phase only)
+- Path: knowledge/decomp_template_pack_v1.json
+- Packs: structure / conflict / character
+- Constraint: Asset-phase only; MUST NOT be called by WritingDesk runtime
