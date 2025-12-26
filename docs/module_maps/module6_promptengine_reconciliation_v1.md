@@ -188,6 +188,7 @@ Corrections to record here:
 - Script-only evidence is mandatory (repo-local .sh + exit code).
 - Freeze/merge must follow scripts/release/freeze_task.sh (no manual freeze steps).
 - Module Task Map policy is mandatory before starting new module work.
+- Hot Core SSOT v1 + guard added under TaskID NS-PE-010-Delta-HotCore-SSOT-v1 (see docs/contract/hot_core_policy_v1.md and scripts/guards/ns_pe_010_delta_hotcore_ssot_v1_run_all.sh); Hot Core index path locked to knowledge_hot_core/knowledge_index.json.
 
 ## Evidence Snapshot (Module 6) run 2025-12-24T11:07:57Z
 

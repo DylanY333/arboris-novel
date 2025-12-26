@@ -1,0 +1,242 @@
+[
+  {
+    "id": "o1-chapter-goal",
+    "type": "outline",
+    "path": "outline/o1-chapter-goal.md",
+    "usage_tags": [
+      "outline",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "o2-conflict-ladder",
+    "type": "outline",
+    "path": "outline/o2-conflict-ladder.md",
+    "usage_tags": [
+      "outline",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "o3-end-hook",
+    "type": "outline",
+    "path": "outline/o3-end-hook.md",
+    "usage_tags": [
+      "outline",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "o4-character-cost",
+    "type": "outline",
+    "path": "outline/o4-character-cost.md",
+    "usage_tags": [
+      "outline",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "o5-world-constraint",
+    "type": "outline",
+    "path": "outline/o5-world-constraint.md",
+    "usage_tags": [
+      "outline",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "o6-pacing-ratio",
+    "type": "outline",
+    "path": "outline/o6-pacing-ratio.md",
+    "usage_tags": [
+      "outline",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "s1-opening-hook",
+    "type": "scene",
+    "path": "scene/s1-opening-hook.md",
+    "usage_tags": [
+      "scene",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "s2-conflict-progress",
+    "type": "scene",
+    "path": "scene/s2-conflict-progress.md",
+    "usage_tags": [
+      "scene",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "s3-turning-point",
+    "type": "scene",
+    "path": "scene/s3-turning-point.md",
+    "usage_tags": [
+      "scene",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "s4-emotion-curve",
+    "type": "scene",
+    "path": "scene/s4-emotion-curve.md",
+    "usage_tags": [
+      "scene",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "s5-info-density",
+    "type": "scene",
+    "path": "scene/s5-info-density.md",
+    "usage_tags": [
+      "scene",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "s6-scene-closure",
+    "type": "scene",
+    "path": "scene/s6-scene-closure.md",
+    "usage_tags": [
+      "scene",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "r1-hook-fix",
+    "type": "revision",
+    "path": "revision/r1-hook-fix.md",
+    "usage_tags": [
+      "revision",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "r2-pacing-compress",
+    "type": "revision",
+    "path": "revision/r2-pacing-compress.md",
+    "usage_tags": [
+      "revision",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "r3-conflict-clarify",
+    "type": "revision",
+    "path": "revision/r3-conflict-clarify.md",
+    "usage_tags": [
+      "revision",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "r4-emotion-repair",
+    "type": "revision",
+    "path": "revision/r4-emotion-repair.md",
+    "usage_tags": [
+      "revision",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "r5-clarity-fix",
+    "type": "revision",
+    "path": "revision/r5-clarity-fix.md",
+    "usage_tags": [
+      "revision",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "t1-dialogue-conflict",
+    "type": "technique",
+    "path": "technique/t1-dialogue-conflict.md",
+    "usage_tags": [
+      "technique",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "t2-foreshadow-plant",
+    "type": "technique",
+    "path": "technique/t2-foreshadow-plant.md",
+    "usage_tags": [
+      "technique",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "t3-foreshadow-payoff",
+    "type": "technique",
+    "path": "technique/t3-foreshadow-payoff.md",
+    "usage_tags": [
+      "technique",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "t4-structural-twist",
+    "type": "technique",
+    "path": "technique/t4-structural-twist.md",
+    "usage_tags": [
+      "technique",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "t5-tension-amplify",
+    "type": "technique",
+    "path": "technique/t5-tension-amplify.md",
+    "usage_tags": [
+      "technique",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "k1-title-rule",
+    "type": "knowhow",
+    "path": "knowhow/k1-title-rule.md",
+    "usage_tags": [
+      "knowhow",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "k2-synopsis-rule",
+    "type": "knowhow",
+    "path": "knowhow/k2-synopsis-rule.md",
+    "usage_tags": [
+      "knowhow",
+      "hot_core"
+    ],
+    "guardrails_refs": []
+  }
+]

@@ -67,3 +67,4 @@
 2025-12-25T16:43:13Z	NS-UX-120-Consume-Snapshot-SSOT-v1__RETAG_HEAD	N/A	11916c2	11916c2
 2025-12-25T16:43:16Z	NS-PE-911-E2E-FullLoop-v1__RETAG_HEAD	N/A	2de7eb6	2de7eb6
 2025-12-25T16:43:16Z	NS-UX-120-Consume-Snapshot-SSOT-v1__RETAG_HEAD	N/A	2de7eb6	2de7eb6
+2025-12-26T05:00:12Z	NS-PE-010-Delta-HotCore-SSOT-v1	scripts/guards/ns_pe_010_delta_hotcore_ssot_v1_run_all.sh	2b031b6	2b031b6

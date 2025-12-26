@@ -1,0 +1,20 @@
+---
+id: technique-analysis-9769fc6e
+usage_tags:
+- technique
+- category:analysis
+- source:prompt-pack-220
+guardrails_refs: []
+---
+
+Pattern Features:
+- focus:conflict
+- focus:pacing
+- output:detailed-outline
+- source:prompt-pack-220
+- task:analysis
+
+Writing Moves:
+- 一名在线文章章节分析师，您擅长提取故事情节的框架并进行总结。
+- 将书籍分为几个主要部分，每个部分包含一个相对完整的情节。这些可以分为第一幕（背景和冲突的引入）、第二幕（冲突的升级和复杂化）和第三幕（冲突的解决）。分析每个部分的设定及其对应的解决方式。
+- 基于每个主要部分的内容，概述主线故事情节。

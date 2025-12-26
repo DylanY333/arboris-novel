@@ -1,0 +1,442 @@
+[
+  {
+    "id": "outline-outline-51bbfc1a",
+    "type": "outline",
+    "path": "outline/outline-outline-51bbfc1a.md",
+    "usage_tags": [
+      "outline",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "outline-detailed-outline-c1d42977",
+    "type": "outline",
+    "path": "outline/outline-detailed-outline-c1d42977.md",
+    "usage_tags": [
+      "outline",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "outline-outline-a046fd36",
+    "type": "outline",
+    "path": "outline/outline-outline-a046fd36.md",
+    "usage_tags": [
+      "outline",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "outline-synopsis-57af4aec",
+    "type": "outline",
+    "path": "outline/outline-synopsis-57af4aec.md",
+    "usage_tags": [
+      "outline",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "outline-detailed-outline-1ec0fd47",
+    "type": "outline",
+    "path": "outline/outline-detailed-outline-1ec0fd47.md",
+    "usage_tags": [
+      "outline",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "outline-detailed-outline-117827be",
+    "type": "outline",
+    "path": "outline/outline-detailed-outline-117827be.md",
+    "usage_tags": [
+      "outline",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "outline-outline-0e2bcedb",
+    "type": "outline",
+    "path": "outline/outline-outline-0e2bcedb.md",
+    "usage_tags": [
+      "outline",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "outline-outline-331ae8b2",
+    "type": "outline",
+    "path": "outline/outline-outline-331ae8b2.md",
+    "usage_tags": [
+      "outline",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "outline-detailed-outline-35b8b2fb",
+    "type": "outline",
+    "path": "outline/outline-detailed-outline-35b8b2fb.md",
+    "usage_tags": [
+      "outline",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "outline-outline-b73d7dbd",
+    "type": "outline",
+    "path": "outline/outline-outline-b73d7dbd.md",
+    "usage_tags": [
+      "outline",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "scene-continuation-84dd3213",
+    "type": "scene",
+    "path": "scene/scene-continuation-84dd3213.md",
+    "usage_tags": [
+      "scene",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "scene-opening-cfccec42",
+    "type": "scene",
+    "path": "scene/scene-opening-cfccec42.md",
+    "usage_tags": [
+      "scene",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "scene-opening-630bfd9e",
+    "type": "scene",
+    "path": "scene/scene-opening-630bfd9e.md",
+    "usage_tags": [
+      "scene",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "scene-continuation-c3d0ea23",
+    "type": "scene",
+    "path": "scene/scene-continuation-c3d0ea23.md",
+    "usage_tags": [
+      "scene",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "scene-opening-478e3a53",
+    "type": "scene",
+    "path": "scene/scene-opening-478e3a53.md",
+    "usage_tags": [
+      "scene",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "scene-opening-00d13807",
+    "type": "scene",
+    "path": "scene/scene-opening-00d13807.md",
+    "usage_tags": [
+      "scene",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "scene-continuation-bd93df36",
+    "type": "scene",
+    "path": "scene/scene-continuation-bd93df36.md",
+    "usage_tags": [
+      "scene",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "scene-continuation-1ea58231",
+    "type": "scene",
+    "path": "scene/scene-continuation-1ea58231.md",
+    "usage_tags": [
+      "scene",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "scene-continuation-4b308754",
+    "type": "scene",
+    "path": "scene/scene-continuation-4b308754.md",
+    "usage_tags": [
+      "scene",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "scene-continuation-2b849315",
+    "type": "scene",
+    "path": "scene/scene-continuation-2b849315.md",
+    "usage_tags": [
+      "scene",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "revision-edit-739d54ca",
+    "type": "revision",
+    "path": "revision/revision-edit-739d54ca.md",
+    "usage_tags": [
+      "revision",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "revision-edit-07687805",
+    "type": "revision",
+    "path": "revision/revision-edit-07687805.md",
+    "usage_tags": [
+      "revision",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "revision-polish-8241e427",
+    "type": "revision",
+    "path": "revision/revision-polish-8241e427.md",
+    "usage_tags": [
+      "revision",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "revision-edit-ffffb270",
+    "type": "revision",
+    "path": "revision/revision-edit-ffffb270.md",
+    "usage_tags": [
+      "revision",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "revision-polish-71abbae2",
+    "type": "revision",
+    "path": "revision/revision-polish-71abbae2.md",
+    "usage_tags": [
+      "revision",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "revision-edit-218e59c4",
+    "type": "revision",
+    "path": "revision/revision-edit-218e59c4.md",
+    "usage_tags": [
+      "revision",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "revision-polish-10fcfb5c",
+    "type": "revision",
+    "path": "revision/revision-polish-10fcfb5c.md",
+    "usage_tags": [
+      "revision",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "revision-edit-2614c545",
+    "type": "revision",
+    "path": "revision/revision-edit-2614c545.md",
+    "usage_tags": [
+      "revision",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "technique-ideation-00552472",
+    "type": "technique",
+    "path": "technique/technique-ideation-00552472.md",
+    "usage_tags": [
+      "technique",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "technique-style-a93f9a81",
+    "type": "technique",
+    "path": "technique/technique-style-a93f9a81.md",
+    "usage_tags": [
+      "technique",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "technique-analysis-d63dd49d",
+    "type": "technique",
+    "path": "technique/technique-analysis-d63dd49d.md",
+    "usage_tags": [
+      "technique",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "technique-ideation-bf0631c3",
+    "type": "technique",
+    "path": "technique/technique-ideation-bf0631c3.md",
+    "usage_tags": [
+      "technique",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "technique-ideation-98b63609",
+    "type": "technique",
+    "path": "technique/technique-ideation-98b63609.md",
+    "usage_tags": [
+      "technique",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "technique-ideation-454a1305",
+    "type": "technique",
+    "path": "technique/technique-ideation-454a1305.md",
+    "usage_tags": [
+      "technique",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "technique-misc-5602cf43",
+    "type": "technique",
+    "path": "technique/technique-misc-5602cf43.md",
+    "usage_tags": [
+      "technique",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "technique-misc-186b5feb",
+    "type": "technique",
+    "path": "technique/technique-misc-186b5feb.md",
+    "usage_tags": [
+      "technique",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "technique-ideation-aa65042e",
+    "type": "technique",
+    "path": "technique/technique-ideation-aa65042e.md",
+    "usage_tags": [
+      "technique",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "technique-style-a809260e",
+    "type": "technique",
+    "path": "technique/technique-style-a809260e.md",
+    "usage_tags": [
+      "technique",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "technique-style-a8b0988b",
+    "type": "technique",
+    "path": "technique/technique-style-a8b0988b.md",
+    "usage_tags": [
+      "technique",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "technique-analysis-e762b103",
+    "type": "technique",
+    "path": "technique/technique-analysis-e762b103.md",
+    "usage_tags": [
+      "technique",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "knowhow-title-6b91c20c",
+    "type": "knowhow",
+    "path": "knowhow/knowhow-title-6b91c20c.md",
+    "usage_tags": [
+      "knowhow",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "knowhow-title-85037b58",
+    "type": "knowhow",
+    "path": "knowhow/knowhow-title-85037b58.md",
+    "usage_tags": [
+      "knowhow",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "knowhow-misc-d83905c3",
+    "type": "knowhow",
+    "path": "knowhow/knowhow-misc-d83905c3.md",
+    "usage_tags": [
+      "knowhow",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  },
+  {
+    "id": "knowhow-title-68cff225",
+    "type": "knowhow",
+    "path": "knowhow/knowhow-title-68cff225.md",
+    "usage_tags": [
+      "knowhow",
+      "hot-pack:v1"
+    ],
+    "guardrails_refs": []
+  }
+]
