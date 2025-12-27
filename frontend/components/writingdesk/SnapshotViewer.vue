@@ -127,6 +127,21 @@
         </button>
       </div>
 
+      <div class="panel">
+        <h4>Publish Draft</h4>
+        <p v-if="!result.snapshot?.sha256" class="placeholder">N/A</p>
+        <button
+          v-else
+          class="export-button"
+          type="button"
+          data-testid="copy-publish-draft"
+          @click="copyPublishDraft"
+        >
+          Copy publish draft
+        </button>
+        <p v-if="publishError" class="snapshot-error">Error: {{ publishError }}</p>
+      </div>
+
       <div class="meta-row">
         <span>Task ID: {{ result.snapshot.task_id }}</span>
         <span v-if="result.snapshot.sha256">SHA: {{ result.snapshot.sha256 }}</span>
@@ -222,6 +237,7 @@ export default {
     const listError = ref("");
     const viewError = ref("");
     const copyError = ref("");
+    const publishError = ref("");
     const pinnedSnapshot = ref(null);
     const diffAId = ref("");
     const diffBId = ref("");
@@ -480,6 +496,53 @@ export default {
       URL.revokeObjectURL(url);
     };
 
+    const buildPublishDraft = (snapshotId, snapshotSha, rendered) => {
+      const generation = normalizeField(rendered?.generation_result);
+      const evaluation = normalizeField(rendered?.evaluation_preview);
+      const revisionList = rendered?.revision_suggestions;
+      const evaluatorList = rendered?.evaluator_hints;
+      const revisionText =
+        Array.isArray(revisionList) && revisionList.length ? revisionList.join("\n") : "N/A";
+      const evaluatorText =
+        Array.isArray(evaluatorList) && evaluatorList.length ? evaluatorList.join("\n") : "N/A";
+
+      return [
+        "# Draft",
+        `snapshot_id: ${snapshotId || "N/A"}`,
+        `snapshot_sha256: ${snapshotSha || "N/A"}`,
+        "---",
+        "## Content",
+        generation || "N/A",
+        "---",
+        "## Evaluation",
+        evaluation || "N/A",
+        "---",
+        "## Revision Hints",
+        revisionText,
+        evaluatorText,
+      ].join("\n");
+    };
+
+    const copyPublishDraft = async () => {
+      publishError.value = "";
+      if (!result.value.ok) {
+        return;
+      }
+      if (!navigator?.clipboard?.writeText) {
+        publishError.value = "clipboard_unavailable";
+        return;
+      }
+      const rendered = result.value.snapshot.rendered ?? {};
+      const snapshotId = selectedId.value || result.value.snapshot.sha256 || "";
+      const snapshotSha = result.value.snapshot.sha256 ?? "";
+      const draftText = buildPublishDraft(snapshotId, snapshotSha, rendered);
+      try {
+        await navigator.clipboard.writeText(draftText);
+      } catch (err) {
+        publishError.value = err instanceof Error ? err.message : "clipboard_error";
+      }
+    };
+
     const pinSnapshot = () => {
       if (!result.value.ok) {
         return;
@@ -528,6 +591,7 @@ export default {
       openInFinderHint,
       isMacOS,
       copyError,
+      publishError,
       diffAId,
       diffBId,
       generationDiffLines,
@@ -538,6 +602,7 @@ export default {
       unpinSnapshot,
       pinGenerationResult,
       exportSnapshot,
+      copyPublishDraft,
       hasRevisionSuggestions,
       hasEvaluatorHints,
       formatJson,

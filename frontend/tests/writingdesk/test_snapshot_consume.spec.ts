@@ -419,6 +419,70 @@ describe('snapshot history list', () => {
     vi.stubGlobal('Blob', originalBlob)
   })
 
+  it('copies publish draft with required sections', async () => {
+    const clipboardWrite = vi.fn()
+    vi.stubGlobal('navigator', {
+      platform: 'MacIntel',
+      clipboard: {
+        writeText: clipboardWrite,
+      },
+    })
+
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'pub',
+          snapshot_sha256: 'sha-pub',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/pub.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    const snapshotBody = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      sha256: 'sha-pub',
+      payload_v3: { template_context: {} },
+      rendered: {
+        generation_result: { text: 'draft body' },
+        evaluation_preview: { text: 'eval summary' },
+        revision_suggestions: [],
+        evaluator_hints: ['hint-a', 'hint-b'],
+      },
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return { ok: true, json: async () => index }
+      }
+      if (url.endsWith('/data/snapshots/pub.json')) {
+        return { ok: true, json: async () => snapshotBody }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
+    await flushPromises()
+
+    await wrapper.get('[data-testid="copy-publish-draft"]').trigger('click')
+    expect(clipboardWrite).toHaveBeenCalledTimes(1)
+    const draftText = clipboardWrite.mock.calls[0][0] as string
+    expect(draftText).toContain('# Draft')
+    expect(draftText).toContain('snapshot_id: pub')
+    expect(draftText).toContain('snapshot_sha256: sha-pub')
+    expect(draftText).toContain('## Content')
+    expect(draftText).toContain('draft body')
+    expect(draftText).toContain('## Evaluation')
+    expect(draftText).toContain('eval summary')
+    expect(draftText).toContain('## Revision Hints')
+    expect(draftText).toContain('N/A')
+    expect(draftText).toContain('hint-a')
+    expect(draftText).toContain('hint-b')
+  })
+
   it('shows relative_path and copies to clipboard', async () => {
     const clipboardWrite = vi.fn()
     vi.stubGlobal('navigator', {
