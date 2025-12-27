@@ -285,6 +285,21 @@
         </div>
         <p v-if="revisionPromptError" class="snapshot-error">Error: {{ revisionPromptError }}</p>
       </div>
+
+      <div class="panel">
+        <h4>Publish + Revision Bundle</h4>
+        <p v-if="!result.snapshot?.sha256" class="placeholder">N/A</p>
+        <button
+          v-else
+          class="export-button"
+          type="button"
+          data-testid="copy-bundle-publish-revision"
+          @click="copyBundlePublishRevision"
+        >
+          Copy bundle
+        </button>
+        <p v-if="bundleError" class="snapshot-error">Error: {{ bundleError }}</p>
+      </div>
     </div>
   </section>
 </template>
@@ -323,6 +338,7 @@ export default {
     const revisionPromptError = ref("");
     const revisionStyleGuide = ref("");
     const revisionPersonaGuardrails = ref("");
+    const bundleError = ref("");
     const pinnedSnapshot = ref(null);
     const diffAId = ref("");
     const diffBId = ref("");
@@ -808,6 +824,41 @@ export default {
         revisionPromptError.value = err instanceof Error ? err.message : "clipboard_error";
       }
     };
+
+    const copyBundlePublishRevision = async () => {
+      bundleError.value = "";
+      if (!result.value.ok) {
+        return;
+      }
+      if (!navigator?.clipboard?.writeText) {
+        bundleError.value = "clipboard_unavailable";
+        return;
+      }
+      const rendered = result.value.snapshot.rendered ?? {};
+      const snapshotId = selectedId.value || result.value.snapshot.sha256 || "";
+      const snapshotSha = result.value.snapshot.sha256 ?? "";
+      const publishText = publishDraftText.value;
+      const revisionText = buildRevisionPrompt(
+        snapshotId,
+        rendered,
+        revisionStyleGuide.value,
+        revisionPersonaGuardrails.value,
+      );
+      const bundleText = [
+        "# Bundle",
+        "---",
+        "## Publish Draft",
+        publishText,
+        "---",
+        "## Revision Prompt",
+        revisionText,
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(bundleText);
+      } catch (err) {
+        bundleError.value = err instanceof Error ? err.message : "clipboard_error";
+      }
+    };
     const formatJson = (value) => JSON.stringify(value ?? {}, null, 2);
 
     return {
@@ -834,6 +885,7 @@ export default {
       revisionPromptError,
       revisionStyleGuide,
       revisionPersonaGuardrails,
+      bundleError,
       diffAId,
       diffBId,
       generationDiffLines,
@@ -848,6 +900,7 @@ export default {
       copyCleanNormalized,
       copyRevisionChecklist,
       copyRevisionPrompt,
+      copyBundlePublishRevision,
       hasRevisionSuggestions,
       hasEvaluatorHints,
       formatJson,
