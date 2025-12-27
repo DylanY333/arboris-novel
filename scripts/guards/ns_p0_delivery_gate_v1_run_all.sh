@@ -27,6 +27,8 @@ P0_TAGS=(
   "NS-PE-911-E2E-FullLoop-v1"
   "NS-UX-120-Consume-Snapshot-SSOT-v1"
 )
+INDEX_PATH="data/snapshots/snapshot_index.json"
+EXPECTED_PRODUCER_TASK="NS-PE-911-E2E-FullLoop-v1"
 
 run_full_loop_check() {
   python - <<'PY'
@@ -74,6 +76,66 @@ else
   if ! "$RG_BIN" -n "decision_trace" backend/app/schemas/rag_author.py >/dev/null; then
     failures+=("Orchestrator decision_trace carrier missing")
   fi
+fi
+
+echo "--- P0: snapshot index verification ---"
+if ! python - <<'PY'
+import hashlib
+import json
+import os
+import sys
+
+root = os.environ.get("ROOT", ".")
+index_path = os.path.join(root, os.environ.get("INDEX_PATH", "data/snapshots/snapshot_index.json"))
+expected_task = os.environ.get("EXPECTED_PRODUCER_TASK", "")
+
+if not os.path.isfile(index_path):
+    print(f"FAIL: snapshot index missing: {index_path}")
+    sys.exit(2)
+
+with open(index_path, "r", encoding="utf-8") as handle:
+    data = json.load(handle)
+
+if data.get("version") != "v1":
+    print("FAIL: snapshot index version mismatch")
+    sys.exit(2)
+
+snapshots = data.get("snapshots")
+if not isinstance(snapshots, list) or not snapshots:
+    print("FAIL: snapshot index empty")
+    sys.exit(2)
+
+latest = snapshots[0]
+required = ("snapshot_id", "snapshot_sha256", "relative_path", "producer_task_id")
+for key in required:
+    value = latest.get(key)
+    if not isinstance(value, str) or not value.strip():
+        print(f"FAIL: latest entry missing {key}")
+        sys.exit(2)
+
+relative_path = latest["relative_path"].lstrip("/")
+snapshot_path = os.path.join(root, relative_path)
+if not os.path.isfile(snapshot_path):
+    print(f"FAIL: snapshot file missing: {snapshot_path}")
+    sys.exit(2)
+
+sha = hashlib.sha256()
+with open(snapshot_path, "rb") as handle:
+    for chunk in iter(lambda: handle.read(8192), b""):
+        sha.update(chunk)
+calc = sha.hexdigest()
+if calc != latest["snapshot_sha256"]:
+    print("FAIL: snapshot_sha256 mismatch")
+    sys.exit(2)
+
+if expected_task and latest["producer_task_id"] != expected_task:
+    print("FAIL: producer_task_id mismatch")
+    sys.exit(2)
+
+print("OK: snapshot index verified")
+PY
+then
+  failures+=("Snapshot index verification failed")
 fi
 
 if [[ "$CUR_BRANCH" == task/* ]]; then
