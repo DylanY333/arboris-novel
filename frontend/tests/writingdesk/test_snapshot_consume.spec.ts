@@ -35,7 +35,11 @@ describe('SnapshotViewer', () => {
     const snapshot = {
       task_id: 'NS-PE-911-E2E-FullLoop-v1',
       payload_v3: { template_context: { a: 1 } },
-      rendered: { snapshot: { foo: 'bar' } },
+      rendered: {
+        snapshot: { foo: 'bar' },
+        generation_result: { text: 'hello' },
+        evaluation_preview: { score: 5 },
+      },
       meta: { prompt_blocks_result: { blocks: [{ block_type: 'system' }] } },
     }
 
@@ -43,11 +47,30 @@ describe('SnapshotViewer', () => {
 
     expect(wrapper.text()).toContain('Snapshot Viewer')
     expect(wrapper.text()).toContain('Prompt Blocks')
+    expect(wrapper.text()).toContain('Generation Result')
+    expect(wrapper.text()).toContain('hello')
+    expect(wrapper.text()).toContain('Evaluation Preview')
+    expect(wrapper.text()).toContain('score')
   })
 
   it('renders error for missing snapshot', () => {
     const wrapper = mount(SnapshotViewer, { props: { snapshot: {} } })
 
     expect(wrapper.text()).toContain('Error: missing_snapshot')
+  })
+
+  it('renders N/A when rendered fields are missing', () => {
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: { a: 1 } },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+
+    expect(wrapper.text()).toContain('Generation Result')
+    expect(wrapper.text()).toContain('Evaluation Preview')
+    expect(wrapper.text()).toContain('N/A')
   })
 })

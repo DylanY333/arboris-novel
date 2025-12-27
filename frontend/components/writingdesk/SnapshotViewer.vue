@@ -44,6 +44,18 @@
           <pre>{{ formatJson(result.snapshot.rendered) }}</pre>
         </details>
       </div>
+
+      <div class="panel">
+        <h4>Generation Result</h4>
+        <p v-if="!result.snapshot.rendered.generation_result" class="placeholder">N/A</p>
+        <pre v-else>{{ formatJson(result.snapshot.rendered.generation_result) }}</pre>
+      </div>
+
+      <div class="panel">
+        <h4>Evaluation Preview</h4>
+        <p v-if="!result.snapshot.rendered.evaluation_preview" class="placeholder">N/A</p>
+        <pre v-else>{{ formatJson(result.snapshot.rendered.evaluation_preview) }}</pre>
+      </div>
     </div>
   </section>
 </template>
@@ -134,5 +146,11 @@ pre {
   font-family: "Courier New", monospace;
   font-size: 12px;
   margin: 8px 0 0;
+}
+
+.placeholder {
+  margin: 0;
+  font-size: 12px;
+  color: #8a8a8a;
 }
 </style>
