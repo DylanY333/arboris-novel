@@ -66,6 +66,14 @@
         </div>
       </div>
 
+      <div class="panel">
+        <h4>Export</h4>
+        <p v-if="!result.snapshot?.sha256" class="placeholder">N/A</p>
+        <button v-else class="export-button" type="button" @click="exportSnapshot">
+          Export snapshot
+        </button>
+      </div>
+
       <div class="meta-row">
         <span>Task ID: {{ result.snapshot.task_id }}</span>
         <span v-if="result.snapshot.sha256">SHA: {{ result.snapshot.sha256 }}</span>
@@ -290,6 +298,52 @@ export default {
         snapshots.value.length === 0
       );
     });
+    const formatLine = (label, value) => {
+      const text = normalizeField(value);
+      return `${label}: ${text || "N/A"}`;
+    };
+    const buildExportContent = (snapshot) => {
+      return [
+        `snapshot_id: ${snapshot.snapshot_id ?? "N/A"}`,
+        `snapshot_sha256: ${snapshot.snapshot_sha256 ?? "N/A"}`,
+        formatLine("generation_result", snapshot.generation_result),
+        formatLine("evaluation_preview", snapshot.evaluation_preview),
+        `revision_suggestions: ${
+          Array.isArray(snapshot.revision_suggestions) && snapshot.revision_suggestions.length
+            ? snapshot.revision_suggestions.join(" | ")
+            : "N/A"
+        }`,
+        `evaluator_hints: ${
+          Array.isArray(snapshot.evaluator_hints) && snapshot.evaluator_hints.length
+            ? snapshot.evaluator_hints.join(" | ")
+            : "N/A"
+        }`,
+        "",
+      ].join("\n");
+    };
+    const exportSnapshot = () => {
+      if (!result.value.ok) {
+        return;
+      }
+      const rendered = result.value.snapshot.rendered ?? {};
+      const snapshotSha = result.value.snapshot.sha256 ?? "N/A";
+      const exportPayload = {
+        snapshot_id: snapshotSha,
+        snapshot_sha256: snapshotSha,
+        generation_result: rendered.generation_result,
+        evaluation_preview: rendered.evaluation_preview,
+        revision_suggestions: rendered.revision_suggestions,
+        evaluator_hints: rendered.evaluator_hints,
+      };
+      const content = buildExportContent(exportPayload);
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `snapshot_${exportPayload.snapshot_id}.txt`;
+      link.click();
+      URL.revokeObjectURL(url);
+    };
     const hasRevisionSuggestions = computed(() => {
       if (!result.value.ok) {
         return false;
@@ -319,6 +373,7 @@ export default {
       generationDiffLines,
       evaluationDiffLines,
       diffUnavailable,
+      exportSnapshot,
       hasRevisionSuggestions,
       hasEvaluatorHints,
       formatJson,
@@ -460,6 +515,20 @@ pre {
   margin: 0 0 6px;
   font-size: 12px;
   color: #5a5a5a;
+}
+
+.export-button {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #d0d0d0;
+  font-size: 12px;
+  background: #f2f2f2;
+  color: #2b2b2b;
+  cursor: pointer;
+}
+
+.export-button:hover {
+  background: #e8e8e8;
 }
 
 .hint-list {

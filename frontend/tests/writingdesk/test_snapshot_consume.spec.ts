@@ -316,6 +316,86 @@ describe('snapshot history list', () => {
     expect(wrapper.text()).toContain('N/A')
   })
 
+  it('exports snapshot content with correct filename', async () => {
+    let lastAnchor: HTMLAnchorElement | null = null
+    let lastBlobText = ''
+    const createUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock')
+    const revokeUrl = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    const originalCreate = document.createElement.bind(document)
+    const clickSpy = vi.fn()
+    const originalBlob = global.Blob
+    vi.stubGlobal(
+      'Blob',
+      function Blob(parts: Array<string | ArrayBuffer>) {
+        lastBlobText = String(parts?.[0] ?? '')
+        return { parts }
+      } as unknown as typeof Blob,
+    )
+    vi.spyOn(document, 'createElement').mockImplementation((tagName) => {
+      if (tagName === 'a') {
+        const anchor = originalCreate('a') as HTMLAnchorElement
+        anchor.click = clickSpy
+        lastAnchor = anchor
+        return anchor
+      }
+      return originalCreate(tagName)
+    })
+
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'exp',
+          snapshot_sha256: 'sha-exp',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/exp.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    const snapshotBody = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      sha256: 'sha-exp',
+      payload_v3: { template_context: {} },
+      rendered: {
+        generation_result: { text: 'hello world' },
+        evaluation_preview: { text: 'score:1' },
+        revision_suggestions: ['tighten'],
+        evaluator_hints: ['hook'],
+      },
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return { ok: true, json: async () => index }
+      }
+      if (url.endsWith('/data/snapshots/exp.json')) {
+        return { ok: true, json: async () => snapshotBody }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
+    await flushPromises()
+
+    await wrapper.get('button.export-button').trigger('click')
+    expect(clickSpy).toHaveBeenCalled()
+    expect(createUrl).toHaveBeenCalled()
+    expect(lastAnchor?.download).toBe('snapshot_sha-exp.txt')
+
+    expect(lastBlobText).toContain('snapshot_id: sha-exp')
+    expect(lastBlobText).toContain('snapshot_sha256: sha-exp')
+    expect(lastBlobText).toContain('generation_result: hello world')
+    expect(lastBlobText).toContain('evaluation_preview: score:1')
+    expect(lastBlobText).toContain('revision_suggestions: tighten')
+    expect(lastBlobText).toContain('evaluator_hints: hook')
+
+    revokeUrl.mockRestore()
+    vi.stubGlobal('Blob', originalBlob)
+  })
+
   it('refresh button re-fetches the index', async () => {
     let indexFetches = 0
     const index = {
