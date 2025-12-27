@@ -419,6 +419,18 @@ describe('snapshot history list', () => {
     vi.stubGlobal('Blob', originalBlob)
   })
 
+  const parsePublishStats = (text: string) => {
+    const match = text.match(/chars:\s*(\d+)\s*\|\s*chars\(no-ws\):\s*(\d+)\s*\|\s*lines:\s*(\d+)/)
+    if (!match) {
+      throw new Error('stats_missing')
+    }
+    return {
+      char_count: Number(match[1]),
+      char_count_no_ws: Number(match[2]),
+      line_count: Number(match[3]),
+    }
+  }
+
   it('copies publish draft with required sections', async () => {
     const clipboardWrite = vi.fn()
     vi.stubGlobal('navigator', {
@@ -486,6 +498,12 @@ describe('snapshot history list', () => {
     expect(draftText).toContain('N/A')
     expect(draftText).toContain('hint-a')
     expect(draftText).toContain('hint-b')
+
+    const statsText = wrapper.get('[data-testid="publish-draft-stats"]').text()
+    const stats = parsePublishStats(statsText)
+    expect(stats.char_count).toBe(draftText.length)
+    expect(stats.line_count).toBe(draftText.split(/\r?\n/).length)
+    expect(stats.char_count_no_ws).toBe(draftText.replace(/\s+/g, '').length)
   })
 
   it('does not include chapter title when blank', async () => {
@@ -542,6 +560,62 @@ describe('snapshot history list', () => {
     expect(titleLines.length).toBe(0)
   })
 
+  it('updates stats when chapter title changes', async () => {
+    const clipboardWrite = vi.fn()
+    vi.stubGlobal('navigator', {
+      platform: 'MacIntel',
+      clipboard: {
+        writeText: clipboardWrite,
+      },
+    })
+
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'stats',
+          snapshot_sha256: 'sha-stats',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/stats.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    const snapshotBody = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      sha256: 'sha-stats',
+      payload_v3: { template_context: {} },
+      rendered: { generation_result: { text: 'stats body' } },
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return { ok: true, json: async () => index }
+      }
+      if (url.endsWith('/data/snapshots/stats.json')) {
+        return { ok: true, json: async () => snapshotBody }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
+    await flushPromises()
+
+    await wrapper.get('[data-testid="publish-draft-preset"]').setValue('default')
+    const statsNoTitle = parsePublishStats(
+      wrapper.get('[data-testid="publish-draft-stats"]').text(),
+    )
+
+    await wrapper.get('[data-testid="publish-draft-chapter-title"]').setValue('第1章 風起')
+    const statsWithTitle = parsePublishStats(
+      wrapper.get('[data-testid="publish-draft-stats"]').text(),
+    )
+
+    expect(statsWithTitle.char_count).toBeGreaterThan(statsNoTitle.char_count)
+  })
+
   it('copies clean publish draft without metadata', async () => {
     const clipboardWrite = vi.fn()
     vi.stubGlobal('navigator', {
@@ -592,6 +666,10 @@ describe('snapshot history list', () => {
     expect(draftText).not.toContain('# Draft')
     expect(draftText).not.toContain('snapshot_id:')
     expect(draftText).not.toContain('# 第1章 風起')
+
+    const statsText = wrapper.get('[data-testid="publish-draft-stats"]').text()
+    const stats = parsePublishStats(statsText)
+    expect(stats.char_count).toBe(draftText.length)
   })
 
   it('shows relative_path and copies to clipboard', async () => {

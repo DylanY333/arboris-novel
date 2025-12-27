@@ -145,6 +145,10 @@
             v-model="chapterTitle"
             placeholder="Chapter title (optional)"
           />
+          <div class="publish-stats" data-testid="publish-draft-stats">
+            chars: {{ publishDraftStats.char_count }} | chars(no-ws): {{ publishDraftStats.char_count_no_ws }} |
+            lines: {{ publishDraftStats.line_count }}
+          </div>
           <button
             class="export-button"
             type="button"
@@ -547,6 +551,27 @@ export default {
       return generation || "N/A";
     };
 
+    const publishDraftText = computed(() => {
+      if (!result.value.ok) {
+        return "";
+      }
+      const rendered = result.value.snapshot.rendered ?? {};
+      const snapshotId = selectedId.value || result.value.snapshot.sha256 || "";
+      const snapshotSha = result.value.snapshot.sha256 ?? "";
+      return publishPreset.value === "clean"
+        ? buildCleanPublishDraft(rendered)
+        : buildDefaultPublishDraft(snapshotId, snapshotSha, rendered, chapterTitle.value);
+    });
+
+    const publishDraftStats = computed(() => {
+      const text = publishDraftText.value ?? "";
+      return {
+        char_count: text.length,
+        char_count_no_ws: text.replace(/\s+/g, "").length,
+        line_count: text.split(/\r?\n/).length,
+      };
+    });
+
     const copyPublishDraft = async () => {
       publishError.value = "";
       if (!result.value.ok) {
@@ -556,13 +581,7 @@ export default {
         publishError.value = "clipboard_unavailable";
         return;
       }
-      const rendered = result.value.snapshot.rendered ?? {};
-      const snapshotId = selectedId.value || result.value.snapshot.sha256 || "";
-      const snapshotSha = result.value.snapshot.sha256 ?? "";
-      const draftText =
-        publishPreset.value === "clean"
-          ? buildCleanPublishDraft(rendered)
-          : buildDefaultPublishDraft(snapshotId, snapshotSha, rendered, chapterTitle.value);
+      const draftText = publishDraftText.value;
       try {
         await navigator.clipboard.writeText(draftText);
       } catch (err) {
@@ -621,6 +640,7 @@ export default {
       publishError,
       publishPreset,
       chapterTitle,
+      publishDraftStats,
       diffAId,
       diffBId,
       generationDiffLines,
@@ -748,6 +768,11 @@ pre {
   border: 1px solid #d0d0d0;
   font-size: 12px;
   background: #fff;
+}
+
+.publish-stats {
+  font-size: 12px;
+  color: #5a5a5a;
 }
 
 .refresh-button {
