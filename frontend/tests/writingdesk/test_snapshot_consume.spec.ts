@@ -399,6 +399,126 @@ describe('snapshot history list', () => {
     expect(swapButton.attributes('disabled')).toBeDefined()
   })
 
+  it('diffs current snapshot against latest', async () => {
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'latest',
+          snapshot_sha256: 'sha-latest',
+          created_at: '2025-01-03T00:00:00Z',
+          relative_path: 'data/snapshots/latest.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+        {
+          snapshot_id: 'older',
+          snapshot_sha256: 'sha-older',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/older.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return { ok: true, json: async () => index }
+      }
+      if (url.endsWith('/data/snapshots/latest.json')) {
+        return {
+          ok: true,
+          json: async () => ({
+            task_id: 'NS-PE-911-E2E-FullLoop-v1',
+            payload_v3: { template_context: {} },
+            rendered: {},
+            meta: { prompt_blocks_result: { blocks: [] } },
+          }),
+        }
+      }
+      if (url.endsWith('/data/snapshots/older.json')) {
+        return {
+          ok: true,
+          json: async () => ({
+            task_id: 'NS-PE-911-E2E-FullLoop-v1',
+            payload_v3: { template_context: {} },
+            rendered: {},
+            meta: { prompt_blocks_result: { blocks: [] } },
+          }),
+        }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+
+    const select = wrapper.get('[data-testid="snapshot-history-select"]')
+    await select.setValue('older')
+    await flushPromises()
+
+    const button = wrapper.get('[data-testid="diff-vs-latest"]')
+    expect(button.attributes('disabled')).toBeUndefined()
+    await button.trigger('click')
+
+    expect(wrapper.get('#snapshot-diff-a').element.value).toBe('older')
+    expect(wrapper.get('#snapshot-diff-b').element.value).toBe('latest')
+  })
+
+  it('disables diff vs latest when current is latest', async () => {
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return {
+          ok: true,
+          json: async () => ({
+            version: 'v1',
+            snapshots: [
+              {
+                snapshot_id: 'latest',
+                snapshot_sha256: 'sha-latest',
+                created_at: '2025-01-03T00:00:00Z',
+                relative_path: 'data/snapshots/latest.json',
+                producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+              },
+            ],
+          }),
+        }
+      }
+      if (url.endsWith('/data/snapshots/latest.json')) {
+        return {
+          ok: true,
+          json: async () => ({
+            task_id: 'NS-PE-911-E2E-FullLoop-v1',
+            payload_v3: { template_context: {} },
+            rendered: {},
+            meta: { prompt_blocks_result: { blocks: [] } },
+          }),
+        }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+
+    const button = wrapper.get('[data-testid="diff-vs-latest"]')
+    expect(button.attributes('disabled')).toBeDefined()
+  })
+
   it('compares pinned with current snapshot', async () => {
     const index = {
       version: 'v1',

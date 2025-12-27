@@ -98,6 +98,15 @@
             <button
               class="compare-button"
               type="button"
+              data-testid="diff-vs-latest"
+              :disabled="diffLatestDisabled"
+              @click="compareWithLatest"
+            >
+              Diff vs latest
+            </button>
+            <button
+              class="compare-button"
+              type="button"
               data-testid="compare-with-pinned"
               :disabled="comparePinnedDisabled"
               @click="compareWithPinned"
@@ -511,6 +520,13 @@ export default {
       const ids = snapshots.value.map((item) => item.snapshot_id);
       return !ids.includes(pinId) || !ids.includes(selectedId.value);
     });
+    const latestSnapshotId = computed(() => snapshots.value[0]?.snapshot_id || "");
+    const diffLatestDisabled = computed(() => {
+      if (!selectedId.value || snapshots.value.length === 0) {
+        return true;
+      }
+      return selectedId.value === latestSnapshotId.value;
+    });
     const filteredSnapshots = computed(() => {
       if (!searchQuery.value) {
         return snapshots.value;
@@ -788,6 +804,14 @@ export default {
       diffAId.value = pinId;
       diffBId.value = selectedId.value;
     };
+    const compareWithLatest = () => {
+      if (diffLatestDisabled.value) {
+        return;
+      }
+      const latestId = latestSnapshotId.value;
+      diffAId.value = selectedId.value;
+      diffBId.value = latestId;
+    };
     const swapDiffAB = () => {
       if (diffSwapDisabled.value) {
         return;
@@ -981,11 +1005,13 @@ export default {
       evaluationDiffLines,
       diffUnavailable,
       diffSwapDisabled,
+      diffLatestDisabled,
       comparePinnedDisabled,
       pinnedSnapshot,
       pinSnapshot,
       unpinSnapshot,
       compareWithPinned,
+      compareWithLatest,
       swapDiffAB,
       pinGenerationResult,
       exportSnapshot,
