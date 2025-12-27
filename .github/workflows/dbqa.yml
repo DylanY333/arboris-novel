@@ -1,4 +1,4 @@
-name: DB QA Matrix
+name: DB QA Matrix (Callable entrypoint for Task→CI dispatcher v1)
 
 on:
   pull_request:
@@ -7,6 +7,21 @@ on:
       - "pytest.ini"
       - "backend/requirements-dev.txt"
       - ".github/workflows/dbqa.yml"
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      task_id:
+        description: "Task ID (optional)"
+        required: false
+        type: string
+      ci_level:
+        description: "CI level (optional)"
+        required: false
+        type: string
+      reason:
+        description: "Dispatch reason (optional)"
+        required: false
+        type: string
 
 jobs:
   db-qa:
