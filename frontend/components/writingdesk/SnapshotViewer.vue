@@ -136,6 +136,15 @@
             <option value="default">Default</option>
             <option value="clean">Clean</option>
           </select>
+          <input
+            v-if="publishPreset === 'default'"
+            id="publish-draft-chapter-title"
+            class="history-search"
+            data-testid="publish-draft-chapter-title"
+            type="text"
+            v-model="chapterTitle"
+            placeholder="Chapter title (optional)"
+          />
           <button
             class="export-button"
             type="button"
@@ -245,6 +254,7 @@ export default {
     const copyError = ref("");
     const publishError = ref("");
     const publishPreset = ref("default");
+    const chapterTitle = ref("");
     const pinnedSnapshot = ref(null);
     const diffAId = ref("");
     const diffBId = ref("");
@@ -503,7 +513,7 @@ export default {
       URL.revokeObjectURL(url);
     };
 
-    const buildDefaultPublishDraft = (snapshotId, snapshotSha, rendered) => {
+    const buildDefaultPublishDraft = (snapshotId, snapshotSha, rendered, titleInput) => {
       const generation = normalizeField(rendered?.generation_result);
       const evaluation = normalizeField(rendered?.evaluation_preview);
       const revisionList = rendered?.revision_suggestions;
@@ -512,6 +522,8 @@ export default {
         Array.isArray(revisionList) && revisionList.length ? revisionList.join("\n") : "N/A";
       const evaluatorText =
         Array.isArray(evaluatorList) && evaluatorList.length ? evaluatorList.join("\n") : "N/A";
+      const trimmedTitle = typeof titleInput === "string" ? titleInput.trim() : "";
+      const titleLine = trimmedTitle ? `# ${trimmedTitle}` : "";
 
       return [
         "# Draft",
@@ -519,6 +531,7 @@ export default {
         `snapshot_sha256: ${snapshotSha || "N/A"}`,
         "---",
         "## Content",
+        ...(titleLine ? [titleLine] : []),
         generation || "N/A",
         "---",
         "## Evaluation",
@@ -549,7 +562,7 @@ export default {
       const draftText =
         publishPreset.value === "clean"
           ? buildCleanPublishDraft(rendered)
-          : buildDefaultPublishDraft(snapshotId, snapshotSha, rendered);
+          : buildDefaultPublishDraft(snapshotId, snapshotSha, rendered, chapterTitle.value);
       try {
         await navigator.clipboard.writeText(draftText);
       } catch (err) {
@@ -607,6 +620,7 @@ export default {
       copyError,
       publishError,
       publishPreset,
+      chapterTitle,
       diffAId,
       diffBId,
       generationDiffLines,
