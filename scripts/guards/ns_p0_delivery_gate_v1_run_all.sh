@@ -21,6 +21,12 @@ fi
 BLOCK_MODE="${P0_GATE_BLOCK:-0}"
 
 failures=()
+CUR_BRANCH="$(git branch --show-current)"
+HEAD_SHA="$(git rev-parse --short HEAD)"
+P0_TAGS=(
+  "NS-PE-911-E2E-FullLoop-v1"
+  "NS-UX-120-Consume-Snapshot-SSOT-v1"
+)
 
 run_full_loop_check() {
   python - <<'PY'
@@ -67,6 +73,25 @@ else
   fi
   if ! "$RG_BIN" -n "decision_trace" backend/app/schemas/rag_author.py >/dev/null; then
     failures+=("Orchestrator decision_trace carrier missing")
+  fi
+fi
+
+if [[ "$CUR_BRANCH" == task/* ]]; then
+  echo "--- P0: task branch retag verification ---"
+  echo "branch=$CUR_BRANCH head=$HEAD_SHA"
+  for tag in "${P0_TAGS[@]}"; do
+    if ! git rev-parse -q --verify "refs/tags/${tag}^{}" >/dev/null; then
+      failures+=("Retag missing tag: $tag")
+      continue
+    fi
+    TAG_SHA="$(git rev-parse --short "refs/tags/${tag}^{}")"
+    echo "tag=$tag tag_commit=$TAG_SHA"
+    if [[ "$TAG_SHA" != "$HEAD_SHA" ]]; then
+      failures+=("Retag tag not at HEAD: $tag")
+    fi
+  done
+  if (( ${#failures[@]} == 0 )); then
+    echo "RETAG_EXECUTED=1"
   fi
 fi
 
