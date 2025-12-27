@@ -46,7 +46,7 @@ git status --porcelain -uall || true
 echo
 echo "=== EVD-0 scope guard (tracked + untracked, file-level, ignore caches) ==="
 STATUS_LINES="$(git status --porcelain -uall || true)"
-changed=()
+declare -a changed=()
 if [[ -n "${STATUS_LINES}" ]]; then
   while IFS= read -r line; do
     [[ -z "$line" ]] && continue
@@ -66,10 +66,12 @@ if [[ -n "${STATUS_LINES}" ]]; then
       fail "out-of-scope change detected: ${path}"
     fi
   done <<< "${STATUS_LINES}"
-  echo "changed:"
-  for p in "${changed[@]}"; do
-    echo "  - $p"
-  done
+  if (( ${#changed[@]} > 0 )); then
+    echo "changed:"
+    for p in "${changed[@]}"; do
+      echo "  - $p"
+    done
+  fi
 fi
 
 echo "OK: scope clean"
