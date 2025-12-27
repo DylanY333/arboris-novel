@@ -263,6 +263,26 @@
         >
           Copy revision prompt
         </button>
+        <div class="publish-row">
+          <label class="history-label" for="revision-style-guide">Style Guide</label>
+          <input
+            id="revision-style-guide"
+            class="history-search"
+            data-testid="revision-style-guide"
+            type="text"
+            v-model="revisionStyleGuide"
+            placeholder="Style guide (optional)"
+          />
+          <label class="history-label" for="revision-persona-guardrails">Persona Guardrails</label>
+          <input
+            id="revision-persona-guardrails"
+            class="history-search"
+            data-testid="revision-persona-guardrails"
+            type="text"
+            v-model="revisionPersonaGuardrails"
+            placeholder="Persona guardrails (optional)"
+          />
+        </div>
         <p v-if="revisionPromptError" class="snapshot-error">Error: {{ revisionPromptError }}</p>
       </div>
     </div>
@@ -301,6 +321,8 @@ export default {
     const chapterTitle = ref("");
     const revisionChecklistError = ref("");
     const revisionPromptError = ref("");
+    const revisionStyleGuide = ref("");
+    const revisionPersonaGuardrails = ref("");
     const pinnedSnapshot = ref(null);
     const diffAId = ref("");
     const diffBId = ref("");
@@ -716,18 +738,28 @@ export default {
       ].join("\n");
     };
 
-    const buildRevisionPrompt = (snapshotId, rendered) => {
+    const buildRevisionPrompt = (snapshotId, rendered, styleGuideInput, personaGuardrailsInput) => {
       const suggestions = normalizeChecklistItems(rendered?.revision_suggestions);
       const hints = normalizeChecklistItems(rendered?.evaluator_hints);
       const checklistItems = [...suggestions, ...hints];
       const checklistLines =
         checklistItems.length > 0 ? checklistItems.map((item) => `- ${item}`) : ["- N/A"];
+      const styleGuide =
+        typeof styleGuideInput === "string" && styleGuideInput.trim().length
+          ? styleGuideInput.trim()
+          : "N/A";
+      const personaGuardrails =
+        typeof personaGuardrailsInput === "string" && personaGuardrailsInput.trim().length
+          ? personaGuardrailsInput.trim()
+          : "N/A";
       return [
         "# Revision Prompt",
         `snapshot_id: ${snapshotId || "N/A"}`,
         "---",
         "You are an editor. Rewrite the draft to address the checklist below.",
         "Constraints: keep meaning, improve clarity, do not add new plot points.",
+        `Style Guide: ${styleGuide}`,
+        `Persona Guardrails: ${personaGuardrails}`,
         "---",
         "Checklist:",
         ...checklistLines,
@@ -764,7 +796,12 @@ export default {
       }
       const rendered = result.value.snapshot.rendered ?? {};
       const snapshotId = selectedId.value || result.value.snapshot.sha256 || "";
-      const promptText = buildRevisionPrompt(snapshotId, rendered);
+      const promptText = buildRevisionPrompt(
+        snapshotId,
+        rendered,
+        revisionStyleGuide.value,
+        revisionPersonaGuardrails.value,
+      );
       try {
         await navigator.clipboard.writeText(promptText);
       } catch (err) {
@@ -795,6 +832,8 @@ export default {
       publishDraftStats,
       revisionChecklistError,
       revisionPromptError,
+      revisionStyleGuide,
+      revisionPersonaGuardrails,
       diffAId,
       diffBId,
       generationDiffLines,

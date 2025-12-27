@@ -883,6 +883,8 @@ describe('snapshot history list', () => {
     const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
     await flushPromises()
 
+    await wrapper.get('[data-testid="revision-style-guide"]').setValue('Tight prose')
+    await wrapper.get('[data-testid="revision-persona-guardrails"]').setValue('No OOC actions')
     await wrapper.get('[data-testid="copy-revision-prompt"]').trigger('click')
     const promptText = clipboardWrite.mock.calls[0][0] as string
     expect(promptText).toContain('# Revision Prompt')
@@ -890,6 +892,8 @@ describe('snapshot history list', () => {
     expect(promptText).toContain(
       'Constraints: keep meaning, improve clarity, do not add new plot points.',
     )
+    expect(promptText).toContain('Style Guide: Tight prose')
+    expect(promptText).toContain('Persona Guardrails: No OOC actions')
     const checklistLines = promptText
       .split('\n')
       .filter((line) => line.startsWith('- '))
@@ -942,8 +946,12 @@ describe('snapshot history list', () => {
     const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
     await flushPromises()
 
+    await wrapper.get('[data-testid="revision-style-guide"]').setValue('   ')
+    await wrapper.get('[data-testid="revision-persona-guardrails"]').setValue('')
     await wrapper.get('[data-testid="copy-revision-prompt"]').trigger('click')
     const promptText = clipboardWrite.mock.calls[0][0] as string
+    expect(promptText).toContain('Style Guide: N/A')
+    expect(promptText).toContain('Persona Guardrails: N/A')
     const checklistLines = promptText
       .split('\n')
       .filter((line) => line.startsWith('- '))
