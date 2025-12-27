@@ -17,6 +17,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 describe('snapshot consume api', () => {
@@ -416,6 +417,91 @@ describe('snapshot history list', () => {
 
     revokeUrl.mockRestore()
     vi.stubGlobal('Blob', originalBlob)
+  })
+
+  it('shows relative_path and copies to clipboard', async () => {
+    const clipboardWrite = vi.fn()
+    vi.stubGlobal('navigator', {
+      clipboard: {
+        writeText: clipboardWrite,
+      },
+    })
+
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'path-snap',
+          snapshot_sha256: 'sha-path',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/path.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    const snapshotBody = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      sha256: 'sha-path',
+      payload_v3: { template_context: {} },
+      rendered: { generation_result: { text: 'path' } },
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return { ok: true, json: async () => index }
+      }
+      if (url.endsWith('/data/snapshots/path.json')) {
+        return { ok: true, json: async () => snapshotBody }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('data/snapshots/path.json')
+    await wrapper.get('button.copy-button').trigger('click')
+    expect(clipboardWrite).toHaveBeenCalledWith('data/snapshots/path.json')
+  })
+
+  it('shows N/A when relative_path missing', async () => {
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'path-missing',
+          snapshot_sha256: 'sha-missing',
+          created_at: '2025-01-02T00:00:00Z',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    const snapshotBody = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      sha256: 'sha-missing',
+      payload_v3: { template_context: {} },
+      rendered: { generation_result: { text: 'path' } },
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return { ok: true, json: async () => index }
+      }
+      if (url.endsWith('/data/snapshots/path-missing.json')) {
+        return { ok: true, json: async () => snapshotBody }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Snapshot Path')
+    expect(wrapper.text()).toContain('N/A')
   })
 
   it('refresh button re-fetches the index', async () => {

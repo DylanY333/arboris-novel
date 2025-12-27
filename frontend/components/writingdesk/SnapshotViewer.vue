@@ -32,6 +32,16 @@
       </div>
 
       <div class="panel">
+        <h4>Snapshot Path</h4>
+        <p v-if="!selectedRelativePath" class="placeholder">N/A</p>
+        <div v-else class="path-row">
+          <span class="path-text">{{ selectedRelativePath }}</span>
+          <button class="copy-button" type="button" @click="copyPath">Copy</button>
+        </div>
+        <p v-if="copyError" class="snapshot-error">Error: {{ copyError }}</p>
+      </div>
+
+      <div class="panel">
         <h4>Snapshot Diff</h4>
         <p v-if="diffUnavailable" class="placeholder">N/A</p>
         <div v-else class="diff-row">
@@ -167,6 +177,7 @@ export default {
     const listLoading = ref(true);
     const listError = ref("");
     const viewError = ref("");
+    const copyError = ref("");
     const diffAId = ref("");
     const diffBId = ref("");
     const diffSnapshotA = ref(null);
@@ -298,6 +309,30 @@ export default {
         snapshots.value.length === 0
       );
     });
+    const selectedRelativePath = computed(() => {
+      if (!selectedId.value) {
+        return "";
+      }
+      const entry = snapshots.value.find((item) => item.snapshot_id === selectedId.value);
+      return entry?.relative_path ?? "";
+    });
+
+    const copyPath = async () => {
+      copyError.value = "";
+      if (!selectedRelativePath.value) {
+        copyError.value = "missing_path";
+        return;
+      }
+      if (!navigator?.clipboard?.writeText) {
+        copyError.value = "clipboard_unavailable";
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(selectedRelativePath.value);
+      } catch (err) {
+        copyError.value = err instanceof Error ? err.message : "clipboard_error";
+      }
+    };
     const formatLine = (label, value) => {
       const text = normalizeField(value);
       return `${label}: ${text || "N/A"}`;
@@ -368,6 +403,9 @@ export default {
       listError,
       viewError,
       refreshHistory,
+      selectedRelativePath,
+      copyPath,
+      copyError,
       diffAId,
       diffBId,
       generationDiffLines,
@@ -482,6 +520,33 @@ pre {
 }
 
 .refresh-button:hover {
+  background: #e8e8e8;
+}
+
+.path-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.path-text {
+  font-size: 12px;
+  color: #2b2b2b;
+  word-break: break-all;
+}
+
+.copy-button {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid #d0d0d0;
+  font-size: 12px;
+  background: #f2f2f2;
+  color: #2b2b2b;
+  cursor: pointer;
+}
+
+.copy-button:hover {
   background: #e8e8e8;
 }
 
