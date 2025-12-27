@@ -56,6 +56,26 @@
         <p v-if="!result.snapshot.rendered.evaluation_preview" class="placeholder">N/A</p>
         <pre v-else>{{ formatJson(result.snapshot.rendered.evaluation_preview) }}</pre>
       </div>
+
+      <div class="panel">
+        <h4>Revision Suggestions</h4>
+        <p v-if="!hasRevisionSuggestions" class="placeholder">N/A</p>
+        <ul v-else class="hint-list">
+          <li v-for="(item, index) in result.snapshot.rendered.revision_suggestions" :key="index">
+            {{ item }}
+          </li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h4>Evaluator Hints</h4>
+        <p v-if="!hasEvaluatorHints" class="placeholder">N/A</p>
+        <ul v-else class="hint-list">
+          <li v-for="(item, index) in result.snapshot.rendered.evaluator_hints" :key="index">
+            {{ item }}
+          </li>
+        </ul>
+      </div>
     </div>
   </section>
 </template>
@@ -74,10 +94,26 @@ export default {
   },
   setup(props) {
     const result = computed(() => consumeSnapshot(props.snapshot));
+    const hasRevisionSuggestions = computed(() => {
+      if (!result.value.ok) {
+        return false;
+      }
+      const items = result.value.snapshot.rendered?.revision_suggestions;
+      return Array.isArray(items) && items.length > 0;
+    });
+    const hasEvaluatorHints = computed(() => {
+      if (!result.value.ok) {
+        return false;
+      }
+      const items = result.value.snapshot.rendered?.evaluator_hints;
+      return Array.isArray(items) && items.length > 0;
+    });
     const formatJson = (value) => JSON.stringify(value ?? {}, null, 2);
 
     return {
       result,
+      hasRevisionSuggestions,
+      hasEvaluatorHints,
       formatJson,
     };
   },
@@ -152,5 +188,14 @@ pre {
   margin: 0;
   font-size: 12px;
   color: #8a8a8a;
+}
+
+.hint-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: #2b2b2b;
+  display: grid;
+  gap: 6px;
 }
 </style>

@@ -39,6 +39,8 @@ describe('SnapshotViewer', () => {
         snapshot: { foo: 'bar' },
         generation_result: { text: 'hello' },
         evaluation_preview: { score: 5 },
+        revision_suggestions: ['Tighten the opening.', 'Increase conflict clarity.'],
+        evaluator_hints: ['Hook feels soft.', 'Pacing drifts in middle.'],
       },
       meta: { prompt_blocks_result: { blocks: [{ block_type: 'system' }] } },
     }
@@ -51,6 +53,10 @@ describe('SnapshotViewer', () => {
     expect(wrapper.text()).toContain('hello')
     expect(wrapper.text()).toContain('Evaluation Preview')
     expect(wrapper.text()).toContain('score')
+    expect(wrapper.text()).toContain('Revision Suggestions')
+    expect(wrapper.text()).toContain('Tighten the opening.')
+    expect(wrapper.text()).toContain('Evaluator Hints')
+    expect(wrapper.text()).toContain('Hook feels soft.')
   })
 
   it('renders error for missing snapshot', () => {
@@ -72,5 +78,7 @@ describe('SnapshotViewer', () => {
     expect(wrapper.text()).toContain('Generation Result')
     expect(wrapper.text()).toContain('Evaluation Preview')
     expect(wrapper.text()).toContain('N/A')
+    expect(wrapper.text()).toContain('Revision Suggestions')
+    expect(wrapper.text()).toContain('Evaluator Hints')
   })
 })
