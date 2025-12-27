@@ -13,6 +13,8 @@ WritingDesk MAY read only the following fields:
 - snapshot.sha256
 - snapshot.payload_v3
 - snapshot.rendered
+- snapshot.rendered.revision_suggestions
+- snapshot.rendered.evaluator_hints
 - snapshot.meta
 - snapshot.meta.prompt_blocks_result
 - snapshot.meta.hotcore_orchestrator
@@ -30,6 +32,15 @@ WritingDesk MUST NOT:
 - If task_id is not recognized, WritingDesk MUST treat the snapshot as incompatible.
 - Backward-compatible reads MUST be limited to the whitelist above.
 - Adding new readable fields requires a new contract version (do not modify this file).
+- Missing rendered.hints fields MUST be treated as N/A.
+
+## Rendered Hint Types
+- rendered.revision_suggestions MUST be list[string] (may be empty).
+- rendered.evaluator_hints MUST be list[string] (may be empty).
+
+## Hint Handling (MUST NOT)
+- WritingDesk MUST NOT recompute, derive, or transform hints.
+- WritingDesk MUST NOT write any hint data back to the snapshot.
 
 ## Error Handling
 If snapshot is missing or invalid:
