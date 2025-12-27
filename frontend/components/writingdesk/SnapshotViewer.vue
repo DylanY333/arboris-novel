@@ -235,6 +235,21 @@
           </li>
         </ul>
       </div>
+
+      <div class="panel">
+        <h4>Revision Checklist</h4>
+        <p v-if="!result.snapshot?.sha256" class="placeholder">N/A</p>
+        <button
+          v-else
+          class="export-button"
+          type="button"
+          data-testid="copy-revision-checklist"
+          @click="copyRevisionChecklist"
+        >
+          Copy revision checklist
+        </button>
+        <p v-if="revisionChecklistError" class="snapshot-error">Error: {{ revisionChecklistError }}</p>
+      </div>
     </div>
   </section>
 </template>
@@ -269,6 +284,7 @@ export default {
     const publishError = ref("");
     const publishPreset = ref("default");
     const chapterTitle = ref("");
+    const revisionChecklistError = ref("");
     const pinnedSnapshot = ref(null);
     const diffAId = ref("");
     const diffBId = ref("");
@@ -655,6 +671,53 @@ export default {
       const items = result.value.snapshot.rendered?.evaluator_hints;
       return Array.isArray(items) && items.length > 0;
     });
+
+    const normalizeChecklistItems = (items) => {
+      if (!Array.isArray(items)) {
+        return [];
+      }
+      return items
+        .map((item) => String(item ?? "").trim())
+        .filter((item) => item.length > 0);
+    };
+
+    const buildChecklistSection = (title, items) => {
+      const cleaned = normalizeChecklistItems(items);
+      const lines = cleaned.length ? cleaned.map((item) => `- [ ] ${item}`) : ["- [ ] N/A"];
+      return [title, ...lines].join("\n");
+    };
+
+    const buildRevisionChecklist = (snapshotId, rendered) => {
+      const suggestions = rendered?.revision_suggestions;
+      const hints = rendered?.evaluator_hints;
+      return [
+        "# Revision Checklist",
+        `snapshot_id: ${snapshotId || "N/A"}`,
+        "---",
+        buildChecklistSection("## Suggestions", suggestions),
+        "---",
+        buildChecklistSection("## Evaluator Hints", hints),
+      ].join("\n");
+    };
+
+    const copyRevisionChecklist = async () => {
+      revisionChecklistError.value = "";
+      if (!result.value.ok) {
+        return;
+      }
+      if (!navigator?.clipboard?.writeText) {
+        revisionChecklistError.value = "clipboard_unavailable";
+        return;
+      }
+      const rendered = result.value.snapshot.rendered ?? {};
+      const snapshotId = selectedId.value || result.value.snapshot.sha256 || "";
+      const checklistText = buildRevisionChecklist(snapshotId, rendered);
+      try {
+        await navigator.clipboard.writeText(checklistText);
+      } catch (err) {
+        revisionChecklistError.value = err instanceof Error ? err.message : "clipboard_error";
+      }
+    };
     const formatJson = (value) => JSON.stringify(value ?? {}, null, 2);
 
     return {
@@ -677,6 +740,7 @@ export default {
       publishPreset,
       chapterTitle,
       publishDraftStats,
+      revisionChecklistError,
       diffAId,
       diffBId,
       generationDiffLines,
@@ -689,6 +753,7 @@ export default {
       exportSnapshot,
       copyPublishDraft,
       copyCleanNormalized,
+      copyRevisionChecklist,
       hasRevisionSuggestions,
       hasEvaluatorHints,
       formatJson,

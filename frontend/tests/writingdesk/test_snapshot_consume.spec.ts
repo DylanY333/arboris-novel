@@ -724,6 +724,119 @@ describe('snapshot history list', () => {
     expect(normalized).not.toContain('snapshot_id:')
   })
 
+  it('copies revision checklist with suggestions and hints', async () => {
+    const clipboardWrite = vi.fn()
+    vi.stubGlobal('navigator', {
+      platform: 'MacIntel',
+      clipboard: {
+        writeText: clipboardWrite,
+      },
+    })
+
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'rev',
+          snapshot_sha256: 'sha-rev',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/rev.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    const snapshotBody = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      sha256: 'sha-rev',
+      payload_v3: { template_context: {} },
+      rendered: {
+        revision_suggestions: [' tighten ', '', 'fix pacing'],
+        evaluator_hints: [' hook', '  ', 'clarity'],
+      },
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return { ok: true, json: async () => index }
+      }
+      if (url.endsWith('/data/snapshots/rev.json')) {
+        return { ok: true, json: async () => snapshotBody }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
+    await flushPromises()
+
+    await wrapper.get('[data-testid="copy-revision-checklist"]').trigger('click')
+    const checklist = clipboardWrite.mock.calls[0][0] as string
+    expect(checklist).toContain('# Revision Checklist')
+    expect(checklist).toContain('snapshot_id: rev')
+    expect(checklist).toContain('## Suggestions')
+    expect(checklist).toContain('- [ ] tighten')
+    expect(checklist).toContain('- [ ] fix pacing')
+    expect(checklist).not.toMatch(/^\-\s\[\s\]\s*$/m)
+    expect(checklist).toContain('## Evaluator Hints')
+    expect(checklist).toContain('- [ ] hook')
+    expect(checklist).toContain('- [ ] clarity')
+  })
+
+  it('uses N/A when revision lists are empty', async () => {
+    const clipboardWrite = vi.fn()
+    vi.stubGlobal('navigator', {
+      platform: 'MacIntel',
+      clipboard: {
+        writeText: clipboardWrite,
+      },
+    })
+
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'rev-empty',
+          snapshot_sha256: 'sha-rev-empty',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/rev-empty.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    const snapshotBody = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      sha256: 'sha-rev-empty',
+      payload_v3: { template_context: {} },
+      rendered: {
+        revision_suggestions: [],
+        evaluator_hints: ['   '],
+      },
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return { ok: true, json: async () => index }
+      }
+      if (url.endsWith('/data/snapshots/rev-empty.json')) {
+        return { ok: true, json: async () => snapshotBody }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
+    await flushPromises()
+
+    await wrapper.get('[data-testid="copy-revision-checklist"]').trigger('click')
+    const checklist = clipboardWrite.mock.calls[0][0] as string
+    expect(checklist).toContain('## Suggestions')
+    expect(checklist).toContain('- [ ] N/A')
+    expect(checklist).toContain('## Evaluator Hints')
+    expect(checklist).toContain('- [ ] N/A')
+  })
+
   it('shows relative_path and copies to clipboard', async () => {
     const clipboardWrite = vi.fn()
     vi.stubGlobal('navigator', {
