@@ -28,17 +28,28 @@ P0_TAGS=(
   "NS-UX-120-Consume-Snapshot-SSOT-v1"
 )
 INDEX_PATH="data/snapshots/snapshot_index.json"
+DEMO_FIXTURE_PATH="data/fixtures/p0_e2e_demo_inputs_v1.json"
 EXPECTED_PRODUCER_TASK="NS-PE-911-E2E-FullLoop-v1"
 
 run_full_loop_check() {
   python - <<'PY'
+import json
 from app.services.prompt_engine.e2e_full_loop_v1 import run_full_loop
 
-payload = {
-    "template_context": {"a": 1},
-    "orchestrator_context": {"b": 2},
-    "evaluator_context": {"c": 3},
-}
+with open("data/fixtures/p0_e2e_demo_inputs_v1.json", "r", encoding="utf-8") as handle:
+    fixture = json.load(handle)
+
+allowed_keys = {"author_input", "payload_v3"}
+if not isinstance(fixture, dict) or not set(fixture.keys()).issubset(allowed_keys):
+    raise SystemExit(2)
+
+payload = fixture.get("payload_v3") or {}
+if not isinstance(payload, dict):
+    raise SystemExit(2)
+
+payload_allowed = {"template_context", "orchestrator_context"}
+if not set(payload.keys()).issubset(payload_allowed):
+    raise SystemExit(2)
 
 out1 = run_full_loop(payload_v3=payload)
 out2 = run_full_loop(payload_v3=payload)
@@ -52,6 +63,7 @@ PY
 }
 
 echo "--- P0: NS-PE-911 deterministic replay ---"
+echo "DEMO_INPUTS_FIXTURE=${DEMO_FIXTURE_PATH}"
 if ! PYTHONPATH=backend run_full_loop_check; then
   failures+=("NS-PE-911 deterministic replay")
 fi

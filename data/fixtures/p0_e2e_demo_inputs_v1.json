@@ -1,0 +1,13 @@
+{
+  "author_input": "Demo author input for deterministic replay.",
+  "payload_v3": {
+    "template_context": {
+      "scene_type": "demo",
+      "intent": "replay"
+    },
+    "orchestrator_context": {
+      "focus": "deterministic",
+      "version": "v1"
+    }
+  }
+}
