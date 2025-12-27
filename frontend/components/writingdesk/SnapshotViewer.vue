@@ -23,6 +23,7 @@
               {{ item.snapshot_id }}{{ item.created_at ? ` (${item.created_at})` : "" }}
             </option>
           </select>
+          <button class="refresh-button" type="button" @click="refreshHistory">Refresh history</button>
         </div>
       </div>
 
@@ -104,6 +105,7 @@ import {
   consumeSnapshot,
   listSnapshots,
   loadSnapshotById,
+  resetSnapshotIndexCache,
 } from "../../services/writingdesk/snapshot_consume_api";
 
 export default {
@@ -137,7 +139,7 @@ export default {
       listLoading.value = true;
       listError.value = "";
       try {
-        const items = await listSnapshots();
+        const items = await listSnapshots({ forceRefresh: true });
         snapshots.value = items;
         if (items.length > 0) {
           selectedId.value = items[0].snapshot_id;
@@ -147,6 +149,11 @@ export default {
       } finally {
         listLoading.value = false;
       }
+    };
+
+    const refreshHistory = async () => {
+      resetSnapshotIndexCache();
+      await loadHistory();
     };
 
     onMounted(() => {
@@ -182,6 +189,7 @@ export default {
       listLoading,
       listError,
       viewError,
+      refreshHistory,
       hasRevisionSuggestions,
       hasEvaluatorHints,
       formatJson,
@@ -277,6 +285,20 @@ pre {
   border: 1px solid #d0d0d0;
   font-size: 12px;
   background: #fff;
+}
+
+.refresh-button {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #d0d0d0;
+  font-size: 12px;
+  background: #f2f2f2;
+  color: #2b2b2b;
+  cursor: pointer;
+}
+
+.refresh-button:hover {
+  background: #e8e8e8;
 }
 
 .hint-list {

@@ -34,9 +34,11 @@ type SnapshotIndexRecord = SnapshotIndexEntry & {
 };
 
 let cachedIndex: SnapshotIndexRecord[] | null = null;
+let cacheFresh = false;
 
 export function resetSnapshotIndexCache(): void {
   cachedIndex = null;
+  cacheFresh = false;
 }
 
 export function consumeSnapshot(snapshot: unknown): SnapshotConsumeResult {
@@ -99,11 +101,13 @@ async function fetchSnapshotIndex(): Promise<SnapshotIndexRecord[]> {
     throw new Error("version_mismatch");
   }
   cachedIndex = data.snapshots;
+  cacheFresh = true;
   return cachedIndex;
 }
 
-export async function listSnapshots(): Promise<SnapshotIndexEntry[]> {
-  const entries = cachedIndex ?? (await fetchSnapshotIndex());
+export async function listSnapshots(options: { forceRefresh?: boolean } = {}): Promise<SnapshotIndexEntry[]> {
+  const shouldRefresh = options.forceRefresh || !cacheFresh;
+  const entries = shouldRefresh ? await fetchSnapshotIndex() : cachedIndex ?? [];
   const sorted = [...entries].sort((a, b) => {
     const left = a.created_at ?? "";
     const right = b.created_at ?? "";

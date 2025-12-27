@@ -136,12 +136,13 @@ describe('snapshot history list', () => {
       }),
     }))
 
-    const result = await listSnapshots()
+    const result = await listSnapshots({ forceRefresh: true })
     expect(result[0].snapshot_id).toBe('b')
     expect(result[1].snapshot_id).toBe('a')
   })
 
   it('viewer switches snapshots based on selection', async () => {
+    let indexFetches = 0
     const index = {
       version: 'v1',
       snapshots: [
@@ -179,6 +180,7 @@ describe('snapshot history list', () => {
     mockFetch(async (input) => {
       const url = String(input)
       if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        indexFetches += 1
         return { ok: true, json: async () => index }
       }
       if (snapshots[url]) {
@@ -196,6 +198,7 @@ describe('snapshot history list', () => {
 
     const wrapper = mount(SnapshotViewer, { props: { snapshot: initialSnapshot } })
     await flushPromises()
+    expect(indexFetches).toBe(1)
 
     expect(wrapper.text()).toContain('first')
 
@@ -204,6 +207,7 @@ describe('snapshot history list', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('second')
+    expect(indexFetches).toBe(1)
   })
 
   it('shows N/A when index is missing', async () => {
@@ -221,5 +225,56 @@ describe('snapshot history list', () => {
 
     expect(wrapper.text()).toContain('Snapshot History')
     expect(wrapper.text()).toContain('N/A')
+  })
+
+  it('refresh button re-fetches the index', async () => {
+    let indexFetches = 0
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'first',
+          snapshot_sha256: 'sha-first',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/first.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        indexFetches += 1
+        return { ok: true, json: async () => index }
+      }
+      if (url.endsWith('/data/snapshots/first.json')) {
+        return {
+          ok: true,
+          json: async () => ({
+            task_id: 'NS-PE-911-E2E-FullLoop-v1',
+            payload_v3: { template_context: {} },
+            rendered: { generation_result: { text: 'first' } },
+            meta: { prompt_blocks_result: { blocks: [] } },
+          }),
+        }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+    expect(indexFetches).toBe(1)
+
+    await wrapper.get('button.refresh-button').trigger('click')
+    await flushPromises()
+
+    expect(indexFetches).toBe(2)
   })
 })
