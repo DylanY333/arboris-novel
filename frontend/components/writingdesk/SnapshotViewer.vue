@@ -34,6 +34,14 @@
           </select>
           <button class="refresh-button" type="button" @click="refreshHistory">Refresh history</button>
         </div>
+        <div
+          v-if="!listLoading && !listError && snapshots.length > 0"
+          class="history-selected"
+          data-testid="snapshot-history-selected-detail"
+        >
+          <p class="history-line">{{ selectedHistoryLine1 }}</p>
+          <p class="history-line">{{ selectedHistoryLine2 }}</p>
+        </div>
       </div>
 
       <div v-if="viewError" class="snapshot-error">
@@ -517,6 +525,29 @@ export default {
       }
       return `open -R \"PROJECT_ROOT/${selectedRelativePath.value}\"`;
     });
+    const selectedHistoryEntry = computed(() => {
+      if (!selectedId.value) {
+        return null;
+      }
+      return snapshots.value.find((item) => item.snapshot_id === selectedId.value) ?? null;
+    });
+    const selectedHistoryLine1 = computed(() => {
+      const entry = selectedHistoryEntry.value;
+      if (!entry) {
+        return "N/A";
+      }
+      const sha8 = entry.sha8 || String(entry.snapshot_sha256 || "").slice(0, 8);
+      return `${entry.snapshot_id} | ${sha8}`;
+    });
+    const selectedHistoryLine2 = computed(() => {
+      const entry = selectedHistoryEntry.value;
+      if (!entry) {
+        return "N/A";
+      }
+      const producer = entry.producer_task_id || "N/A";
+      const createdAt = entry.created_at || "N/A";
+      return `${producer} | ${createdAt}`;
+    });
     const formatHistoryLabel = (item) => {
       const producer = item.producer_task_id || "N/A";
       const createdAt = item.created_at || "N/A";
@@ -876,6 +907,8 @@ export default {
       formatHistoryLabel,
       listLoading,
       listError,
+      selectedHistoryLine1,
+      selectedHistoryLine2,
       viewError,
       refreshHistory,
       selectedRelativePath,

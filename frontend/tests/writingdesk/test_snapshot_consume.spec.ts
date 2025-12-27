@@ -211,6 +211,10 @@ describe('snapshot history list', () => {
     expect(options[0].text()).toContain('sha-first'.slice(0, 8))
     expect(options[0].text()).toContain('NS-PE-911-E2E-FullLoop-v1')
     expect(options[0].text()).toContain('\n')
+    const detail = wrapper.get('[data-testid="snapshot-history-selected-detail"]')
+    expect(detail.text()).toContain('first')
+    expect(detail.text()).toContain('sha-first'.slice(0, 8))
+    expect(detail.text()).toContain('NS-PE-911-E2E-FullLoop-v1')
 
     const select = wrapper.find('select')
     await select.setValue('second')
@@ -218,6 +222,7 @@ describe('snapshot history list', () => {
 
     expect(wrapper.text()).toContain('second')
     expect(indexFetches).toBe(1)
+    expect(detail.text()).toContain('second')
   })
 
   it('renders diff for two snapshots', async () => {
@@ -376,6 +381,10 @@ describe('snapshot history list', () => {
     expect(lines[0]).toContain('missing-meta')
     expect(lines[0]).toContain('sha-meta'.slice(0, 8))
     expect(lines[1]).toContain('N/A')
+    const detail = wrapper.get('[data-testid="snapshot-history-selected-detail"]')
+    expect(detail.text()).toContain('missing-meta')
+    expect(detail.text()).toContain('sha-meta'.slice(0, 8))
+    expect(detail.text()).toContain('N/A')
   })
 
   it('shows N/A when index is missing', async () => {
