@@ -958,6 +958,70 @@ describe('snapshot history list', () => {
     expect(checklistLines).toEqual(['- N/A'])
   })
 
+  it('copies publish + revision bundle', async () => {
+    const clipboardWrite = vi.fn()
+    vi.stubGlobal('navigator', {
+      platform: 'MacIntel',
+      clipboard: {
+        writeText: clipboardWrite,
+      },
+    })
+
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'bundle',
+          snapshot_sha256: 'sha-bundle',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/bundle.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    const snapshotBody = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      sha256: 'sha-bundle',
+      payload_v3: { template_context: {} },
+      rendered: {
+        generation_result: { text: 'bundle content' },
+        revision_suggestions: ['fix pacing'],
+        evaluator_hints: ['clarity'],
+      },
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return { ok: true, json: async () => index }
+      }
+      if (url.endsWith('/data/snapshots/bundle.json')) {
+        return { ok: true, json: async () => snapshotBody }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
+    await flushPromises()
+
+    await wrapper.get('[data-testid="publish-draft-preset"]').setValue('default')
+    await wrapper.get('[data-testid="revision-style-guide"]').setValue('Tight prose')
+    await wrapper.get('[data-testid="revision-persona-guardrails"]').setValue('No OOC actions')
+    await wrapper.get('[data-testid="copy-bundle-publish-revision"]').trigger('click')
+
+    const bundleText = clipboardWrite.mock.calls[0][0] as string
+    expect(bundleText).toContain('# Bundle')
+    expect(bundleText).toContain('## Publish Draft')
+    expect(bundleText).toContain('## Revision Prompt')
+    expect(bundleText).toContain('bundle content')
+    expect(bundleText).toContain(
+      'Constraints: keep meaning, improve clarity, do not add new plot points.',
+    )
+    expect(bundleText).toContain('- fix pacing')
+    expect(bundleText).toContain('- clarity')
+  })
+
   it('shows relative_path and copies to clipboard', async () => {
     const clipboardWrite = vi.fn()
     vi.stubGlobal('navigator', {
