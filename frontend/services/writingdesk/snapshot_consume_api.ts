@@ -4,6 +4,7 @@ export type SnapshotIndexEntry = {
   snapshot_id: string;
   snapshot_sha256: string;
   created_at?: string;
+  relative_path?: string;
 };
 
 export type SnapshotConsumeResult =
@@ -117,6 +118,7 @@ export async function listSnapshots(options: { forceRefresh?: boolean } = {}): P
     snapshot_id: entry.snapshot_id,
     snapshot_sha256: entry.snapshot_sha256,
     created_at: entry.created_at,
+    relative_path: entry.relative_path,
   }));
 }
 

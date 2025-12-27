@@ -138,6 +138,7 @@ describe('snapshot history list', () => {
 
     const result = await listSnapshots({ forceRefresh: true })
     expect(result[0].snapshot_id).toBe('b')
+    expect(result[0].relative_path).toBe('data/snapshots/b.json')
     expect(result[1].snapshot_id).toBe('a')
   })
 
@@ -297,6 +298,27 @@ describe('snapshot history list', () => {
 
     expect(wrapper.text()).toContain('Snapshot Diff')
     expect(wrapper.text()).toContain('N/A')
+  })
+
+  it('listSnapshots handles missing relative_path', async () => {
+    mockFetch(async () => ({
+      ok: true,
+      json: async () => ({
+        version: 'v1',
+        snapshots: [
+          {
+            snapshot_id: 'missing-path',
+            snapshot_sha256: 'sha-missing',
+            created_at: '2025-01-03T00:00:00Z',
+            producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+          },
+        ],
+      }),
+    }))
+
+    const result = await listSnapshots({ forceRefresh: true })
+    expect(result[0].snapshot_id).toBe('missing-path')
+    expect(result[0].relative_path).toBeUndefined()
   })
 
   it('shows N/A when index is missing', async () => {
