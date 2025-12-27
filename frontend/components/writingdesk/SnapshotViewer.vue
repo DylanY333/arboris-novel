@@ -29,7 +29,7 @@
           <p v-if="filteredSnapshots.length === 0" class="placeholder">No matches</p>
           <select id="snapshot-history-select" v-model="selectedId" data-testid="snapshot-history-select">
             <option v-for="item in filteredSnapshots" :key="item.snapshot_id" :value="item.snapshot_id">
-              {{ item.snapshot_id }}{{ item.created_at ? ` (${item.created_at})` : "" }}
+              {{ formatHistoryLabel(item) }}
             </option>
           </select>
           <button class="refresh-button" type="button" @click="refreshHistory">Refresh history</button>
@@ -478,7 +478,7 @@ export default {
       const keyword = searchQuery.value.toLowerCase();
       return snapshots.value.filter((item) => {
         const id = String(item.snapshot_id || "").toLowerCase();
-        const sha = String(item.snapshot_sha256 || "").slice(0, 8).toLowerCase();
+        const sha = String(item.sha8 || item.snapshot_sha256 || "").slice(0, 8).toLowerCase();
         const path = String(item.relative_path || "").toLowerCase();
         return id.includes(keyword) || sha.includes(keyword) || path.includes(keyword);
       });
@@ -517,6 +517,12 @@ export default {
       }
       return `open -R \"PROJECT_ROOT/${selectedRelativePath.value}\"`;
     });
+    const formatHistoryLabel = (item) => {
+      const producer = item.producer_task_id || "N/A";
+      const createdAt = item.created_at || "N/A";
+      const sha8 = item.sha8 || String(item.snapshot_sha256 || "").slice(0, 8);
+      return `${item.snapshot_id} | ${sha8} | ${producer} | ${createdAt}`;
+    };
 
     const copyPath = async () => {
       copyError.value = "";
@@ -867,6 +873,7 @@ export default {
       selectedId,
       searchQuery,
       filteredSnapshots,
+      formatHistoryLabel,
       listLoading,
       listError,
       viewError,

@@ -121,14 +121,14 @@ describe('snapshot history list', () => {
         snapshots: [
           {
             snapshot_id: 'a',
-            snapshot_sha256: 'sha-a',
+            snapshot_sha256: 'sha-a-123456',
             created_at: '2025-01-01T00:00:00Z',
             relative_path: 'data/snapshots/a.json',
             producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
           },
           {
             snapshot_id: 'b',
-            snapshot_sha256: 'sha-b',
+            snapshot_sha256: 'sha-b-abcdef',
             created_at: '2025-01-02T00:00:00Z',
             relative_path: 'data/snapshots/b.json',
             producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
@@ -140,7 +140,10 @@ describe('snapshot history list', () => {
     const result = await listSnapshots({ forceRefresh: true })
     expect(result[0].snapshot_id).toBe('b')
     expect(result[0].relative_path).toBe('data/snapshots/b.json')
+    expect(result[0].sha8).toBe('sha-b-ab')
+    expect(result[0].producer_task_id).toBe('NS-PE-911-E2E-FullLoop-v1')
     expect(result[1].snapshot_id).toBe('a')
+    expect(result[1].sha8).toBe('sha-a-12')
   })
 
   it('viewer switches snapshots based on selection', async () => {
@@ -203,6 +206,10 @@ describe('snapshot history list', () => {
     expect(indexFetches).toBe(1)
 
     expect(wrapper.text()).toContain('first')
+    const options = wrapper.findAll('[data-testid="snapshot-history-select"] option')
+    expect(options[0].text()).toContain('first')
+    expect(options[0].text()).toContain('sha-first'.slice(0, 8))
+    expect(options[0].text()).toContain('NS-PE-911-E2E-FullLoop-v1')
 
     const select = wrapper.find('select')
     await select.setValue('second')
@@ -320,6 +327,52 @@ describe('snapshot history list', () => {
     const result = await listSnapshots({ forceRefresh: true })
     expect(result[0].snapshot_id).toBe('missing-path')
     expect(result[0].relative_path).toBeUndefined()
+  })
+
+  it('renders N/A when producer_task_id or created_at is missing', async () => {
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'missing-meta',
+          snapshot_sha256: 'sha-meta',
+          relative_path: 'data/snapshots/meta.json',
+        },
+      ],
+    }
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return { ok: true, json: async () => index }
+      }
+      if (url.endsWith('/data/snapshots/meta.json')) {
+        return {
+          ok: true,
+          json: async () => ({
+            task_id: 'NS-PE-911-E2E-FullLoop-v1',
+            payload_v3: { template_context: {} },
+            rendered: {},
+            meta: { prompt_blocks_result: { blocks: [] } },
+          }),
+        }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+
+    const option = wrapper.get('[data-testid="snapshot-history-select"] option')
+    expect(option.text()).toContain('missing-meta')
+    expect(option.text()).toContain('sha-meta'.slice(0, 8))
+    expect(option.text()).toContain('N/A')
   })
 
   it('shows N/A when index is missing', async () => {

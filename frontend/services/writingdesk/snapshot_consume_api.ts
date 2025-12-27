@@ -3,6 +3,8 @@ export type SnapshotConsumeError = "missing_snapshot" | "version_mismatch" | "mi
 export type SnapshotIndexEntry = {
   snapshot_id: string;
   snapshot_sha256: string;
+  sha8: string;
+  producer_task_id?: string;
   created_at?: string;
   relative_path?: string;
 };
@@ -29,9 +31,12 @@ export type SnapshotConsumeResult =
 const EXPECTED_TASK_ID = "NS-PE-911-E2E-FullLoop-v1";
 const INDEX_PATH = "/data/snapshots/snapshot_index.json";
 
-type SnapshotIndexRecord = SnapshotIndexEntry & {
+type SnapshotIndexRecord = {
+  snapshot_id: string;
+  snapshot_sha256: string;
+  created_at?: string;
   relative_path: string;
-  producer_task_id: string;
+  producer_task_id?: string;
 };
 
 let cachedIndex: SnapshotIndexRecord[] | null = null;
@@ -117,6 +122,8 @@ export async function listSnapshots(options: { forceRefresh?: boolean } = {}): P
   return sorted.map((entry) => ({
     snapshot_id: entry.snapshot_id,
     snapshot_sha256: entry.snapshot_sha256,
+    sha8: entry.snapshot_sha256.slice(0, 8),
+    producer_task_id: entry.producer_task_id,
     created_at: entry.created_at,
     relative_path: entry.relative_path,
   }));
