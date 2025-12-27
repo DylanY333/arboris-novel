@@ -514,6 +514,82 @@ describe('snapshot history list', () => {
     expect(wrapper.text()).toContain('N/A')
   })
 
+  it('pins and unpins snapshot without affecting selection', async () => {
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'pin-a',
+          snapshot_sha256: 'sha-a',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/pin-a.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+        {
+          snapshot_id: 'pin-b',
+          snapshot_sha256: 'sha-b',
+          created_at: '2025-01-01T00:00:00Z',
+          relative_path: 'data/snapshots/pin-b.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    const snapshots: Record<string, any> = {
+      '/data/snapshots/pin-a.json': {
+        task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        sha256: 'sha-a',
+        payload_v3: { template_context: {} },
+        rendered: { generation_result: { text: 'alpha' } },
+        meta: { prompt_blocks_result: { blocks: [] } },
+      },
+      '/data/snapshots/pin-b.json': {
+        task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        sha256: 'sha-b',
+        payload_v3: { template_context: {} },
+        rendered: { generation_result: { text: 'beta' } },
+        meta: { prompt_blocks_result: { blocks: [] } },
+      },
+    }
+
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return { ok: true, json: async () => index }
+      }
+      if (snapshots[url]) {
+        return { ok: true, json: async () => snapshots[url] }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const initialSnapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      sha256: 'sha-a',
+      payload_v3: { template_context: {} },
+      rendered: { generation_result: { text: 'alpha' } },
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: initialSnapshot } })
+    await flushPromises()
+
+    await wrapper.get('[data-testid="pin-button"]').trigger('click')
+    expect(wrapper.text()).toContain('Pinned Snapshot')
+    expect(wrapper.text()).toContain('sha-a')
+    expect(wrapper.text()).toContain('alpha')
+
+    const select = wrapper.find('select')
+    await select.setValue('pin-b')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('sha-a')
+    expect(wrapper.text()).toContain('alpha')
+    expect(wrapper.text()).toContain('beta')
+
+    await wrapper.get('[data-testid="unpin-button"]').trigger('click')
+    expect(wrapper.text()).toContain('N/A')
+  })
+
   it('refresh button re-fetches the index', async () => {
     let indexFetches = 0
     const index = {

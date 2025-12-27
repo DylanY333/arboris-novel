@@ -84,6 +84,33 @@
       </div>
 
       <div class="panel">
+        <h4>Pinned Snapshot</h4>
+        <p v-if="!pinnedSnapshot" class="placeholder">N/A</p>
+        <div v-else class="pin-panel">
+          <div class="pin-row">
+            <span>snapshot_id: {{ pinnedSnapshot.snapshot_id ?? 'N/A' }}</span>
+            <span>snapshot_sha256: {{ pinnedSnapshot.snapshot_sha256 ?? 'N/A' }}</span>
+          </div>
+          <div class="pin-content">
+            <p class="pin-label">generation_result</p>
+            <pre>{{ pinGenerationResult }}</pre>
+          </div>
+          <button class="pin-button" type="button" data-testid="unpin-button" @click="unpinSnapshot">
+            Unpin
+          </button>
+        </div>
+        <button
+          v-if="result.ok"
+          class="pin-button"
+          type="button"
+          data-testid="pin-button"
+          @click="pinSnapshot"
+        >
+          Pin current
+        </button>
+      </div>
+
+      <div class="panel">
         <h4>Export</h4>
         <p v-if="!result.snapshot?.sha256" class="placeholder">N/A</p>
         <button v-else class="export-button" type="button" @click="exportSnapshot">
@@ -185,6 +212,7 @@ export default {
     const listError = ref("");
     const viewError = ref("");
     const copyError = ref("");
+    const pinnedSnapshot = ref(null);
     const diffAId = ref("");
     const diffBId = ref("");
     const diffSnapshotA = ref(null);
@@ -316,6 +344,13 @@ export default {
         snapshots.value.length === 0
       );
     });
+    const pinGenerationResult = computed(() => {
+      if (!pinnedSnapshot.value) {
+        return "N/A";
+      }
+      const result = normalizeField(pinnedSnapshot.value.generation_result);
+      return result.length > 400 ? `${result.slice(0, 400)}…` : result || "N/A";
+    });
     const selectedRelativePath = computed(() => {
       if (!selectedId.value) {
         return "";
@@ -414,6 +449,23 @@ export default {
       link.click();
       URL.revokeObjectURL(url);
     };
+
+    const pinSnapshot = () => {
+      if (!result.value.ok) {
+        return;
+      }
+      const rendered = result.value.snapshot.rendered ?? {};
+      const pinId = selectedId.value || result.value.snapshot.sha256 || "N/A";
+      pinnedSnapshot.value = {
+        snapshot_id: pinId,
+        snapshot_sha256: result.value.snapshot.sha256 ?? "N/A",
+        generation_result: rendered.generation_result,
+      };
+    };
+
+    const unpinSnapshot = () => {
+      pinnedSnapshot.value = null;
+    };
     const hasRevisionSuggestions = computed(() => {
       if (!result.value.ok) {
         return false;
@@ -449,6 +501,10 @@ export default {
       generationDiffLines,
       evaluationDiffLines,
       diffUnavailable,
+      pinnedSnapshot,
+      pinSnapshot,
+      unpinSnapshot,
+      pinGenerationResult,
       exportSnapshot,
       hasRevisionSuggestions,
       hasEvaluatorHints,
@@ -618,6 +674,47 @@ pre {
   margin: 0 0 6px;
   font-size: 12px;
   color: #5a5a5a;
+}
+
+.pin-panel {
+  border: 1px dashed #e0e0e0;
+  padding: 8px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  display: grid;
+  gap: 8px;
+}
+
+.pin-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: #2b2b2b;
+}
+
+.pin-content pre {
+  margin: 0;
+}
+
+.pin-label {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: #5a5a5a;
+}
+
+.pin-button {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #d0d0d0;
+  font-size: 12px;
+  background: #f2f2f2;
+  color: #2b2b2b;
+  cursor: pointer;
+}
+
+.pin-button:hover {
+  background: #e8e8e8;
 }
 
 .export-button {
