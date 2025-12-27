@@ -18,8 +18,17 @@
         <p v-else-if="listError || snapshots.length === 0" class="placeholder">N/A</p>
         <div v-else class="history-row">
           <label class="history-label" for="snapshot-history-select">Select snapshot</label>
-          <select id="snapshot-history-select" v-model="selectedId">
-            <option v-for="item in snapshots" :key="item.snapshot_id" :value="item.snapshot_id">
+          <input
+            id="snapshot-history-search"
+            class="history-search"
+            data-testid="snapshot-history-search"
+            type="text"
+            v-model="searchQuery"
+            placeholder="Search snapshots"
+          />
+          <p v-if="filteredSnapshots.length === 0" class="placeholder">No matches</p>
+          <select id="snapshot-history-select" v-model="selectedId" data-testid="snapshot-history-select">
+            <option v-for="item in filteredSnapshots" :key="item.snapshot_id" :value="item.snapshot_id">
               {{ item.snapshot_id }}{{ item.created_at ? ` (${item.created_at})` : "" }}
             </option>
           </select>
@@ -208,6 +217,7 @@ export default {
     const result = computed(() => consumeSnapshot(currentSnapshot.value));
     const snapshots = ref([]);
     const selectedId = ref("");
+    const searchQuery = ref("");
     const listLoading = ref(true);
     const listError = ref("");
     const viewError = ref("");
@@ -343,6 +353,26 @@ export default {
         !!diffError.value ||
         snapshots.value.length === 0
       );
+    });
+    const filteredSnapshots = computed(() => {
+      if (!searchQuery.value) {
+        return snapshots.value;
+      }
+      const keyword = searchQuery.value.toLowerCase();
+      return snapshots.value.filter((item) => {
+        const id = String(item.snapshot_id || "").toLowerCase();
+        const sha = String(item.snapshot_sha256 || "").slice(0, 8).toLowerCase();
+        const path = String(item.relative_path || "").toLowerCase();
+        return id.includes(keyword) || sha.includes(keyword) || path.includes(keyword);
+      });
+    });
+    watch(filteredSnapshots, (items) => {
+      if (!items.length) {
+        return;
+      }
+      if (!selectedId.value || !items.some((item) => item.snapshot_id === selectedId.value)) {
+        selectedId.value = items[0].snapshot_id;
+      }
     });
     const pinGenerationResult = computed(() => {
       if (!pinnedSnapshot.value) {
@@ -486,6 +516,8 @@ export default {
       result,
       snapshots,
       selectedId,
+      searchQuery,
+      filteredSnapshots,
       listLoading,
       listError,
       viewError,
@@ -601,6 +633,13 @@ pre {
   border: 1px solid #d0d0d0;
   font-size: 12px;
   background: #fff;
+}
+
+.history-search {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #d0d0d0;
+  font-size: 12px;
 }
 
 .refresh-button {

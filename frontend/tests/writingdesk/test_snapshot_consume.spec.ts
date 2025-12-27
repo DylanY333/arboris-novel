@@ -640,4 +640,128 @@ describe('snapshot history list', () => {
 
     expect(indexFetches).toBe(2)
   })
+
+  it('filters snapshot list by keyword and restores', async () => {
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'alpha',
+          snapshot_sha256: 'aaaaaaaa',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/alpha.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+        {
+          snapshot_id: 'beta',
+          snapshot_sha256: 'bbbbbbbb',
+          created_at: '2025-01-01T00:00:00Z',
+          relative_path: 'data/snapshots/beta.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return { ok: true, json: async () => index }
+      }
+      if (url.endsWith('/data/snapshots/alpha.json')) {
+        return {
+          ok: true,
+          json: async () => ({
+            task_id: 'NS-PE-911-E2E-FullLoop-v1',
+            payload_v3: { template_context: {} },
+            rendered: { generation_result: { text: 'alpha' } },
+            meta: { prompt_blocks_result: { blocks: [] } },
+          }),
+        }
+      }
+      if (url.endsWith('/data/snapshots/beta.json')) {
+        return {
+          ok: true,
+          json: async () => ({
+            task_id: 'NS-PE-911-E2E-FullLoop-v1',
+            payload_v3: { template_context: {} },
+            rendered: { generation_result: { text: 'beta' } },
+            meta: { prompt_blocks_result: { blocks: [] } },
+          }),
+        }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+
+    const search = wrapper.get('[data-testid=\"snapshot-history-search\"]')
+    await search.setValue('beta')
+    await flushPromises()
+
+    const options = wrapper.findAll('[data-testid="snapshot-history-select"] option')
+    expect(options.length).toBe(1)
+    expect(options[0].text()).toContain('beta')
+
+    await search.setValue('')
+    await flushPromises()
+
+    const resetOptions = wrapper.findAll('[data-testid="snapshot-history-select"] option')
+    expect(resetOptions.length).toBe(2)
+  })
+
+  it('shows No matches when search has no results', async () => {
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'alpha',
+          snapshot_sha256: 'aaaaaaaa',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/alpha.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return { ok: true, json: async () => index }
+      }
+      if (url.endsWith('/data/snapshots/alpha.json')) {
+        return {
+          ok: true,
+          json: async () => ({
+            task_id: 'NS-PE-911-E2E-FullLoop-v1',
+            payload_v3: { template_context: {} },
+            rendered: { generation_result: { text: 'alpha' } },
+            meta: { prompt_blocks_result: { blocks: [] } },
+          }),
+        }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+
+    const search = wrapper.get('[data-testid=\"snapshot-history-search\"]')
+    await search.setValue('nope')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('No matches')
+  })
 })
