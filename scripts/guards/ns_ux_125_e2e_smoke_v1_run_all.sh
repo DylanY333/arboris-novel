@@ -24,12 +24,14 @@ fail() {
 
 is_cache_path() {
   local p="$1"
+  # SSOT: docs/contract/guard_cache_ignore_policy_v1.md
   case "$p" in
     .DS_Store|*/.DS_Store) return 0 ;;
     .pytest_cache/*|*/.pytest_cache/*) return 0 ;;
     __pycache__/*|*/__pycache__/*) return 0 ;;
     *.pyc) return 0 ;;
     artifacts/*|*/artifacts/*) return 0 ;;
+    data/snapshots/*|data/snapshots/*/*|data/snapshots) return 0 ;;
   esac
   return 1
 }
@@ -39,11 +41,11 @@ echo "root=${ROOT_DIR}"
 
 echo
 echo "=== EVD-0 workspace status (porcelain) ==="
-git status --porcelain || true
+git status --porcelain -uall || true
 
 echo
 echo "=== EVD-0 scope guard (tracked + untracked, file-level, ignore caches) ==="
-STATUS_LINES="$(git status --porcelain || true)"
+STATUS_LINES="$(git status --porcelain -uall || true)"
 if [[ -n "${STATUS_LINES}" ]]; then
   changed=()
   while IFS= read -r line; do

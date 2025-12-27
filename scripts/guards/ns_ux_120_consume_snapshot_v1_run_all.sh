@@ -35,6 +35,7 @@ is_allowed_path() {
 
 is_ignored_cache() {
   local path="$1"
+  # SSOT: docs/contract/guard_cache_ignore_policy_v1.md
   case "$path" in
     */.DS_Store|.DS_Store) return 0 ;;
     */__pycache__/*|*/__pycache__|__pycache__) return 0 ;;
@@ -49,6 +50,7 @@ is_ignored_cache() {
     */venv/*|*/venv|venv) return 0 ;;
     */dist/*|*/dist|dist) return 0 ;;
     */build/*|*/build|build) return 0 ;;
+    data/snapshots/*|data/snapshots/*/*|data/snapshots) return 0 ;;
     *.pyc) return 0 ;;
     *) return 1 ;;
   esac
