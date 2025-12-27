@@ -89,6 +89,15 @@
             <button
               class="compare-button"
               type="button"
+              data-testid="diff-swap-ab"
+              :disabled="diffSwapDisabled"
+              @click="swapDiffAB"
+            >
+              Swap A/B
+            </button>
+            <button
+              class="compare-button"
+              type="button"
               data-testid="compare-with-pinned"
               :disabled="comparePinnedDisabled"
               @click="compareWithPinned"
@@ -488,6 +497,9 @@ export default {
         snapshots.value.length === 0
       );
     });
+    const diffSwapDisabled = computed(() => {
+      return !diffAId.value || !diffBId.value || snapshots.value.length < 2;
+    });
     const comparePinnedDisabled = computed(() => {
       if (!pinnedSnapshot.value || !selectedId.value) {
         return true;
@@ -776,6 +788,15 @@ export default {
       diffAId.value = pinId;
       diffBId.value = selectedId.value;
     };
+    const swapDiffAB = () => {
+      if (diffSwapDisabled.value) {
+        return;
+      }
+      const nextA = diffBId.value;
+      const nextB = diffAId.value;
+      diffAId.value = nextA;
+      diffBId.value = nextB;
+    };
     const hasRevisionSuggestions = computed(() => {
       if (!result.value.ok) {
         return false;
@@ -959,11 +980,13 @@ export default {
       generationDiffLines,
       evaluationDiffLines,
       diffUnavailable,
+      diffSwapDisabled,
       comparePinnedDisabled,
       pinnedSnapshot,
       pinSnapshot,
       unpinSnapshot,
       compareWithPinned,
+      swapDiffAB,
       pinGenerationResult,
       exportSnapshot,
       copyPublishDraft,

@@ -294,6 +294,111 @@ describe('snapshot history list', () => {
     expect(wrapper.text()).toContain('+ score:2')
   })
 
+  it('swaps diff A and B selections', async () => {
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'alpha',
+          snapshot_sha256: 'sha-alpha',
+          created_at: '2025-01-03T00:00:00Z',
+          relative_path: 'data/snapshots/alpha.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+        {
+          snapshot_id: 'beta',
+          snapshot_sha256: 'sha-beta',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/beta.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return { ok: true, json: async () => index }
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          task_id: 'NS-PE-911-E2E-FullLoop-v1',
+          payload_v3: { template_context: {} },
+          rendered: {},
+          meta: { prompt_blocks_result: { blocks: [] } },
+        }),
+      }
+    })
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+
+    await wrapper.get('#snapshot-diff-a').setValue('alpha')
+    await wrapper.get('#snapshot-diff-b').setValue('beta')
+
+    const swapButton = wrapper.get('[data-testid="diff-swap-ab"]')
+    expect(swapButton.attributes('disabled')).toBeUndefined()
+    await swapButton.trigger('click')
+
+    expect(wrapper.get('#snapshot-diff-a').element.value).toBe('beta')
+    expect(wrapper.get('#snapshot-diff-b').element.value).toBe('alpha')
+  })
+
+  it('disables swap when diff selectors are unavailable', async () => {
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return {
+          ok: true,
+          json: async () => ({
+            version: 'v1',
+            snapshots: [
+              {
+                snapshot_id: 'solo',
+                snapshot_sha256: 'sha-solo',
+                created_at: '2025-01-03T00:00:00Z',
+                relative_path: 'data/snapshots/solo.json',
+                producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+              },
+            ],
+          }),
+        }
+      }
+      if (url.endsWith('/data/snapshots/solo.json')) {
+        return {
+          ok: true,
+          json: async () => ({
+            task_id: 'NS-PE-911-E2E-FullLoop-v1',
+            payload_v3: { template_context: {} },
+            rendered: {},
+            meta: { prompt_blocks_result: { blocks: [] } },
+          }),
+        }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+
+    const swapButton = wrapper.get('[data-testid="diff-swap-ab"]')
+    expect(swapButton.attributes('disabled')).toBeDefined()
+  })
+
   it('compares pinned with current snapshot', async () => {
     const index = {
       version: 'v1',
