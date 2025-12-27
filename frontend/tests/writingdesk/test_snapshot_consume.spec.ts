@@ -422,6 +422,7 @@ describe('snapshot history list', () => {
   it('shows relative_path and copies to clipboard', async () => {
     const clipboardWrite = vi.fn()
     vi.stubGlobal('navigator', {
+      platform: 'MacIntel',
       clipboard: {
         writeText: clipboardWrite,
       },
@@ -464,9 +465,18 @@ describe('snapshot history list', () => {
     expect(wrapper.text()).toContain('data/snapshots/path.json')
     await wrapper.get('button.copy-button').trigger('click')
     expect(clipboardWrite).toHaveBeenCalledWith('data/snapshots/path.json')
+
+    await wrapper.get('[data-testid=\"open-hint-row\"] button.copy-button').trigger('click')
+    expect(clipboardWrite).toHaveBeenCalledWith('open -R "PROJECT_ROOT/data/snapshots/path.json"')
   })
 
   it('shows N/A when relative_path missing', async () => {
+    vi.stubGlobal('navigator', {
+      platform: 'MacIntel',
+      clipboard: {
+        writeText: vi.fn(),
+      },
+    })
     const index = {
       version: 'v1',
       snapshots: [

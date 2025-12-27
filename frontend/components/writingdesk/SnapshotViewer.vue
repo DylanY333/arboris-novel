@@ -39,6 +39,13 @@
           <button class="copy-button" type="button" @click="copyPath">Copy</button>
         </div>
         <p v-if="copyError" class="snapshot-error">Error: {{ copyError }}</p>
+        <div v-if="isMacOS">
+          <p v-if="!selectedRelativePath" class="placeholder">N/A</p>
+          <div v-else class="path-row" data-testid="open-hint-row">
+            <span class="path-text">{{ openInFinderHint }}</span>
+            <button class="copy-button" type="button" @click="copyOpenHint">Copy command</button>
+          </div>
+        </div>
       </div>
 
       <div class="panel">
@@ -316,6 +323,18 @@ export default {
       const entry = snapshots.value.find((item) => item.snapshot_id === selectedId.value);
       return entry?.relative_path ?? "";
     });
+    const isMacOS = computed(() => {
+      if (typeof navigator === "undefined") {
+        return false;
+      }
+      return navigator.platform?.toLowerCase().includes("mac") ?? false;
+    });
+    const openInFinderHint = computed(() => {
+      if (!selectedRelativePath.value) {
+        return "";
+      }
+      return `open -R \"PROJECT_ROOT/${selectedRelativePath.value}\"`;
+    });
 
     const copyPath = async () => {
       copyError.value = "";
@@ -329,6 +348,22 @@ export default {
       }
       try {
         await navigator.clipboard.writeText(selectedRelativePath.value);
+      } catch (err) {
+        copyError.value = err instanceof Error ? err.message : "clipboard_error";
+      }
+    };
+    const copyOpenHint = async () => {
+      copyError.value = "";
+      if (!openInFinderHint.value) {
+        copyError.value = "missing_path";
+        return;
+      }
+      if (!navigator?.clipboard?.writeText) {
+        copyError.value = "clipboard_unavailable";
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(openInFinderHint.value);
       } catch (err) {
         copyError.value = err instanceof Error ? err.message : "clipboard_error";
       }
@@ -405,6 +440,9 @@ export default {
       refreshHistory,
       selectedRelativePath,
       copyPath,
+      copyOpenHint,
+      openInFinderHint,
+      isMacOS,
       copyError,
       diffAId,
       diffBId,
