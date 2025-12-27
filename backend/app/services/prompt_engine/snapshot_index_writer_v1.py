@@ -19,6 +19,14 @@ def _sha256_hex(payload: str) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
+def _sha256_file(path: Path) -> str:
+    sha = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(8192), b""):
+            sha.update(chunk)
+    return sha.hexdigest()
+
+
 def _iso_utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -50,13 +58,14 @@ def record_snapshot(
 
     payload = _stable_json(snapshot_body)
     snapshot_id = _sha256_hex(payload)
-    snapshot_sha256 = snapshot_id
     relative_path = f"{SNAPSHOT_DIR}/{snapshot_id}.json"
     snapshot_path = root / relative_path
 
     snapshot_path.parent.mkdir(parents=True, exist_ok=True)
     if not snapshot_path.exists():
         snapshot_path.write_text(payload + "\n", encoding="utf-8")
+
+    snapshot_sha256 = _sha256_file(snapshot_path)
 
     entry = {
         "snapshot_id": snapshot_id,

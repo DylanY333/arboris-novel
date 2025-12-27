@@ -1,3 +1,4 @@
+import hashlib
 from pathlib import Path
 
 from app.services.prompt_engine import e2e_render_snapshot_v1
@@ -6,6 +7,14 @@ from app.services.prompt_engine.snapshot_index_writer_v1 import record_snapshot
 
 def read_index(path: Path) -> dict:
     return __import__("json").loads(path.read_text(encoding="utf-8"))
+
+
+def file_sha256(path: Path) -> str:
+    sha = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(8192), b""):
+            sha.update(chunk)
+    return sha.hexdigest()
 
 
 def test_index_create_and_append(tmp_path: Path) -> None:
@@ -20,6 +29,9 @@ def test_index_create_and_append(tmp_path: Path) -> None:
     data = read_index(index_path)
     assert data["version"] == "v1"
     assert len(data["snapshots"]) == 1
+    entry = data["snapshots"][0]
+    snapshot_path = tmp_path / entry["relative_path"]
+    assert file_sha256(snapshot_path) == entry["snapshot_sha256"]
 
     record_snapshot(
         snapshot_body={"b": 2},
@@ -30,6 +42,9 @@ def test_index_create_and_append(tmp_path: Path) -> None:
     data = read_index(index_path)
     assert len(data["snapshots"]) == 2
     assert data["snapshots"][0]["created_at"] == "2025-01-02T00:00:00Z"
+    entry = data["snapshots"][0]
+    snapshot_path = tmp_path / entry["relative_path"]
+    assert file_sha256(snapshot_path) == entry["snapshot_sha256"]
 
 
 def test_idempotent_snapshot_id(tmp_path: Path) -> None:
@@ -48,6 +63,9 @@ def test_idempotent_snapshot_id(tmp_path: Path) -> None:
     )
     data = read_index(index_path)
     assert len(data["snapshots"]) == 1
+    entry = data["snapshots"][0]
+    snapshot_path = tmp_path / entry["relative_path"]
+    assert file_sha256(snapshot_path) == entry["snapshot_sha256"]
 
 
 def test_renderer_calls_writer(monkeypatch) -> None:
