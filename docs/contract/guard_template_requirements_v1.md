@@ -13,6 +13,10 @@ Every new guard script MUST include, at minimum, the following sections:
 Every new guard script MUST explicitly state compliance with:
 - `docs/contract/tag_head_policy_v1.md`
 - `docs/contract/guard_cache_ignore_policy_v1.md`
+- `docs/contract/pytest_addopts_neutralize_policy_v1.md`
+
+## Pytest Addopts Neutralize (MUST)
+- New guard scripts MUST run targeted pytest with `-o addopts=` unless explicitly full-suite.
 
 ## Prohibitions
 - Guard scripts MUST NOT introduce ad-hoc tag or ignore rules that conflict with the SSOTs above.
