@@ -46,8 +46,8 @@ git status --porcelain -uall || true
 echo
 echo "=== EVD-0 scope guard (tracked + untracked, file-level, ignore caches) ==="
 STATUS_LINES="$(git status --porcelain -uall || true)"
+changed=()
 if [[ -n "${STATUS_LINES}" ]]; then
-  changed=()
   while IFS= read -r line; do
     [[ -z "$line" ]] && continue
     rest="${line:3}"
