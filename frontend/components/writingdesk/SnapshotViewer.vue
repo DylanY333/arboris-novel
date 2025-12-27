@@ -521,7 +521,7 @@ export default {
       const producer = item.producer_task_id || "N/A";
       const createdAt = item.created_at || "N/A";
       const sha8 = item.sha8 || String(item.snapshot_sha256 || "").slice(0, 8);
-      return `${item.snapshot_id} | ${sha8} | ${producer} | ${createdAt}`;
+      return `${item.snapshot_id} | ${sha8}\n${producer} | ${createdAt}`;
     };
 
     const copyPath = async () => {

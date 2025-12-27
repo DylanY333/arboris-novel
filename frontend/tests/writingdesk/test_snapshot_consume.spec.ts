@@ -210,6 +210,7 @@ describe('snapshot history list', () => {
     expect(options[0].text()).toContain('first')
     expect(options[0].text()).toContain('sha-first'.slice(0, 8))
     expect(options[0].text()).toContain('NS-PE-911-E2E-FullLoop-v1')
+    expect(options[0].text()).toContain('\n')
 
     const select = wrapper.find('select')
     await select.setValue('second')
@@ -370,9 +371,11 @@ describe('snapshot history list', () => {
     await flushPromises()
 
     const option = wrapper.get('[data-testid="snapshot-history-select"] option')
-    expect(option.text()).toContain('missing-meta')
-    expect(option.text()).toContain('sha-meta'.slice(0, 8))
-    expect(option.text()).toContain('N/A')
+    const lines = option.text().split('\n')
+    expect(lines).toHaveLength(2)
+    expect(lines[0]).toContain('missing-meta')
+    expect(lines[0]).toContain('sha-meta'.slice(0, 8))
+    expect(lines[1]).toContain('N/A')
   })
 
   it('shows N/A when index is missing', async () => {
