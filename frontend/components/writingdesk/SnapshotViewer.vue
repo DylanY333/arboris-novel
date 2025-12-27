@@ -86,6 +86,15 @@
                 </option>
               </select>
             </div>
+            <button
+              class="compare-button"
+              type="button"
+              data-testid="compare-with-pinned"
+              :disabled="comparePinnedDisabled"
+              @click="compareWithPinned"
+            >
+              Compare with pinned
+            </button>
           </div>
           <div class="diff-block">
             <p class="diff-label">Generation Result</p>
@@ -479,6 +488,17 @@ export default {
         snapshots.value.length === 0
       );
     });
+    const comparePinnedDisabled = computed(() => {
+      if (!pinnedSnapshot.value || !selectedId.value) {
+        return true;
+      }
+      const pinId = pinnedSnapshot.value.snapshot_id;
+      if (!pinId) {
+        return true;
+      }
+      const ids = snapshots.value.map((item) => item.snapshot_id);
+      return !ids.includes(pinId) || !ids.includes(selectedId.value);
+    });
     const filteredSnapshots = computed(() => {
       if (!searchQuery.value) {
         return snapshots.value;
@@ -748,6 +768,14 @@ export default {
     const unpinSnapshot = () => {
       pinnedSnapshot.value = null;
     };
+    const compareWithPinned = () => {
+      if (comparePinnedDisabled.value) {
+        return;
+      }
+      const pinId = pinnedSnapshot.value.snapshot_id;
+      diffAId.value = pinId;
+      diffBId.value = selectedId.value;
+    };
     const hasRevisionSuggestions = computed(() => {
       if (!result.value.ok) {
         return false;
@@ -931,9 +959,11 @@ export default {
       generationDiffLines,
       evaluationDiffLines,
       diffUnavailable,
+      comparePinnedDisabled,
       pinnedSnapshot,
       pinSnapshot,
       unpinSnapshot,
+      compareWithPinned,
       pinGenerationResult,
       exportSnapshot,
       copyPublishDraft,

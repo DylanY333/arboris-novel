@@ -294,6 +294,135 @@ describe('snapshot history list', () => {
     expect(wrapper.text()).toContain('+ score:2')
   })
 
+  it('compares pinned with current snapshot', async () => {
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'pin',
+          snapshot_sha256: 'sha-pin',
+          created_at: '2025-01-03T00:00:00Z',
+          relative_path: 'data/snapshots/pin.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+        {
+          snapshot_id: 'current',
+          snapshot_sha256: 'sha-current',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/current.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    const snapshots: Record<string, any> = {
+      '/data/snapshots/pin.json': {
+        task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        payload_v3: { template_context: {} },
+        rendered: { generation_result: { text: 'pin' } },
+        meta: { prompt_blocks_result: { blocks: [] } },
+      },
+      '/data/snapshots/current.json': {
+        task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        payload_v3: { template_context: {} },
+        rendered: { generation_result: { text: 'current' } },
+        meta: { prompt_blocks_result: { blocks: [] } },
+      },
+    }
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return { ok: true, json: async () => index }
+      }
+      if (snapshots[url]) {
+        return { ok: true, json: async () => snapshots[url] }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+
+    await wrapper.get('[data-testid="pin-button"]').trigger('click')
+
+    const select = wrapper.get('[data-testid="snapshot-history-select"]')
+    await select.setValue('current')
+    await flushPromises()
+
+    const compareButton = wrapper.get('[data-testid="compare-with-pinned"]')
+    expect(compareButton.attributes('disabled')).toBeUndefined()
+    await compareButton.trigger('click')
+
+    expect(wrapper.get('#snapshot-diff-a').element.value).toBe('pin')
+    expect(wrapper.get('#snapshot-diff-b').element.value).toBe('current')
+  })
+
+  it('disables compare button when pinned snapshot is missing from list', async () => {
+    const indexA = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'pin',
+          snapshot_sha256: 'sha-pin',
+          created_at: '2025-01-03T00:00:00Z',
+          relative_path: 'data/snapshots/pin.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    const indexB = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'current',
+          snapshot_sha256: 'sha-current',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/current.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    let indexCall = 0
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        indexCall += 1
+        return { ok: true, json: async () => (indexCall === 1 ? indexA : indexB) }
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          task_id: 'NS-PE-911-E2E-FullLoop-v1',
+          payload_v3: { template_context: {} },
+          rendered: {},
+          meta: { prompt_blocks_result: { blocks: [] } },
+        }),
+      }
+    })
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+    await wrapper.get('[data-testid="pin-button"]').trigger('click')
+
+    await wrapper.get('.refresh-button').trigger('click')
+    await flushPromises()
+
+    const compareButton = wrapper.get('[data-testid="compare-with-pinned"]')
+    expect(compareButton.attributes('disabled')).toBeDefined()
+  })
+
   it('shows N/A when diff inputs missing', async () => {
     mockFetch(async () => ({
       ok: true,
