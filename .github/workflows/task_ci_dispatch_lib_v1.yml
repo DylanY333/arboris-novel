@@ -1,0 +1,91 @@
+name: Task CI Dispatch Lib v1
+
+on:
+  workflow_call:
+    inputs:
+      task_id:
+        required: true
+        type: string
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    outputs:
+      ci_level: ${{ steps.resolve.outputs.ci_level }}
+      workflows: ${{ steps.resolve.outputs.workflows }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Resolve Task → CI mapping
+        id: resolve
+        run: |
+          python scripts/ci/task_to_ci_resolver_v1.py "${{ inputs.task_id }}" > /tmp/ci_map.json
+          python - <<'PY'
+import json
+import os
+import sys
+
+with open("/tmp/ci_map.json", "r", encoding="utf-8") as fh:
+    data = json.load(fh)
+
+ci_level = data.get("ci_level", "")
+guards = data.get("guards", [])
+pytest_paths = data.get("pytest_paths", [])
+workflows = data.get("workflows", [])
+
+if not isinstance(guards, list):
+    guards = []
+if not isinstance(pytest_paths, list):
+    pytest_paths = []
+if not isinstance(workflows, list):
+    workflows = []
+
+if not guards and not pytest_paths and not workflows:
+    sys.exit(1)
+
+with open("/tmp/guards.txt", "w", encoding="utf-8") as fh:
+    fh.write("\n".join(guards))
+with open("/tmp/pytest_paths.txt", "w", encoding="utf-8") as fh:
+    fh.write(" ".join(pytest_paths))
+
+with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+    fh.write(f"ci_level={ci_level}\n")
+    fh.write(f"workflows={','.join(workflows)}\n")
+PY
+
+      - name: Run guards
+        run: |
+          if [ -s /tmp/guards.txt ]; then
+            while IFS= read -r guard; do
+              if [ -n "$guard" ]; then
+                echo "==> $guard"
+                bash "$guard"
+              fi
+            done < /tmp/guards.txt
+          else
+            echo "No guards"
+          fi
+
+      - name: Run pytest (targeted)
+        run: |
+          if [ -s /tmp/pytest_paths.txt ]; then
+            PYTEST_PATHS=$(cat /tmp/pytest_paths.txt)
+            pytest -q -o addopts= $PYTEST_PATHS
+          else
+            echo "No pytest targets"
+          fi
+
+  dbqa:
+    needs: dispatch
+    if: contains(needs.dispatch.outputs.workflows, 'dbqa_matrix')
+    uses: ./.github/workflows/dbqa.yml
+    with:
+      task_id: ${{ inputs.task_id }}
+      ci_level: ${{ needs.dispatch.outputs.ci_level }}
+      reason: "task_ci_dispatch_v1"

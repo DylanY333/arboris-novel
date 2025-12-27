@@ -1,0 +1,43 @@
+name: Task CI Dispatch v1
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  resolve-task-id:
+    runs-on: ubuntu-latest
+    outputs:
+      task_id: ${{ steps.extract.outputs.task_id }}
+    steps:
+      - name: Extract TaskID
+        id: extract
+        run: |
+          CANDIDATE="${{ github.event.pull_request.title }}"
+          if [ -z "$CANDIDATE" ]; then
+            CANDIDATE="${{ github.event.head_commit.message }}"
+          fi
+          export CANDIDATE
+          TASK_ID=$(python - <<'PY'
+import os
+import re
+import sys
+
+candidate = os.environ.get("CANDIDATE", "")
+match = re.search(r"(NS-[A-Z0-9]+(?:-[A-Z0-9]+)+)", candidate)
+if not match:
+    sys.exit(1)
+print(match.group(1))
+PY
+          )
+          if [ -z "$TASK_ID" ]; then
+            echo "TaskID not found" >&2
+            exit 1
+          fi
+          echo "task_id=$TASK_ID" >> "$GITHUB_OUTPUT"
+
+  dispatch:
+    needs: resolve-task-id
+    uses: ./.github/workflows/task_ci_dispatch_lib_v1.yml
+    with:
+      task_id: ${{ needs.resolve-task-id.outputs.task_id }}
