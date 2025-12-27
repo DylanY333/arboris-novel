@@ -250,6 +250,21 @@
         </button>
         <p v-if="revisionChecklistError" class="snapshot-error">Error: {{ revisionChecklistError }}</p>
       </div>
+
+      <div class="panel">
+        <h4>Revision Prompt</h4>
+        <p v-if="!result.snapshot?.sha256" class="placeholder">N/A</p>
+        <button
+          v-else
+          class="export-button"
+          type="button"
+          data-testid="copy-revision-prompt"
+          @click="copyRevisionPrompt"
+        >
+          Copy revision prompt
+        </button>
+        <p v-if="revisionPromptError" class="snapshot-error">Error: {{ revisionPromptError }}</p>
+      </div>
     </div>
   </section>
 </template>
@@ -285,6 +300,7 @@ export default {
     const publishPreset = ref("default");
     const chapterTitle = ref("");
     const revisionChecklistError = ref("");
+    const revisionPromptError = ref("");
     const pinnedSnapshot = ref(null);
     const diffAId = ref("");
     const diffBId = ref("");
@@ -700,6 +716,24 @@ export default {
       ].join("\n");
     };
 
+    const buildRevisionPrompt = (snapshotId, rendered) => {
+      const suggestions = normalizeChecklistItems(rendered?.revision_suggestions);
+      const hints = normalizeChecklistItems(rendered?.evaluator_hints);
+      const checklistItems = [...suggestions, ...hints];
+      const checklistLines =
+        checklistItems.length > 0 ? checklistItems.map((item) => `- ${item}`) : ["- N/A"];
+      return [
+        "# Revision Prompt",
+        `snapshot_id: ${snapshotId || "N/A"}`,
+        "---",
+        "You are an editor. Rewrite the draft to address the checklist below.",
+        "Constraints: keep meaning, improve clarity, do not add new plot points.",
+        "---",
+        "Checklist:",
+        ...checklistLines,
+      ].join("\n");
+    };
+
     const copyRevisionChecklist = async () => {
       revisionChecklistError.value = "";
       if (!result.value.ok) {
@@ -716,6 +750,25 @@ export default {
         await navigator.clipboard.writeText(checklistText);
       } catch (err) {
         revisionChecklistError.value = err instanceof Error ? err.message : "clipboard_error";
+      }
+    };
+
+    const copyRevisionPrompt = async () => {
+      revisionPromptError.value = "";
+      if (!result.value.ok) {
+        return;
+      }
+      if (!navigator?.clipboard?.writeText) {
+        revisionPromptError.value = "clipboard_unavailable";
+        return;
+      }
+      const rendered = result.value.snapshot.rendered ?? {};
+      const snapshotId = selectedId.value || result.value.snapshot.sha256 || "";
+      const promptText = buildRevisionPrompt(snapshotId, rendered);
+      try {
+        await navigator.clipboard.writeText(promptText);
+      } catch (err) {
+        revisionPromptError.value = err instanceof Error ? err.message : "clipboard_error";
       }
     };
     const formatJson = (value) => JSON.stringify(value ?? {}, null, 2);
@@ -741,6 +794,7 @@ export default {
       chapterTitle,
       publishDraftStats,
       revisionChecklistError,
+      revisionPromptError,
       diffAId,
       diffBId,
       generationDiffLines,
@@ -754,6 +808,7 @@ export default {
       copyPublishDraft,
       copyCleanNormalized,
       copyRevisionChecklist,
+      copyRevisionPrompt,
       hasRevisionSuggestions,
       hasEvaluatorHints,
       formatJson,
