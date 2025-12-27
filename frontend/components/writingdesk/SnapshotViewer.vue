@@ -31,6 +31,41 @@
         Error: {{ viewError }}
       </div>
 
+      <div class="panel">
+        <h4>Snapshot Diff</h4>
+        <p v-if="diffUnavailable" class="placeholder">N/A</p>
+        <div v-else class="diff-row">
+          <div class="diff-selectors">
+            <div>
+              <label class="history-label" for="snapshot-diff-a">Snapshot A</label>
+              <select id="snapshot-diff-a" v-model="diffAId">
+                <option v-for="item in snapshots" :key="item.snapshot_id" :value="item.snapshot_id">
+                  {{ item.snapshot_id }}
+                </option>
+              </select>
+            </div>
+            <div>
+              <label class="history-label" for="snapshot-diff-b">Snapshot B</label>
+              <select id="snapshot-diff-b" v-model="diffBId">
+                <option v-for="item in snapshots" :key="item.snapshot_id" :value="item.snapshot_id">
+                  {{ item.snapshot_id }}
+                </option>
+              </select>
+            </div>
+          </div>
+          <div class="diff-block">
+            <p class="diff-label">Generation Result</p>
+            <p v-if="generationDiffLines.length === 0" class="placeholder">N/A</p>
+            <pre v-else>{{ generationDiffLines.join('\n') }}</pre>
+          </div>
+          <div class="diff-block">
+            <p class="diff-label">Evaluation Preview</p>
+            <p v-if="evaluationDiffLines.length === 0" class="placeholder">N/A</p>
+            <pre v-else>{{ evaluationDiffLines.join('\n') }}</pre>
+          </div>
+        </div>
+      </div>
+
       <div class="meta-row">
         <span>Task ID: {{ result.snapshot.task_id }}</span>
         <span v-if="result.snapshot.sha256">SHA: {{ result.snapshot.sha256 }}</span>
@@ -124,6 +159,11 @@ export default {
     const listLoading = ref(true);
     const listError = ref("");
     const viewError = ref("");
+    const diffAId = ref("");
+    const diffBId = ref("");
+    const diffSnapshotA = ref(null);
+    const diffSnapshotB = ref(null);
+    const diffError = ref("");
 
     const loadSnapshot = async (snapshotId) => {
       viewError.value = "";
@@ -135,6 +175,17 @@ export default {
       }
     };
 
+    const loadDiffSnapshot = async (snapshotId, target) => {
+      diffError.value = "";
+      try {
+        const snapshot = await loadSnapshotById(snapshotId);
+        target.value = snapshot;
+      } catch (err) {
+        diffError.value = err instanceof Error ? err.message : "missing_snapshot";
+        target.value = null;
+      }
+    };
+
     const loadHistory = async () => {
       listLoading.value = true;
       listError.value = "";
@@ -143,6 +194,8 @@ export default {
         snapshots.value = items;
         if (items.length > 0) {
           selectedId.value = items[0].snapshot_id;
+          diffAId.value = items[0].snapshot_id;
+          diffBId.value = items[1]?.snapshot_id ?? items[0].snapshot_id;
         }
       } catch (err) {
         listError.value = err instanceof Error ? err.message : "missing_index";
@@ -165,6 +218,77 @@ export default {
         return;
       }
       loadSnapshot(value);
+    });
+    watch(diffAId, (value) => {
+      if (!value) {
+        return;
+      }
+      loadDiffSnapshot(value, diffSnapshotA);
+    });
+    watch(diffBId, (value) => {
+      if (!value) {
+        return;
+      }
+      loadDiffSnapshot(value, diffSnapshotB);
+    });
+
+    const normalizeField = (value) => {
+      if (!value) {
+        return "";
+      }
+      if (typeof value === "string") {
+        return value;
+      }
+      if (typeof value === "object" && typeof value.text === "string") {
+        return value.text;
+      }
+      return JSON.stringify(value, null, 2);
+    };
+
+    const buildLineDiff = (left, right) => {
+      if (!left || !right) {
+        return [];
+      }
+      const leftLines = left.split("\n");
+      const rightLines = right.split("\n");
+      const max = Math.max(leftLines.length, rightLines.length);
+      const out = [];
+      for (let i = 0; i < max; i += 1) {
+        const l = leftLines[i] ?? "";
+        const r = rightLines[i] ?? "";
+        if (l === r) {
+          out.push(`  ${l}`);
+        } else {
+          if (l) {
+            out.push(`- ${l}`);
+          }
+          if (r) {
+            out.push(`+ ${r}`);
+          }
+        }
+      }
+      return out;
+    };
+
+    const generationDiffLines = computed(() => {
+      const left = diffSnapshotA.value?.rendered?.generation_result;
+      const right = diffSnapshotB.value?.rendered?.generation_result;
+      return buildLineDiff(normalizeField(left), normalizeField(right));
+    });
+
+    const evaluationDiffLines = computed(() => {
+      const left = diffSnapshotA.value?.rendered?.evaluation_preview;
+      const right = diffSnapshotB.value?.rendered?.evaluation_preview;
+      return buildLineDiff(normalizeField(left), normalizeField(right));
+    });
+
+    const diffUnavailable = computed(() => {
+      return (
+        listLoading.value ||
+        !!listError.value ||
+        !!diffError.value ||
+        snapshots.value.length === 0
+      );
     });
     const hasRevisionSuggestions = computed(() => {
       if (!result.value.ok) {
@@ -190,6 +314,11 @@ export default {
       listError,
       viewError,
       refreshHistory,
+      diffAId,
+      diffBId,
+      generationDiffLines,
+      evaluationDiffLines,
+      diffUnavailable,
       hasRevisionSuggestions,
       hasEvaluatorHints,
       formatJson,
@@ -299,6 +428,38 @@ pre {
 
 .refresh-button:hover {
   background: #e8e8e8;
+}
+
+.diff-row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.diff-selectors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.diff-selectors select {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #d0d0d0;
+  font-size: 12px;
+  background: #fff;
+}
+
+.diff-block {
+  border-top: 1px dashed #e0e0e0;
+  padding-top: 8px;
+}
+
+.diff-label {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: #5a5a5a;
 }
 
 .hint-list {

@@ -210,6 +210,95 @@ describe('snapshot history list', () => {
     expect(indexFetches).toBe(1)
   })
 
+  it('renders diff for two snapshots', async () => {
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'a',
+          snapshot_sha256: 'sha-a',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/a.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+        {
+          snapshot_id: 'b',
+          snapshot_sha256: 'sha-b',
+          created_at: '2025-01-01T00:00:00Z',
+          relative_path: 'data/snapshots/b.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    const snapshots: Record<string, any> = {
+      '/data/snapshots/a.json': {
+        task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        payload_v3: { template_context: {} },
+        rendered: {
+          generation_result: { text: 'line1\nline2' },
+          evaluation_preview: { text: 'score:1' },
+        },
+        meta: { prompt_blocks_result: { blocks: [] } },
+      },
+      '/data/snapshots/b.json': {
+        task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        payload_v3: { template_context: {} },
+        rendered: {
+          generation_result: { text: 'line1\nline3' },
+          evaluation_preview: { text: 'score:2' },
+        },
+        meta: { prompt_blocks_result: { blocks: [] } },
+      },
+    }
+
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return { ok: true, json: async () => index }
+      }
+      if (snapshots[url]) {
+        return { ok: true, json: async () => snapshots[url] }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const initialSnapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: initialSnapshot } })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Snapshot Diff')
+    expect(wrapper.text()).toContain('- line2')
+    expect(wrapper.text()).toContain('+ line3')
+    expect(wrapper.text()).toContain('- score:1')
+    expect(wrapper.text()).toContain('+ score:2')
+  })
+
+  it('shows N/A when diff inputs missing', async () => {
+    mockFetch(async () => ({
+      ok: true,
+      json: async () => ({ version: 'v1', snapshots: [] }),
+    }))
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Snapshot Diff')
+    expect(wrapper.text()).toContain('N/A')
+  })
+
   it('shows N/A when index is missing', async () => {
     mockFetch(async () => ({ ok: false, json: async () => ({}) }))
 
