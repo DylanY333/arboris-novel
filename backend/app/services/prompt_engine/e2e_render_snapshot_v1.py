@@ -4,6 +4,8 @@ import json
 from copy import deepcopy
 from typing import Any, Dict
 
+from app.services.prompt_engine.snapshot_index_writer_v1 import record_snapshot
+
 
 def _stable_json(obj: Any) -> str:
     return json.dumps(obj, ensure_ascii=True, sort_keys=True, separators=(",", ":"), default=str)
@@ -13,7 +15,7 @@ def build_e2e_render_snapshot(*, payload_v3: dict) -> Dict[str, Any]:
     """
     Snapshot-only E2E renderer.
     - MUST NOT invoke LLM
-    - MUST NOT perform external I/O
+    - MUST NOT perform external I/O (except snapshot index append per contract)
     - MUST be deterministic
     - MUST treat payload_v3 as read-only (no mutation, including nested dicts)
     """
@@ -38,5 +40,10 @@ def build_e2e_render_snapshot(*, payload_v3: dict) -> Dict[str, Any]:
         "orchestrator_context": orchestrator_context,
         "evaluator_context": evaluator_context,
     }
+
+    record_snapshot(
+        snapshot_body={"final_prompt": final_prompt, "snapshot": snapshot},
+        producer_task_id="NS-PE-911-E2E-FullLoop-v1",
+    )
 
     return {"final_prompt": final_prompt, "snapshot": snapshot}
