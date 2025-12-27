@@ -1,7 +1,23 @@
-import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import SnapshotViewer from '../../components/writingdesk/SnapshotViewer.vue'
-import { consumeSnapshot } from '../../services/writingdesk/snapshot_consume_api'
+import {
+  consumeSnapshot,
+  listSnapshots,
+  resetSnapshotIndexCache,
+} from '../../services/writingdesk/snapshot_consume_api'
+
+const mockFetch = (handler: (input: RequestInfo | URL) => Promise<any>) => {
+  global.fetch = vi.fn(handler) as unknown as typeof fetch
+}
+
+beforeEach(() => {
+  resetSnapshotIndexCache()
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 describe('snapshot consume api', () => {
   it('returns ok for valid snapshot', () => {
@@ -32,6 +48,10 @@ describe('snapshot consume api', () => {
 
 describe('SnapshotViewer', () => {
   it('renders snapshot content for valid snapshot', () => {
+    mockFetch(async () => ({
+      ok: true,
+      json: async () => ({ version: 'v1', snapshots: [] }),
+    }))
     const snapshot = {
       task_id: 'NS-PE-911-E2E-FullLoop-v1',
       payload_v3: { template_context: { a: 1 } },
@@ -60,12 +80,20 @@ describe('SnapshotViewer', () => {
   })
 
   it('renders error for missing snapshot', () => {
+    mockFetch(async () => ({
+      ok: true,
+      json: async () => ({ version: 'v1', snapshots: [] }),
+    }))
     const wrapper = mount(SnapshotViewer, { props: { snapshot: {} } })
 
     expect(wrapper.text()).toContain('Error: missing_snapshot')
   })
 
   it('renders N/A when rendered fields are missing', () => {
+    mockFetch(async () => ({
+      ok: true,
+      json: async () => ({ version: 'v1', snapshots: [] }),
+    }))
     const snapshot = {
       task_id: 'NS-PE-911-E2E-FullLoop-v1',
       payload_v3: { template_context: { a: 1 } },
@@ -80,5 +108,118 @@ describe('SnapshotViewer', () => {
     expect(wrapper.text()).toContain('N/A')
     expect(wrapper.text()).toContain('Revision Suggestions')
     expect(wrapper.text()).toContain('Evaluator Hints')
+  })
+})
+
+describe('snapshot history list', () => {
+  it('listSnapshots returns ordered entries', async () => {
+    mockFetch(async () => ({
+      ok: true,
+      json: async () => ({
+        version: 'v1',
+        snapshots: [
+          {
+            snapshot_id: 'a',
+            snapshot_sha256: 'sha-a',
+            created_at: '2025-01-01T00:00:00Z',
+            relative_path: 'data/snapshots/a.json',
+            producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+          },
+          {
+            snapshot_id: 'b',
+            snapshot_sha256: 'sha-b',
+            created_at: '2025-01-02T00:00:00Z',
+            relative_path: 'data/snapshots/b.json',
+            producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+          },
+        ],
+      }),
+    }))
+
+    const result = await listSnapshots()
+    expect(result[0].snapshot_id).toBe('b')
+    expect(result[1].snapshot_id).toBe('a')
+  })
+
+  it('viewer switches snapshots based on selection', async () => {
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'first',
+          snapshot_sha256: 'sha-first',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/first.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+        {
+          snapshot_id: 'second',
+          snapshot_sha256: 'sha-second',
+          created_at: '2025-01-01T00:00:00Z',
+          relative_path: 'data/snapshots/second.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    const snapshots: Record<string, any> = {
+      '/data/snapshots/first.json': {
+        task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        payload_v3: { template_context: {} },
+        rendered: { generation_result: { text: 'first' } },
+        meta: { prompt_blocks_result: { blocks: [] } },
+      },
+      '/data/snapshots/second.json': {
+        task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        payload_v3: { template_context: {} },
+        rendered: { generation_result: { text: 'second' } },
+        meta: { prompt_blocks_result: { blocks: [] } },
+      },
+    }
+
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return { ok: true, json: async () => index }
+      }
+      if (snapshots[url]) {
+        return { ok: true, json: async () => snapshots[url] }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const initialSnapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: initialSnapshot } })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('first')
+
+    const select = wrapper.find('select')
+    await select.setValue('second')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('second')
+  })
+
+  it('shows N/A when index is missing', async () => {
+    mockFetch(async () => ({ ok: false, json: async () => ({}) }))
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Snapshot History')
+    expect(wrapper.text()).toContain('N/A')
   })
 })

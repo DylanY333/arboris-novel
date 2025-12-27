@@ -12,6 +12,24 @@
     </div>
 
     <div v-else class="snapshot-body">
+      <div class="panel">
+        <h4>Snapshot History</h4>
+        <p v-if="listLoading" class="placeholder">Loading...</p>
+        <p v-else-if="listError || snapshots.length === 0" class="placeholder">N/A</p>
+        <div v-else class="history-row">
+          <label class="history-label" for="snapshot-history-select">Select snapshot</label>
+          <select id="snapshot-history-select" v-model="selectedId">
+            <option v-for="item in snapshots" :key="item.snapshot_id" :value="item.snapshot_id">
+              {{ item.snapshot_id }}{{ item.created_at ? ` (${item.created_at})` : "" }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div v-if="viewError" class="snapshot-error">
+        Error: {{ viewError }}
+      </div>
+
       <div class="meta-row">
         <span>Task ID: {{ result.snapshot.task_id }}</span>
         <span v-if="result.snapshot.sha256">SHA: {{ result.snapshot.sha256 }}</span>
@@ -81,8 +99,12 @@
 </template>
 
 <script>
-import { computed } from "vue";
-import { consumeSnapshot } from "../../services/writingdesk/snapshot_consume_api";
+import { computed, onMounted, ref, watch } from "vue";
+import {
+  consumeSnapshot,
+  listSnapshots,
+  loadSnapshotById,
+} from "../../services/writingdesk/snapshot_consume_api";
 
 export default {
   name: "SnapshotViewer",
@@ -93,7 +115,50 @@ export default {
     },
   },
   setup(props) {
-    const result = computed(() => consumeSnapshot(props.snapshot));
+    const currentSnapshot = ref(props.snapshot);
+    const result = computed(() => consumeSnapshot(currentSnapshot.value));
+    const snapshots = ref([]);
+    const selectedId = ref("");
+    const listLoading = ref(true);
+    const listError = ref("");
+    const viewError = ref("");
+
+    const loadSnapshot = async (snapshotId) => {
+      viewError.value = "";
+      try {
+        const snapshot = await loadSnapshotById(snapshotId);
+        currentSnapshot.value = snapshot;
+      } catch (err) {
+        viewError.value = err instanceof Error ? err.message : "missing_snapshot";
+      }
+    };
+
+    const loadHistory = async () => {
+      listLoading.value = true;
+      listError.value = "";
+      try {
+        const items = await listSnapshots();
+        snapshots.value = items;
+        if (items.length > 0) {
+          selectedId.value = items[0].snapshot_id;
+        }
+      } catch (err) {
+        listError.value = err instanceof Error ? err.message : "missing_index";
+      } finally {
+        listLoading.value = false;
+      }
+    };
+
+    onMounted(() => {
+      loadHistory();
+    });
+
+    watch(selectedId, (value) => {
+      if (!value) {
+        return;
+      }
+      loadSnapshot(value);
+    });
     const hasRevisionSuggestions = computed(() => {
       if (!result.value.ok) {
         return false;
@@ -112,6 +177,11 @@ export default {
 
     return {
       result,
+      snapshots,
+      selectedId,
+      listLoading,
+      listError,
+      viewError,
       hasRevisionSuggestions,
       hasEvaluatorHints,
       formatJson,
@@ -188,6 +258,25 @@ pre {
   margin: 0;
   font-size: 12px;
   color: #8a8a8a;
+}
+
+.history-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.history-label {
+  font-size: 12px;
+  color: #5a5a5a;
+}
+
+.history-row select {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #d0d0d0;
+  font-size: 12px;
+  background: #fff;
 }
 
 .hint-list {

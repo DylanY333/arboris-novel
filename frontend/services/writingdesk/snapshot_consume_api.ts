@@ -1,5 +1,11 @@
 export type SnapshotConsumeError = "missing_snapshot" | "version_mismatch" | "missing_required_fields";
 
+export type SnapshotIndexEntry = {
+  snapshot_id: string;
+  snapshot_sha256: string;
+  created_at?: string;
+};
+
 export type SnapshotConsumeResult =
   | {
       ok: true;
@@ -20,6 +26,18 @@ export type SnapshotConsumeResult =
     };
 
 const EXPECTED_TASK_ID = "NS-PE-911-E2E-FullLoop-v1";
+const INDEX_PATH = "/data/snapshots/snapshot_index.json";
+
+type SnapshotIndexRecord = SnapshotIndexEntry & {
+  relative_path: string;
+  producer_task_id: string;
+};
+
+let cachedIndex: SnapshotIndexRecord[] | null = null;
+
+export function resetSnapshotIndexCache(): void {
+  cachedIndex = null;
+}
 
 export function consumeSnapshot(snapshot: unknown): SnapshotConsumeResult {
   if (!snapshot || typeof snapshot !== "object") {
@@ -69,4 +87,45 @@ export function consumeSnapshot(snapshot: unknown): SnapshotConsumeResult {
       },
     },
   };
+}
+
+async function fetchSnapshotIndex(): Promise<SnapshotIndexRecord[]> {
+  const response = await fetch(INDEX_PATH);
+  if (!response.ok) {
+    throw new Error("missing_index");
+  }
+  const data = await response.json();
+  if (!data || data.version !== "v1" || !Array.isArray(data.snapshots)) {
+    throw new Error("version_mismatch");
+  }
+  cachedIndex = data.snapshots;
+  return cachedIndex;
+}
+
+export async function listSnapshots(): Promise<SnapshotIndexEntry[]> {
+  const entries = cachedIndex ?? (await fetchSnapshotIndex());
+  const sorted = [...entries].sort((a, b) => {
+    const left = a.created_at ?? "";
+    const right = b.created_at ?? "";
+    return right.localeCompare(left);
+  });
+  return sorted.map((entry) => ({
+    snapshot_id: entry.snapshot_id,
+    snapshot_sha256: entry.snapshot_sha256,
+    created_at: entry.created_at,
+  }));
+}
+
+export async function loadSnapshotById(snapshotId: string): Promise<Record<string, any>> {
+  const entries = cachedIndex ?? (await fetchSnapshotIndex());
+  const entry = entries.find((item) => item.snapshot_id === snapshotId);
+  if (!entry) {
+    throw new Error("missing_snapshot");
+  }
+  const path = entry.relative_path.startsWith("/") ? entry.relative_path : `/${entry.relative_path}`;
+  const response = await fetch(path);
+  if (!response.ok) {
+    throw new Error("missing_snapshot");
+  }
+  return response.json();
 }
