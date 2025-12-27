@@ -292,6 +292,8 @@ describe('snapshot history list', () => {
     expect(wrapper.text()).toContain('+ line3')
     expect(wrapper.text()).toContain('- score:1')
     expect(wrapper.text()).toContain('+ score:2')
+    const summary = wrapper.get('[data-testid="diff-summary"]')
+    expect(summary.text()).toBe('+1  -1  ~1')
   })
 
   it('swaps diff A and B selections', async () => {
@@ -666,6 +668,8 @@ describe('snapshot history list', () => {
 
     expect(wrapper.text()).toContain('Snapshot Diff')
     expect(wrapper.text()).toContain('N/A')
+    const summary = wrapper.get('[data-testid="diff-summary"]')
+    expect(summary.text()).toBe('N/A')
   })
 
   it('listSnapshots handles missing relative_path', async () => {

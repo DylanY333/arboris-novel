@@ -68,6 +68,7 @@
       <div class="panel">
         <h4>Snapshot Diff</h4>
         <p v-if="diffUnavailable" class="placeholder">N/A</p>
+        <p v-if="diffUnavailable" class="diff-summary" data-testid="diff-summary">N/A</p>
         <div v-else class="diff-row">
           <div class="diff-selectors">
             <div>
@@ -116,6 +117,9 @@
           </div>
           <div class="diff-block">
             <p class="diff-label">Generation Result</p>
+            <p class="diff-summary" data-testid="diff-summary">
+              {{ diffSummaryText }}
+            </p>
             <p v-if="generationDiffLines.length === 0" class="placeholder">N/A</p>
             <pre v-else>{{ generationDiffLines.join('\n') }}</pre>
           </div>
@@ -496,6 +500,15 @@ export default {
       const left = diffSnapshotA.value?.rendered?.evaluation_preview;
       const right = diffSnapshotB.value?.rendered?.evaluation_preview;
       return buildLineDiff(normalizeField(left), normalizeField(right));
+    });
+    const diffSummaryText = computed(() => {
+      if (generationDiffLines.value.length === 0) {
+        return "N/A";
+      }
+      const added = generationDiffLines.value.filter((line) => line.startsWith("+ ")).length;
+      const removed = generationDiffLines.value.filter((line) => line.startsWith("- ")).length;
+      const changed = Math.min(added, removed);
+      return `+${added}  -${removed}  ~${changed}`;
     });
 
     const diffUnavailable = computed(() => {
@@ -1003,6 +1016,7 @@ export default {
       diffBId,
       generationDiffLines,
       evaluationDiffLines,
+      diffSummaryText,
       diffUnavailable,
       diffSwapDisabled,
       diffLatestDisabled,
