@@ -672,6 +672,58 @@ describe('snapshot history list', () => {
     expect(stats.char_count).toBe(draftText.length)
   })
 
+  it('copies clean normalized draft text', async () => {
+    const clipboardWrite = vi.fn()
+    vi.stubGlobal('navigator', {
+      platform: 'MacIntel',
+      clipboard: {
+        writeText: clipboardWrite,
+      },
+    })
+
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'norm',
+          snapshot_sha256: 'sha-norm',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/norm.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    const snapshotBody = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      sha256: 'sha-norm',
+      payload_v3: { template_context: {} },
+      rendered: { generation_result: { text: ' \r\n\r\n\r\nA\r\n\r\n\r\n\r\nB\r\n\r\n' } },
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return { ok: true, json: async () => index }
+      }
+      if (url.endsWith('/data/snapshots/norm.json')) {
+        return { ok: true, json: async () => snapshotBody }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
+    await flushPromises()
+
+    await wrapper.get('[data-testid="copy-clean-normalized"]').trigger('click')
+    expect(clipboardWrite).toHaveBeenCalledTimes(1)
+    const normalized = clipboardWrite.mock.calls[0][0] as string
+    expect(normalized).not.toContain('\r\n')
+    expect(normalized).toBe('A\n\nB')
+    expect(normalized).not.toContain('# Draft')
+    expect(normalized).not.toContain('snapshot_id:')
+  })
+
   it('shows relative_path and copies to clipboard', async () => {
     const clipboardWrite = vi.fn()
     vi.stubGlobal('navigator', {

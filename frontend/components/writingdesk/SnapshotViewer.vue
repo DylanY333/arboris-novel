@@ -149,14 +149,24 @@
             chars: {{ publishDraftStats.char_count }} | chars(no-ws): {{ publishDraftStats.char_count_no_ws }} |
             lines: {{ publishDraftStats.line_count }}
           </div>
-          <button
-            class="export-button"
-            type="button"
-            data-testid="copy-publish-draft"
-            @click="copyPublishDraft"
-          >
-            Copy publish draft
-          </button>
+          <div class="publish-actions">
+            <button
+              class="export-button"
+              type="button"
+              data-testid="copy-publish-draft"
+              @click="copyPublishDraft"
+            >
+              Copy publish draft
+            </button>
+            <button
+              class="export-button"
+              type="button"
+              data-testid="copy-clean-normalized"
+              @click="copyCleanNormalized"
+            >
+              Copy clean normalized
+            </button>
+          </div>
         </div>
         <p v-if="publishError" class="snapshot-error">Error: {{ publishError }}</p>
       </div>
@@ -551,6 +561,13 @@ export default {
       return generation || "N/A";
     };
 
+    const normalizeCleanDraft = (text) => {
+      const normalized = String(text || "")
+        .replace(/\r\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n");
+      return normalized.replace(/^\s*\n+/, "").replace(/\n+\s*$/, "");
+    };
+
     const publishDraftText = computed(() => {
       if (!result.value.ok) {
         return "";
@@ -584,6 +601,25 @@ export default {
       const draftText = publishDraftText.value;
       try {
         await navigator.clipboard.writeText(draftText);
+      } catch (err) {
+        publishError.value = err instanceof Error ? err.message : "clipboard_error";
+      }
+    };
+
+    const copyCleanNormalized = async () => {
+      publishError.value = "";
+      if (!result.value.ok) {
+        return;
+      }
+      if (!navigator?.clipboard?.writeText) {
+        publishError.value = "clipboard_unavailable";
+        return;
+      }
+      const rendered = result.value.snapshot.rendered ?? {};
+      const cleanText = buildCleanPublishDraft(rendered);
+      const normalized = normalizeCleanDraft(cleanText);
+      try {
+        await navigator.clipboard.writeText(normalized);
       } catch (err) {
         publishError.value = err instanceof Error ? err.message : "clipboard_error";
       }
@@ -652,6 +688,7 @@ export default {
       pinGenerationResult,
       exportSnapshot,
       copyPublishDraft,
+      copyCleanNormalized,
       hasRevisionSuggestions,
       hasEvaluatorHints,
       formatJson,
@@ -773,6 +810,12 @@ pre {
 .publish-stats {
   font-size: 12px;
   color: #5a5a5a;
+}
+
+.publish-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .refresh-button {
