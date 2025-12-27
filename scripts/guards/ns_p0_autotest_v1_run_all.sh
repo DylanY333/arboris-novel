@@ -54,9 +54,15 @@ for t in "${P0_TAGS[@]}"; do
 done
 
 SSOT="docs/contract/p0_autotest_auto_retag_policy_v1.md"
+RETAG_POLICY="docs/contract/p0_retag_execution_policy_v1.md"
 RETAG="scripts/release/retag_p0_head_v1.sh"
+CUR_BRANCH="$(git branch --show-current)"
 if [[ ! -f "$SSOT" ]]; then
   echo "FAIL: missing SSOT: $SSOT"
+  exit 1
+fi
+if [[ ! -f "$RETAG_POLICY" ]]; then
+  echo "FAIL: missing SSOT: $RETAG_POLICY"
   exit 1
 fi
 if [[ ! -x "$RETAG" ]]; then
@@ -66,7 +72,34 @@ fi
 
 echo
 echo "=== AUTO-RETAG: P0 tags (autotest PASS) ==="
-bash "$RETAG" || echo "WARN: auto-retag failed (non-blocking)"
+echo "branch=$CUR_BRANCH policy=$RETAG_POLICY"
+if [[ "$CUR_BRANCH" == "main" ]]; then
+  bash "$RETAG" || echo "WARN: auto-retag failed (non-blocking)"
+elif [[ "$CUR_BRANCH" == task/* ]]; then
+  echo "INFO: task/* branch retag allowed by policy"
+  for tag in "${P0_TAGS[@]}"; do
+    if ! git rev-parse -q --verify "refs/tags/${tag}^{}" >/dev/null; then
+      echo "FAIL: missing tag: $tag"
+      exit 1
+    fi
+  done
+  for tag in "${P0_TAGS[@]}"; do
+    git tag -d "$tag" >/dev/null 2>&1 || true
+    git tag -a "$tag" -m "retag: enforce tag=head SSOT (task branch)"
+  done
+  NEW_HEAD="$(git rev-parse --short HEAD)"
+  echo "retag_head=$NEW_HEAD"
+  for tag in "${P0_TAGS[@]}"; do
+    TAG_SHA="$(git rev-parse --short "refs/tags/${tag}^{}")"
+    echo "tag=$tag tag_commit=$TAG_SHA"
+    if [[ "$TAG_SHA" != "$NEW_HEAD" ]]; then
+      echo "FAIL: tag not pointing to HEAD: $tag"
+      exit 1
+    fi
+  done
+else
+  bash "$RETAG" || echo "WARN: auto-retag failed (non-blocking)"
+fi
 
 echo
 echo "PASS"
