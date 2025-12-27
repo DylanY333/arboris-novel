@@ -130,15 +130,21 @@
       <div class="panel">
         <h4>Publish Draft</h4>
         <p v-if="!result.snapshot?.sha256" class="placeholder">N/A</p>
-        <button
-          v-else
-          class="export-button"
-          type="button"
-          data-testid="copy-publish-draft"
-          @click="copyPublishDraft"
-        >
-          Copy publish draft
-        </button>
+        <div v-else class="publish-row">
+          <label class="history-label" for="publish-draft-preset">Preset</label>
+          <select id="publish-draft-preset" v-model="publishPreset" data-testid="publish-draft-preset">
+            <option value="default">Default</option>
+            <option value="clean">Clean</option>
+          </select>
+          <button
+            class="export-button"
+            type="button"
+            data-testid="copy-publish-draft"
+            @click="copyPublishDraft"
+          >
+            Copy publish draft
+          </button>
+        </div>
         <p v-if="publishError" class="snapshot-error">Error: {{ publishError }}</p>
       </div>
 
@@ -238,6 +244,7 @@ export default {
     const viewError = ref("");
     const copyError = ref("");
     const publishError = ref("");
+    const publishPreset = ref("default");
     const pinnedSnapshot = ref(null);
     const diffAId = ref("");
     const diffBId = ref("");
@@ -496,7 +503,7 @@ export default {
       URL.revokeObjectURL(url);
     };
 
-    const buildPublishDraft = (snapshotId, snapshotSha, rendered) => {
+    const buildDefaultPublishDraft = (snapshotId, snapshotSha, rendered) => {
       const generation = normalizeField(rendered?.generation_result);
       const evaluation = normalizeField(rendered?.evaluation_preview);
       const revisionList = rendered?.revision_suggestions;
@@ -522,6 +529,10 @@ export default {
         evaluatorText,
       ].join("\n");
     };
+    const buildCleanPublishDraft = (rendered) => {
+      const generation = normalizeField(rendered?.generation_result);
+      return generation || "N/A";
+    };
 
     const copyPublishDraft = async () => {
       publishError.value = "";
@@ -535,7 +546,10 @@ export default {
       const rendered = result.value.snapshot.rendered ?? {};
       const snapshotId = selectedId.value || result.value.snapshot.sha256 || "";
       const snapshotSha = result.value.snapshot.sha256 ?? "";
-      const draftText = buildPublishDraft(snapshotId, snapshotSha, rendered);
+      const draftText =
+        publishPreset.value === "clean"
+          ? buildCleanPublishDraft(rendered)
+          : buildDefaultPublishDraft(snapshotId, snapshotSha, rendered);
       try {
         await navigator.clipboard.writeText(draftText);
       } catch (err) {
@@ -592,6 +606,7 @@ export default {
       isMacOS,
       copyError,
       publishError,
+      publishPreset,
       diffAId,
       diffBId,
       generationDiffLines,
@@ -705,6 +720,20 @@ pre {
   border-radius: 6px;
   border: 1px solid #d0d0d0;
   font-size: 12px;
+}
+
+.publish-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.publish-row select {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #d0d0d0;
+  font-size: 12px;
+  background: #fff;
 }
 
 .refresh-button {

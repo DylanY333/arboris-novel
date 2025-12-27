@@ -467,6 +467,7 @@ describe('snapshot history list', () => {
     const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
     await flushPromises()
 
+    await wrapper.get('[data-testid="publish-draft-preset"]').setValue('default')
     await wrapper.get('[data-testid="copy-publish-draft"]').trigger('click')
     expect(clipboardWrite).toHaveBeenCalledTimes(1)
     const draftText = clipboardWrite.mock.calls[0][0] as string
@@ -481,6 +482,57 @@ describe('snapshot history list', () => {
     expect(draftText).toContain('N/A')
     expect(draftText).toContain('hint-a')
     expect(draftText).toContain('hint-b')
+  })
+
+  it('copies clean publish draft without metadata', async () => {
+    const clipboardWrite = vi.fn()
+    vi.stubGlobal('navigator', {
+      platform: 'MacIntel',
+      clipboard: {
+        writeText: clipboardWrite,
+      },
+    })
+
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'clean',
+          snapshot_sha256: 'sha-clean',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/clean.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    const snapshotBody = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      sha256: 'sha-clean',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+        return { ok: true, json: async () => index }
+      }
+      if (url.endsWith('/data/snapshots/clean.json')) {
+        return { ok: true, json: async () => snapshotBody }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
+    await flushPromises()
+
+    await wrapper.get('[data-testid="publish-draft-preset"]').setValue('clean')
+    await wrapper.get('[data-testid="copy-publish-draft"]').trigger('click')
+    const draftText = clipboardWrite.mock.calls[0][0] as string
+    expect(draftText).toBe('N/A')
+    expect(draftText).not.toContain('# Draft')
+    expect(draftText).not.toContain('snapshot_id:')
   })
 
   it('shows relative_path and copies to clipboard', async () => {
