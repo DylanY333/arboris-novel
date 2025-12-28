@@ -67,7 +67,7 @@ AI 生成的内容不一定第一次就完美，但你可以让它多试几版�
 
 ## 快速开始（真的很快）
 
-### 方式一：直接用 Docker 跑起来
+### A：Docker 全套（唯一推荐 / 稳定路径）
 
 ```bash
 # 1. 复制配置文件
@@ -78,26 +78,30 @@ cp .env.example .env
 #    - OPENAI_API_KEY: 你的大模型 API Key
 #    - ADMIN_DEFAULT_PASSWORD: 管理员密码，别用默认的
 
-# 3. 启动（默认用 SQLite，不需要装数据库）
-docker compose up -d
-
-# 搞定！浏览器打开 http://localhost:<端口> 就能用了
+# 3. 一键启动（Docker Compose + MySQL）
+bash scripts/dev/run_docker_mysql_stack_v1.sh
 ```
 
-### 方式二：我想用 MySQL
+> 备用命令：`docker compose -f deploy/docker-compose.yml --profile mysql up -d --build db app`
+
+### B：本地开发（仅调试 / 非默认）
+
+要求：Python 3.11+。不改 `.env`，仅当前进程覆盖为 SQLite。
 
 ```bash
-# 在 .env 里改一下 DB_PROVIDER=mysql
-# 然后用这个命令启动（会自动带上 MySQL 容器）
-DB_PROVIDER=mysql docker compose --profile mysql up -d
+bash scripts/dev/run_backend_sqlite_v1.sh
 ```
 
-### 方式三：我有自己的 MySQL 服务器
+### 常见错误
+
+`MYSQL_HOST=db` 只能在 docker compose network 内解析；本地直接跑 uvicorn 会失败。  
+解法：用 A（Docker 全套）或 B（SQLite 覆写）。
+
+### 快速 Demo
 
 ```bash
-# 在 .env 里填好你的数据库地址、用户名、密码
-# 然后正常启动
-DB_PROVIDER=mysql docker compose up -d
+bash scripts/guards/ns_p0_delivery_gate_v1_run_all.sh; echo "exit=$?"
+bash scripts/guards/ns_ops_p0_demo_writingdesk_v1_run_all.sh
 ```
 
 ---
