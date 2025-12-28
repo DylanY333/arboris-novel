@@ -18,6 +18,12 @@
           Index refreshed at: {{ indexRefreshedAt || "N/A" }}
         </p>
         <p v-if="isLatestSelected" class="placeholder" data-testid="latest-badge">Latest</p>
+        <div v-if="showReadLatestWarning" class="snapshot-error" data-testid="read-latest-warning">
+          ⚠️ 你目前查看的是舊版本（非 Latest）
+          <button class="refresh-button" type="button" data-testid="jump-to-latest" @click="jumpToLatest">
+            回到 Latest
+          </button>
+        </div>
         <p v-if="listLoading" class="placeholder">Loading...</p>
         <p v-else-if="listError || snapshots.length === 0" class="placeholder">N/A</p>
         <div v-else class="history-row">
@@ -395,6 +401,12 @@ export default {
       }
       return selectedId.value === snapshots.value[0]?.snapshot_id;
     });
+    const showReadLatestWarning = computed(() => {
+      if (!selectedId.value || snapshots.value.length === 0) {
+        return false;
+      }
+      return !isLatestSelected.value;
+    });
 
     const loadSnapshot = async (snapshotId) => {
       viewError.value = "";
@@ -440,6 +452,12 @@ export default {
     const refreshHistory = async () => {
       resetSnapshotIndexCache();
       await loadHistory();
+    };
+    const jumpToLatest = () => {
+      if (snapshots.value.length === 0) {
+        return;
+      }
+      selectedId.value = snapshots.value[0].snapshot_id;
     };
 
     onMounted(() => {
@@ -1012,6 +1030,8 @@ export default {
       viewError,
       isLatestSelected,
       refreshHistory,
+      jumpToLatest,
+      showReadLatestWarning,
       selectedRelativePath,
       copyPath,
       copyOpenHint,
