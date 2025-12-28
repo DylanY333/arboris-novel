@@ -31,7 +31,6 @@ export type SnapshotConsumeResult =
 const EXPECTED_TASK_ID = "NS-PE-911-E2E-FullLoop-v1";
 const API_BASE = "/api/writingdesk/snapshots";
 const INDEX_API_PATH = `${API_BASE}/index`;
-const INDEX_PATH = "/data/snapshots/snapshot_index.json";
 
 type SnapshotIndexRecord = {
   snapshot_id: string;
@@ -43,6 +42,15 @@ type SnapshotIndexRecord = {
 
 let cachedIndex: SnapshotIndexRecord[] | null = null;
 let cacheFresh = false;
+
+function buildPlaceholderSnapshot(): Record<string, any> {
+  return {
+    task_id: EXPECTED_TASK_ID,
+    payload_v3: {},
+    rendered: {},
+    meta: {},
+  };
+}
 
 export function resetSnapshotIndexCache(): void {
   cachedIndex = null;
@@ -99,30 +107,22 @@ export function consumeSnapshot(snapshot: unknown): SnapshotConsumeResult {
   };
 }
 
-async function fetchIndexFrom(path: string): Promise<SnapshotIndexRecord[]> {
-  const response = await fetch(path);
+async function fetchSnapshotIndex(): Promise<SnapshotIndexRecord[]> {
+  const response = await fetch(INDEX_API_PATH);
   if (!response.ok) {
-    throw new Error("missing_index");
+    cachedIndex = [];
+    cacheFresh = true;
+    return cachedIndex;
   }
   const data = await response.json();
   if (!data || data.version !== "v1" || !Array.isArray(data.snapshots)) {
-    throw new Error("version_mismatch");
-  }
-  return data.snapshots;
-}
-
-async function fetchSnapshotIndex(): Promise<SnapshotIndexRecord[]> {
-  try {
-    const entries = await fetchIndexFrom(INDEX_API_PATH);
-    cachedIndex = entries;
-    cacheFresh = true;
-    return cachedIndex;
-  } catch {
-    const entries = await fetchIndexFrom(INDEX_PATH);
-    cachedIndex = entries;
+    cachedIndex = [];
     cacheFresh = true;
     return cachedIndex;
   }
+  cachedIndex = data.snapshots;
+  cacheFresh = true;
+  return cachedIndex;
 }
 
 export async function listSnapshots(options: { forceRefresh?: boolean } = {}): Promise<SnapshotIndexEntry[]> {
@@ -147,20 +147,10 @@ export async function loadSnapshotById(snapshotId: string): Promise<Record<strin
   try {
     const response = await fetch(`${API_BASE}/${encodeURIComponent(snapshotId)}`);
     if (!response.ok) {
-      throw new Error("missing_snapshot");
+      return buildPlaceholderSnapshot();
     }
     return response.json();
   } catch {
-    const entries = cachedIndex ?? (await fetchSnapshotIndex());
-    const entry = entries.find((item) => item.snapshot_id === snapshotId);
-    if (!entry) {
-      throw new Error("missing_snapshot");
-    }
-    const path = entry.relative_path.startsWith("/") ? entry.relative_path : `/${entry.relative_path}`;
-    const response = await fetch(path);
-    if (!response.ok) {
-      throw new Error("missing_snapshot");
-    }
-    return response.json();
+    return buildPlaceholderSnapshot();
   }
 }

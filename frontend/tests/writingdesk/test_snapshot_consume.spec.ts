@@ -146,6 +146,25 @@ describe('snapshot history list', () => {
     expect(result[1].sha8).toBe('sha-a-12')
   })
 
+  it('renders N/A when snapshot index is missing', async () => {
+    mockFetch(async () => ({
+      ok: false,
+      json: async () => ({}),
+    }))
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('N/A')
+  })
+
   it('viewer switches snapshots based on selection', async () => {
     let indexFetches = 0
     const index = {
@@ -168,13 +187,13 @@ describe('snapshot history list', () => {
       ],
     }
     const snapshots: Record<string, any> = {
-      '/data/snapshots/first.json': {
+      '/api/writingdesk/snapshots/first': {
         task_id: 'NS-PE-911-E2E-FullLoop-v1',
         payload_v3: { template_context: {} },
         rendered: { generation_result: { text: 'first' } },
         meta: { prompt_blocks_result: { blocks: [] } },
       },
-      '/data/snapshots/second.json': {
+      '/api/writingdesk/snapshots/second': {
         task_id: 'NS-PE-911-E2E-FullLoop-v1',
         payload_v3: { template_context: {} },
         rendered: { generation_result: { text: 'second' } },
@@ -184,7 +203,7 @@ describe('snapshot history list', () => {
 
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         indexFetches += 1
         return { ok: true, json: async () => index }
       }
@@ -246,7 +265,7 @@ describe('snapshot history list', () => {
       ],
     }
     const snapshots: Record<string, any> = {
-      '/data/snapshots/a.json': {
+      '/api/writingdesk/snapshots/a': {
         task_id: 'NS-PE-911-E2E-FullLoop-v1',
         payload_v3: { template_context: {} },
         rendered: {
@@ -255,7 +274,7 @@ describe('snapshot history list', () => {
         },
         meta: { prompt_blocks_result: { blocks: [] } },
       },
-      '/data/snapshots/b.json': {
+      '/api/writingdesk/snapshots/b': {
         task_id: 'NS-PE-911-E2E-FullLoop-v1',
         payload_v3: { template_context: {} },
         rendered: {
@@ -268,7 +287,7 @@ describe('snapshot history list', () => {
 
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
       if (snapshots[url]) {
@@ -318,7 +337,7 @@ describe('snapshot history list', () => {
     }
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
       return {
@@ -356,7 +375,7 @@ describe('snapshot history list', () => {
   it('disables swap when diff selectors are unavailable', async () => {
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return {
           ok: true,
           json: async () => ({
@@ -373,7 +392,7 @@ describe('snapshot history list', () => {
           }),
         }
       }
-      if (url.endsWith('/data/snapshots/solo.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/solo')) {
         return {
           ok: true,
           json: async () => ({
@@ -423,10 +442,10 @@ describe('snapshot history list', () => {
     }
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
-      if (url.endsWith('/data/snapshots/latest.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/latest')) {
         return {
           ok: true,
           json: async () => ({
@@ -437,7 +456,7 @@ describe('snapshot history list', () => {
           }),
         }
       }
-      if (url.endsWith('/data/snapshots/older.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/older')) {
         return {
           ok: true,
           json: async () => ({
@@ -476,7 +495,7 @@ describe('snapshot history list', () => {
   it('disables diff vs latest when current is latest', async () => {
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return {
           ok: true,
           json: async () => ({
@@ -493,7 +512,7 @@ describe('snapshot history list', () => {
           }),
         }
       }
-      if (url.endsWith('/data/snapshots/latest.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/latest')) {
         return {
           ok: true,
           json: async () => ({
@@ -542,13 +561,13 @@ describe('snapshot history list', () => {
       ],
     }
     const snapshots: Record<string, any> = {
-      '/data/snapshots/pin.json': {
+      '/api/writingdesk/snapshots/pin': {
         task_id: 'NS-PE-911-E2E-FullLoop-v1',
         payload_v3: { template_context: {} },
         rendered: { generation_result: { text: 'pin' } },
         meta: { prompt_blocks_result: { blocks: [] } },
       },
-      '/data/snapshots/current.json': {
+      '/api/writingdesk/snapshots/current': {
         task_id: 'NS-PE-911-E2E-FullLoop-v1',
         payload_v3: { template_context: {} },
         rendered: { generation_result: { text: 'current' } },
@@ -557,7 +576,7 @@ describe('snapshot history list', () => {
     }
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
       if (snapshots[url]) {
@@ -618,7 +637,7 @@ describe('snapshot history list', () => {
     let indexCall = 0
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         indexCall += 1
         return { ok: true, json: async () => (indexCall === 1 ? indexA : indexB) }
       }
@@ -706,10 +725,10 @@ describe('snapshot history list', () => {
     }
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
-      if (url.endsWith('/data/snapshots/meta.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/meta')) {
         return {
           ok: true,
           json: async () => ({
@@ -814,10 +833,10 @@ describe('snapshot history list', () => {
 
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
-      if (url.endsWith('/data/snapshots/exp.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/exp')) {
         return { ok: true, json: async () => snapshotBody }
       }
       return { ok: false, json: async () => ({}) }
@@ -890,10 +909,10 @@ describe('snapshot history list', () => {
 
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
-      if (url.endsWith('/data/snapshots/pub.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/pub')) {
         return { ok: true, json: async () => snapshotBody }
       }
       return { ok: false, json: async () => ({}) }
@@ -960,10 +979,10 @@ describe('snapshot history list', () => {
 
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
-      if (url.endsWith('/data/snapshots/blank.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/blank')) {
         return { ok: true, json: async () => snapshotBody }
       }
       return { ok: false, json: async () => ({}) }
@@ -1014,10 +1033,10 @@ describe('snapshot history list', () => {
 
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
-      if (url.endsWith('/data/snapshots/stats.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/stats')) {
         return { ok: true, json: async () => snapshotBody }
       }
       return { ok: false, json: async () => ({}) }
@@ -1070,10 +1089,10 @@ describe('snapshot history list', () => {
 
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
-      if (url.endsWith('/data/snapshots/clean.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/clean')) {
         return { ok: true, json: async () => snapshotBody }
       }
       return { ok: false, json: async () => ({}) }
@@ -1126,10 +1145,10 @@ describe('snapshot history list', () => {
 
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
-      if (url.endsWith('/data/snapshots/norm.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/norm')) {
         return { ok: true, json: async () => snapshotBody }
       }
       return { ok: false, json: async () => ({}) }
@@ -1181,10 +1200,10 @@ describe('snapshot history list', () => {
 
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
-      if (url.endsWith('/data/snapshots/rev.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/rev')) {
         return { ok: true, json: async () => snapshotBody }
       }
       return { ok: false, json: async () => ({}) }
@@ -1240,10 +1259,10 @@ describe('snapshot history list', () => {
 
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
-      if (url.endsWith('/data/snapshots/rev-empty.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/rev-empty')) {
         return { ok: true, json: async () => snapshotBody }
       }
       return { ok: false, json: async () => ({}) }
@@ -1294,10 +1313,10 @@ describe('snapshot history list', () => {
 
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
-      if (url.endsWith('/data/snapshots/prompt.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/prompt')) {
         return { ok: true, json: async () => snapshotBody }
       }
       return { ok: false, json: async () => ({}) }
@@ -1357,10 +1376,10 @@ describe('snapshot history list', () => {
 
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
-      if (url.endsWith('/data/snapshots/prompt-empty.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/prompt-empty')) {
         return { ok: true, json: async () => snapshotBody }
       }
       return { ok: false, json: async () => ({}) }
@@ -1416,10 +1435,10 @@ describe('snapshot history list', () => {
 
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
-      if (url.endsWith('/data/snapshots/bundle.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/bundle')) {
         return { ok: true, json: async () => snapshotBody }
       }
       return { ok: false, json: async () => ({}) }
@@ -1476,10 +1495,10 @@ describe('snapshot history list', () => {
 
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
-      if (url.endsWith('/data/snapshots/path.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/path')) {
         return { ok: true, json: async () => snapshotBody }
       }
       return { ok: false, json: async () => ({}) }
@@ -1524,10 +1543,10 @@ describe('snapshot history list', () => {
 
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
-      if (url.endsWith('/data/snapshots/path-missing.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/path-missing')) {
         return { ok: true, json: async () => snapshotBody }
       }
       return { ok: false, json: async () => ({}) }
@@ -1561,14 +1580,14 @@ describe('snapshot history list', () => {
       ],
     }
     const snapshots: Record<string, any> = {
-      '/data/snapshots/pin-a.json': {
+      '/api/writingdesk/snapshots/pin-a': {
         task_id: 'NS-PE-911-E2E-FullLoop-v1',
         sha256: 'sha-a',
         payload_v3: { template_context: {} },
         rendered: { generation_result: { text: 'alpha' } },
         meta: { prompt_blocks_result: { blocks: [] } },
       },
-      '/data/snapshots/pin-b.json': {
+      '/api/writingdesk/snapshots/pin-b': {
         task_id: 'NS-PE-911-E2E-FullLoop-v1',
         sha256: 'sha-b',
         payload_v3: { template_context: {} },
@@ -1579,7 +1598,7 @@ describe('snapshot history list', () => {
 
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
       if (snapshots[url]) {
@@ -1632,11 +1651,11 @@ describe('snapshot history list', () => {
     }
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         indexFetches += 1
         return { ok: true, json: async () => index }
       }
-      if (url.endsWith('/data/snapshots/first.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/first')) {
         return {
           ok: true,
           json: async () => ({
@@ -1689,10 +1708,10 @@ describe('snapshot history list', () => {
     }
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
-      if (url.endsWith('/data/snapshots/alpha.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/alpha')) {
         return {
           ok: true,
           json: async () => ({
@@ -1703,7 +1722,7 @@ describe('snapshot history list', () => {
           }),
         }
       }
-      if (url.endsWith('/data/snapshots/beta.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/beta')) {
         return {
           ok: true,
           json: async () => ({
@@ -1757,10 +1776,10 @@ describe('snapshot history list', () => {
     }
     mockFetch(async (input) => {
       const url = String(input)
-      if (url.endsWith('/data/snapshots/snapshot_index.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
         return { ok: true, json: async () => index }
       }
-      if (url.endsWith('/data/snapshots/alpha.json')) {
+      if (url.endsWith('/api/writingdesk/snapshots/alpha')) {
         return {
           ok: true,
           json: async () => ({
