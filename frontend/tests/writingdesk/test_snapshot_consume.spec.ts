@@ -4,6 +4,7 @@ import SnapshotViewer from '../../components/writingdesk/SnapshotViewer.vue'
 import {
   consumeSnapshot,
   listSnapshots,
+  loadSnapshotById,
   resetSnapshotIndexCache,
 } from '../../services/writingdesk/snapshot_consume_api'
 
@@ -163,6 +164,107 @@ describe('snapshot history list', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('N/A')
+  })
+
+  it('listSnapshots caches index between calls', async () => {
+    let indexFetches = 0
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
+        indexFetches += 1
+        return { ok: true, json: async () => ({ version: 'v1', snapshots: [] }) }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    await listSnapshots()
+    await listSnapshots()
+
+    expect(indexFetches).toBe(1)
+  })
+
+  it('listSnapshots forceRefresh triggers a second fetch', async () => {
+    let indexFetches = 0
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
+        indexFetches += 1
+        return { ok: true, json: async () => ({ version: 'v1', snapshots: [] }) }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    await listSnapshots()
+    await listSnapshots({ forceRefresh: true })
+
+    expect(indexFetches).toBe(2)
+  })
+
+  it('loadSnapshotById caches by snapshot_id', async () => {
+    let snapshotFetches = 0
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/api/writingdesk/snapshots/cached')) {
+        snapshotFetches += 1
+        return {
+          ok: true,
+          json: async () => ({
+            task_id: 'NS-PE-911-E2E-FullLoop-v1',
+            payload_v3: { template_context: {} },
+            rendered: {},
+            meta: {},
+          }),
+        }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    await loadSnapshotById('cached')
+    await loadSnapshotById('cached')
+
+    expect(snapshotFetches).toBe(1)
+  })
+
+  it('loadSnapshotById caches null on 404', async () => {
+    let snapshotFetches = 0
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/api/writingdesk/snapshots/missing')) {
+        snapshotFetches += 1
+        return { ok: false, json: async () => ({}) }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    await loadSnapshotById('missing')
+    await loadSnapshotById('missing')
+
+    expect(snapshotFetches).toBe(1)
+  })
+
+  it('loadSnapshotById forceRefresh re-fetches', async () => {
+    let snapshotFetches = 0
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/api/writingdesk/snapshots/refresh')) {
+        snapshotFetches += 1
+        return {
+          ok: true,
+          json: async () => ({
+            task_id: 'NS-PE-911-E2E-FullLoop-v1',
+            payload_v3: { template_context: {} },
+            rendered: {},
+            meta: {},
+          }),
+        }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    await loadSnapshotById('refresh')
+    await loadSnapshotById('refresh', { forceRefresh: true })
+
+    expect(snapshotFetches).toBe(2)
   })
 
   it('viewer switches snapshots based on selection', async () => {

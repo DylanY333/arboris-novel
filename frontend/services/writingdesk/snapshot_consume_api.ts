@@ -42,6 +42,7 @@ type SnapshotIndexRecord = {
 
 let cachedIndex: SnapshotIndexRecord[] | null = null;
 let cacheFresh = false;
+const snapshotCache = new Map<string, Record<string, any> | null>();
 
 function buildPlaceholderSnapshot(): Record<string, any> {
   return {
@@ -55,6 +56,7 @@ function buildPlaceholderSnapshot(): Record<string, any> {
 export function resetSnapshotIndexCache(): void {
   cachedIndex = null;
   cacheFresh = false;
+  snapshotCache.clear();
 }
 
 export function consumeSnapshot(snapshot: unknown): SnapshotConsumeResult {
@@ -143,14 +145,26 @@ export async function listSnapshots(options: { forceRefresh?: boolean } = {}): P
   }));
 }
 
-export async function loadSnapshotById(snapshotId: string): Promise<Record<string, any>> {
+export async function loadSnapshotById(
+  snapshotId: string,
+  options: { forceRefresh?: boolean } = {}
+): Promise<Record<string, any>> {
+  const cached = snapshotCache.get(snapshotId);
+  if (!options.forceRefresh && cached !== undefined) {
+    return cached ?? buildPlaceholderSnapshot();
+  }
+
   try {
     const response = await fetch(`${API_BASE}/${encodeURIComponent(snapshotId)}`);
     if (!response.ok) {
+      snapshotCache.set(snapshotId, null);
       return buildPlaceholderSnapshot();
     }
-    return response.json();
+    const data = await response.json();
+    snapshotCache.set(snapshotId, data);
+    return data;
   } catch {
+    snapshotCache.set(snapshotId, null);
     return buildPlaceholderSnapshot();
   }
 }
