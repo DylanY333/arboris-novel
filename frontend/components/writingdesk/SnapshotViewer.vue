@@ -14,6 +14,10 @@
     <div v-else class="snapshot-body">
       <div class="panel">
         <h4>Snapshot History</h4>
+        <p class="placeholder" data-testid="index-refreshed-at">
+          Index refreshed at: {{ indexRefreshedAt || "N/A" }}
+        </p>
+        <p v-if="isLatestSelected" class="placeholder" data-testid="latest-badge">Latest</p>
         <p v-if="listLoading" class="placeholder">Loading...</p>
         <p v-else-if="listError || snapshots.length === 0" class="placeholder">N/A</p>
         <div v-else class="history-row">
@@ -369,6 +373,7 @@ export default {
     const listLoading = ref(true);
     const listError = ref("");
     const viewError = ref("");
+    const indexRefreshedAt = ref("");
     const copyError = ref("");
     const publishError = ref("");
     const publishPreset = ref("default");
@@ -384,6 +389,12 @@ export default {
     const diffSnapshotA = ref(null);
     const diffSnapshotB = ref(null);
     const diffError = ref("");
+    const isLatestSelected = computed(() => {
+      if (!selectedId.value || snapshots.value.length === 0) {
+        return false;
+      }
+      return selectedId.value === snapshots.value[0]?.snapshot_id;
+    });
 
     const loadSnapshot = async (snapshotId) => {
       viewError.value = "";
@@ -412,6 +423,7 @@ export default {
       try {
         const items = await listSnapshots({ forceRefresh: true });
         snapshots.value = items;
+        indexRefreshedAt.value = items.length > 0 ? new Date().toISOString() : "";
         if (items.length > 0) {
           selectedId.value = items[0].snapshot_id;
           diffAId.value = items[0].snapshot_id;
@@ -419,6 +431,7 @@ export default {
         }
       } catch (err) {
         listError.value = err instanceof Error ? err.message : "missing_index";
+        indexRefreshedAt.value = "";
       } finally {
         listLoading.value = false;
       }
@@ -993,9 +1006,11 @@ export default {
       formatHistoryLabel,
       listLoading,
       listError,
+      indexRefreshedAt,
       selectedHistoryLine1,
       selectedHistoryLine2,
       viewError,
+      isLatestSelected,
       refreshHistory,
       selectedRelativePath,
       copyPath,
