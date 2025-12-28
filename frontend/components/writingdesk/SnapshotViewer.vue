@@ -35,6 +35,15 @@
             回到 Latest
           </button>
         </div>
+        <div v-if="shouldSuggestAutoMode" class="snapshot-error" data-testid="auto-mode-hint">
+          <p>🔔 系统侦测到较新的版本</p>
+          <button class="refresh-button" type="button" data-testid="auto-mode-return-latest" @click="jumpToLatest">
+            回到 Latest
+          </button>
+          <button class="refresh-button" type="button" data-testid="auto-mode-ignore" @click="ignoreAutoMode">
+            忽略本次
+          </button>
+        </div>
         <p v-if="listLoading" class="placeholder">Loading...</p>
         <p v-else-if="listError || snapshots.length === 0" class="placeholder">N/A</p>
         <div v-else class="history-row">
@@ -54,6 +63,9 @@
             </option>
           </select>
           <button class="refresh-button" type="button" @click="refreshHistory">Refresh history</button>
+          <button v-if="autoMode === 'off'" class="refresh-button" type="button" data-testid="auto-mode-enable" @click="enableAutoMode">
+            开启自动建议
+          </button>
         </div>
         <div
           v-if="!listLoading && !listError && snapshots.length > 0"
@@ -405,6 +417,8 @@ export default {
     const viewError = ref("");
     const indexRefreshedAt = ref("");
     const selectedLoadedAt = ref("");
+    const latestIdAtSelection = ref("");
+    const autoMode = ref("off");
     const copyError = ref("");
     const publishError = ref("");
     const publishPreset = ref("default");
@@ -431,6 +445,12 @@ export default {
         return false;
       }
       return !isLatestSelected.value;
+    });
+    const isSelectedPinned = computed(() => {
+      if (!pinnedSnapshot.value || !selectedId.value) {
+        return false;
+      }
+      return pinnedSnapshot.value.snapshot_id === selectedId.value;
     });
     const isEmptyObject = (value) => {
       if (!value || typeof value !== "object") {
@@ -476,6 +496,28 @@ export default {
         return false;
       }
       return indexTime > selectedTime;
+    });
+    const latestChangedAfterSelection = computed(() => {
+      if (!latestIdAtSelection.value || !latestSnapshotId.value) {
+        return false;
+      }
+      return latestSnapshotId.value !== latestIdAtSelection.value;
+    });
+    const shouldSuggestAutoMode = computed(() => {
+      if (autoMode.value !== "suggest") {
+        return false;
+      }
+      if (!selectedId.value || isLatestSelected.value) {
+        return false;
+      }
+      if (isSelectedPinned.value) {
+        return false;
+      }
+      return (
+        indexRefreshedAfterSelection.value &&
+        latestChangedAfterSelection.value &&
+        latestExists.value
+      );
     });
     const shouldSuggestFallback = computed(() => {
       if (!selectedId.value || isLatestSelected.value) {
@@ -555,6 +597,12 @@ export default {
       }
       selectedId.value = snapshots.value[0].snapshot_id;
     };
+    const enableAutoMode = () => {
+      autoMode.value = "suggest";
+    };
+    const ignoreAutoMode = () => {
+      autoMode.value = "off";
+    };
 
     onMounted(() => {
       loadHistory();
@@ -564,6 +612,7 @@ export default {
       if (!value) {
         return;
       }
+      latestIdAtSelection.value = latestSnapshotId.value;
       loadSnapshot(value);
     });
     watch(diffAId, (value) => {
@@ -1130,8 +1179,12 @@ export default {
       refreshHistory,
       jumpToLatest,
       showReadLatestWarning,
+      shouldSuggestAutoMode,
       shouldSuggestFallback,
       snapshotCacheState,
+      autoMode,
+      enableAutoMode,
+      ignoreAutoMode,
       selectedRelativePath,
       copyPath,
       copyOpenHint,

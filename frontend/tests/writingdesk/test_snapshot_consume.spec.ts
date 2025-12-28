@@ -800,6 +800,439 @@ describe('snapshot history list', () => {
     expect(wrapper.find('[data-testid="auto-fallback-hint"]').exists()).toBe(false)
   })
 
+  it('auto mode off does not show suggestion', async () => {
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'latest',
+          snapshot_sha256: 'sha-latest',
+          created_at: '2025-01-03T00:00:00Z',
+          relative_path: 'data/snapshots/latest.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+        {
+          snapshot_id: 'older',
+          snapshot_sha256: 'sha-older',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/older.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
+        return { ok: true, json: async () => index }
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          task_id: 'NS-PE-911-E2E-FullLoop-v1',
+          payload_v3: { template_context: { ok: true } },
+          rendered: { generation_result: { text: 'ok' } },
+          meta: { prompt_blocks_result: { blocks: [] } },
+        }),
+      }
+    })
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+
+    const select = wrapper.get('[data-testid="snapshot-history-select"]')
+    await select.setValue('older')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="auto-mode-hint"]').exists()).toBe(false)
+  })
+
+  it('auto mode suggests when index refresh changes latest', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2025-02-03T10:00:00Z'))
+
+    let indexCall = 0
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
+        indexCall += 1
+        if (indexCall === 1) {
+          return {
+            ok: true,
+            json: async () => ({
+              version: 'v1',
+              snapshots: [
+                {
+                  snapshot_id: 'latest',
+                  snapshot_sha256: 'sha-latest',
+                  created_at: '2025-01-03T00:00:00Z',
+                  relative_path: 'data/snapshots/latest.json',
+                  producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+                },
+                {
+                  snapshot_id: 'older',
+                  snapshot_sha256: 'sha-older',
+                  created_at: '2025-01-02T00:00:00Z',
+                  relative_path: 'data/snapshots/older.json',
+                  producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+                },
+              ],
+            }),
+          }
+        }
+        return {
+          ok: true,
+          json: async () => ({
+            version: 'v1',
+            snapshots: [
+              {
+                snapshot_id: 'latest-new',
+                snapshot_sha256: 'sha-new',
+                created_at: '2025-01-04T00:00:00Z',
+                relative_path: 'data/snapshots/latest-new.json',
+                producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+              },
+              {
+                snapshot_id: 'older',
+                snapshot_sha256: 'sha-older',
+                created_at: '2025-01-02T00:00:00Z',
+                relative_path: 'data/snapshots/older.json',
+                producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+              },
+            ],
+          }),
+        }
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          task_id: 'NS-PE-911-E2E-FullLoop-v1',
+          payload_v3: { template_context: { ok: true } },
+          rendered: { generation_result: { text: 'ok' } },
+          meta: { prompt_blocks_result: { blocks: [] } },
+        }),
+      }
+    })
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+
+    await wrapper.get('[data-testid="auto-mode-enable"]').trigger('click')
+
+    const select = wrapper.get('[data-testid="snapshot-history-select"]')
+    await select.setValue('older')
+    await flushPromises()
+
+    vi.setSystemTime(new Date('2025-02-03T10:05:00Z'))
+    await (wrapper.vm as { refreshHistory: () => Promise<void> }).refreshHistory()
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="auto-mode-hint"]').exists()).toBe(true)
+
+    vi.useRealTimers()
+  })
+
+  it('auto mode return latest switches selection', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2025-02-04T10:00:00Z'))
+
+    let indexCall = 0
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
+        indexCall += 1
+        if (indexCall === 1) {
+          return {
+            ok: true,
+            json: async () => ({
+              version: 'v1',
+              snapshots: [
+                {
+                  snapshot_id: 'latest',
+                  snapshot_sha256: 'sha-latest',
+                  created_at: '2025-01-03T00:00:00Z',
+                  relative_path: 'data/snapshots/latest.json',
+                  producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+                },
+                {
+                  snapshot_id: 'older',
+                  snapshot_sha256: 'sha-older',
+                  created_at: '2025-01-02T00:00:00Z',
+                  relative_path: 'data/snapshots/older.json',
+                  producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+                },
+              ],
+            }),
+          }
+        }
+        return {
+          ok: true,
+          json: async () => ({
+            version: 'v1',
+            snapshots: [
+              {
+                snapshot_id: 'latest-new',
+                snapshot_sha256: 'sha-new',
+                created_at: '2025-01-04T00:00:00Z',
+                relative_path: 'data/snapshots/latest-new.json',
+                producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+              },
+              {
+                snapshot_id: 'older',
+                snapshot_sha256: 'sha-older',
+                created_at: '2025-01-02T00:00:00Z',
+                relative_path: 'data/snapshots/older.json',
+                producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+              },
+            ],
+          }),
+        }
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          task_id: 'NS-PE-911-E2E-FullLoop-v1',
+          payload_v3: { template_context: { ok: true } },
+          rendered: { generation_result: { text: 'ok' } },
+          meta: { prompt_blocks_result: { blocks: [] } },
+        }),
+      }
+    })
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+
+    await wrapper.get('[data-testid="auto-mode-enable"]').trigger('click')
+
+    const select = wrapper.get('[data-testid="snapshot-history-select"]')
+    await select.setValue('older')
+    await flushPromises()
+
+    vi.setSystemTime(new Date('2025-02-04T10:05:00Z'))
+    await (wrapper.vm as { refreshHistory: () => Promise<void> }).refreshHistory()
+    await flushPromises()
+
+    await wrapper.get('[data-testid="auto-mode-return-latest"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="snapshot-history-select"]').element.value).toBe('latest-new')
+    expect(wrapper.find('[data-testid="auto-mode-hint"]').exists()).toBe(false)
+
+    vi.useRealTimers()
+  })
+
+  it('auto mode ignore hides suggestion and turns off', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2025-02-05T10:00:00Z'))
+
+    let indexCall = 0
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
+        indexCall += 1
+        if (indexCall === 1) {
+          return {
+            ok: true,
+            json: async () => ({
+              version: 'v1',
+              snapshots: [
+                {
+                  snapshot_id: 'latest',
+                  snapshot_sha256: 'sha-latest',
+                  created_at: '2025-01-03T00:00:00Z',
+                  relative_path: 'data/snapshots/latest.json',
+                  producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+                },
+                {
+                  snapshot_id: 'older',
+                  snapshot_sha256: 'sha-older',
+                  created_at: '2025-01-02T00:00:00Z',
+                  relative_path: 'data/snapshots/older.json',
+                  producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+                },
+              ],
+            }),
+          }
+        }
+        return {
+          ok: true,
+          json: async () => ({
+            version: 'v1',
+            snapshots: [
+              {
+                snapshot_id: 'latest-new',
+                snapshot_sha256: 'sha-new',
+                created_at: '2025-01-04T00:00:00Z',
+                relative_path: 'data/snapshots/latest-new.json',
+                producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+              },
+              {
+                snapshot_id: 'older',
+                snapshot_sha256: 'sha-older',
+                created_at: '2025-01-02T00:00:00Z',
+                relative_path: 'data/snapshots/older.json',
+                producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+              },
+            ],
+          }),
+        }
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          task_id: 'NS-PE-911-E2E-FullLoop-v1',
+          payload_v3: { template_context: { ok: true } },
+          rendered: { generation_result: { text: 'ok' } },
+          meta: { prompt_blocks_result: { blocks: [] } },
+        }),
+      }
+    })
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+
+    await wrapper.get('[data-testid="auto-mode-enable"]').trigger('click')
+
+    const select = wrapper.get('[data-testid="snapshot-history-select"]')
+    await select.setValue('older')
+    await flushPromises()
+
+    vi.setSystemTime(new Date('2025-02-05T10:05:00Z'))
+    await (wrapper.vm as { refreshHistory: () => Promise<void> }).refreshHistory()
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="auto-mode-hint"]').exists()).toBe(true)
+
+    await wrapper.get('[data-testid="auto-mode-ignore"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="auto-mode-hint"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="auto-mode-enable"]').exists()).toBe(true)
+
+    vi.useRealTimers()
+  })
+
+  it('auto mode does not suggest when selected snapshot is pinned', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2025-02-06T10:00:00Z'))
+
+    let indexCall = 0
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
+        indexCall += 1
+        if (indexCall === 1) {
+          return {
+            ok: true,
+            json: async () => ({
+              version: 'v1',
+              snapshots: [
+                {
+                  snapshot_id: 'latest',
+                  snapshot_sha256: 'sha-latest',
+                  created_at: '2025-01-03T00:00:00Z',
+                  relative_path: 'data/snapshots/latest.json',
+                  producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+                },
+                {
+                  snapshot_id: 'older',
+                  snapshot_sha256: 'sha-older',
+                  created_at: '2025-01-02T00:00:00Z',
+                  relative_path: 'data/snapshots/older.json',
+                  producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+                },
+              ],
+            }),
+          }
+        }
+        return {
+          ok: true,
+          json: async () => ({
+            version: 'v1',
+            snapshots: [
+              {
+                snapshot_id: 'latest-new',
+                snapshot_sha256: 'sha-new',
+                created_at: '2025-01-04T00:00:00Z',
+                relative_path: 'data/snapshots/latest-new.json',
+                producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+              },
+              {
+                snapshot_id: 'older',
+                snapshot_sha256: 'sha-older',
+                created_at: '2025-01-02T00:00:00Z',
+                relative_path: 'data/snapshots/older.json',
+                producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+              },
+            ],
+          }),
+        }
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          task_id: 'NS-PE-911-E2E-FullLoop-v1',
+          payload_v3: { template_context: { ok: true } },
+          rendered: { generation_result: { text: 'ok' } },
+          meta: { prompt_blocks_result: { blocks: [] } },
+        }),
+      }
+    })
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+
+    await wrapper.get('[data-testid="auto-mode-enable"]').trigger('click')
+
+    const select = wrapper.get('[data-testid="snapshot-history-select"]')
+    await select.setValue('older')
+    await flushPromises()
+
+    await wrapper.get('[data-testid="pin-button"]').trigger('click')
+
+    vi.setSystemTime(new Date('2025-02-06T10:05:00Z'))
+    await (wrapper.vm as { refreshHistory: () => Promise<void> }).refreshHistory()
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="auto-mode-hint"]').exists()).toBe(false)
+
+    vi.useRealTimers()
+  })
+
   it('updates refreshed time on force refresh', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2025-02-01T12:00:00Z'))
