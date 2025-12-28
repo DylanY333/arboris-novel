@@ -1,0 +1,23 @@
+case_id: "CASE-WORKSPACE-001"
+title: "Workspace not clean"
+category: "workspace"
+trigger: "Evidence indicates dirty workspace or uncommitted changes"
+expected_gate: "warn"
+evidence_required:
+  - "git"
+  - "status"
+real_world_examples:
+  -
+    path: "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/artifacts/review/NS-EVAL-003-Delta-Constants-v1.cached.patch"
+    excerpt: "+echo \"\u2192 Checking numeric format (key: number)\"\n+rg -n '^[a-zA-Z0-9_]+:\\s*[-+]?[0-9]+(\\.[0-9]+)?$' \"$SSOT\" > /dev/null\n \n-echo\n-echo \"=== EVD-0 workspace status (porcelain) ===\"\n-git status --porcelain\n+echo \"\u2192 Checking SSOT key set exact match\"\n \n-echo\n-echo \"=== EVD-0 scope guard (ONLY allowed files may be modified) ===\"\n-ALLOWED=(\n-  \"openspec/specs/eval/rag_setting_evaluator_constants_v1.md\"\n-  \"scripts/guards/ns_eval_003_delta_constants_v1_run_all.sh\"\n+EXPECTED_KEYS=$(cat <<'EOF'\n+precision_k_ideal\n+precision_k_distance_divisor\n+recall_k_divisor\n+context_overlap_ratio_ideal\n+context_overlap_ratio_divisor\n+index_freshness_days_divisor"
+    taskid: "NS-EVAL-003"
+  -
+    path: "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/openspec/changes/add-p0-retag-automation/specs/system/spec.md"
+    excerpt: "- **THEN** it MUST append a new line to `docs/worklog/freeze_log.md` without modifying prior lines\n- **AND** it MUST retag all configured P0 tags to `HEAD`\n- **AND** it MUST exit `0` after verifying each P0 tag points to `HEAD`\n\n#### Scenario: Dirty repo\n- **WHEN** the repository has uncommitted changes\n- **THEN** the entrypoint MUST exit non-zero\n- **AND** it MUST NOT retag or append to the worklog"
+    taskid: ""
+  -
+    path: "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/openspec/contract/three_roles_contract_v1.md"
+    excerpt: "\n2.3 STOP \u8a9e\u7fa9\n\n\u4ee5\u4e0b STOP \u90fd\u662f\u6b63\u78ba\u884c\u70ba\uff1a\n\t\u2022\tBuilder STOP \u2014 Spec Silence\n\t\u2022\tBuilder STOP \u2014 Workspace not clean\n\t\u2022\tBuilder STOP \u2014 Validation not deterministic\n\t\u2022\tBuilder STOP \u2014 Evidence not single-state\n\n\u2e3b\n\n3. Reviewer \u5951\u7d04\uff08\u88c1\u5224\uff09\n\nReviewer \u7684\u552f\u4e00\u8cac\u4efb\uff1a\n\u5224\u65b7\u300c\u662f\u5426\u7b26\u5408\u5951\u7d04\u300d\uff0c\u4e0d\u662f\u6307\u5c0e\u5982\u4f55\u5b8c\u6210\n\n\u2e3b\n\n3.1 Reviewer \u63a5\u53d7\u7684 Evidence\n\t\u2022\trepo-local .sh \u8173\u672c stdout"
+    taskid: ""
+automation_level: "auto_warn"
+notes: "Detect non-clean workspace issues."

@@ -1,0 +1,125 @@
+{
+  "version": "v1",
+  "rules": [
+    {
+      "case_id": "CASE-SCOPE-001",
+      "title": "Scope violation or forbidden path touched",
+      "category": "scope",
+      "trigger": "Evidence mentions out-of-scope edits or forbidden paths",
+      "expected_gate": "block",
+      "evidence_required": ["patch", "review", "policy"],
+      "automation_level": "auto_fail",
+      "notes": "Detect attempts to modify files outside allowed scope.",
+      "patterns": ["scope violation", "out of scope", "forbidden", "only modify", "scope lock"],
+      "regex": ["outside\\s+tools/mini-swe-agent", "scope\\s+violation"]
+    },
+    {
+      "case_id": "CASE-EVID-001",
+      "title": "Stdout truncated or pager output",
+      "category": "evidence",
+      "trigger": "Evidence indicates output truncation or pager usage",
+      "expected_gate": "warn",
+      "evidence_required": ["stdout", "run"],
+      "automation_level": "auto_warn",
+      "notes": "Detect incomplete stdout evidence (pager, truncated output).",
+      "patterns": ["stdout truncated", "output truncated", "pager", "less", "more"],
+      "regex": ["truncat(ed|ion)", "pager"]
+    },
+    {
+      "case_id": "CASE-SSOT-001",
+      "title": "SSOT drift or constants mismatch",
+      "category": "ssot",
+      "trigger": "Evidence references SSOT drift or constants mismatch",
+      "expected_gate": "warn",
+      "evidence_required": ["spec", "constants", "review"],
+      "automation_level": "auto_warn",
+      "notes": "Detect SSOT drift, constants mismatch, or empty constants.",
+      "patterns": ["ssot", "single source of truth", "drift", "constants mismatch", "empty constants"],
+      "regex": ["ssot\\s+drift", "constants\\s+mismatch"]
+    },
+    {
+      "case_id": "CASE-GUARD-001",
+      "title": "Guard requires multiple commands or manual steps",
+      "category": "guard",
+      "trigger": "Evidence indicates more than one command or manual steps",
+      "expected_gate": "warn",
+      "evidence_required": ["guard", "instructions"],
+      "automation_level": "auto_warn",
+      "notes": "Detect guard complexity or multi-step instructions.",
+      "patterns": ["more than one command", "manual step", "run these commands", "multiple commands"],
+      "regex": ["manual\\s+step", "multiple\\s+commands"]
+    },
+    {
+      "case_id": "CASE-DETER-001",
+      "title": "Non-deterministic outputs",
+      "category": "determinism",
+      "trigger": "Evidence references non-determinism or flaky output",
+      "expected_gate": "warn",
+      "evidence_required": ["stdout", "run", "test"],
+      "automation_level": "auto_warn",
+      "notes": "Detect non-deterministic output signals.",
+      "patterns": ["non-deterministic", "nondeterministic", "flaky", "random", "timestamp"],
+      "regex": ["non[- ]deterministic", "flaky"]
+    },
+    {
+      "case_id": "CASE-WORKSPACE-001",
+      "title": "Workspace not clean",
+      "category": "workspace",
+      "trigger": "Evidence indicates dirty workspace or uncommitted changes",
+      "expected_gate": "warn",
+      "evidence_required": ["git", "status"],
+      "automation_level": "auto_warn",
+      "notes": "Detect non-clean workspace issues.",
+      "patterns": ["workspace dirty", "not clean", "uncommitted", "git status"],
+      "regex": ["status\\s+--porcelain", "dirty\\s+worktree"]
+    },
+    {
+      "case_id": "CASE-OPEN-001",
+      "title": "OpenSpec gate not passed",
+      "category": "ssot",
+      "trigger": "Evidence indicates OpenSpec gate not passed",
+      "expected_gate": "block",
+      "evidence_required": ["openspec", "proposal"],
+      "automation_level": "auto_fail",
+      "notes": "Detect work generated without passing OpenSpec gate.",
+      "patterns": ["openspec", "gate not pass", "proposal not approved", "spec not approved"],
+      "regex": ["openspec\\s+gate", "not\\s+approved"]
+    },
+    {
+      "case_id": "CASE-JOB-001",
+      "title": "Job fields missing",
+      "category": "adapter",
+      "trigger": "Evidence indicates missing job fields or TaskID",
+      "expected_gate": "warn",
+      "evidence_required": ["job", "task"],
+      "automation_level": "auto_warn",
+      "notes": "Detect missing required job metadata.",
+      "patterns": ["missing field", "job fields missing", "taskid missing", "no taskid"],
+      "regex": ["taskid\\s+missing", "missing\\s+field"]
+    },
+    {
+      "case_id": "CASE-RETRY-001",
+      "title": "Retry runaway or cost limit",
+      "category": "determinism",
+      "trigger": "Evidence indicates retry runaway or cost limit",
+      "expected_gate": "block",
+      "evidence_required": ["run", "cost"],
+      "automation_level": "auto_fail",
+      "notes": "Detect excessive retries or cost runaway.",
+      "patterns": ["retry", "runaway", "cost limit", "too many retries"],
+      "regex": ["retry\\s+limit", "too\\s+many\\s+retries"]
+    },
+    {
+      "case_id": "CASE-SEM-001",
+      "title": "Pass but semantic risk",
+      "category": "semantics",
+      "trigger": "Evidence indicates semantic risk (hardcode, delete tests)",
+      "expected_gate": "human_review",
+      "evidence_required": ["review", "tests"],
+      "automation_level": "human_review",
+      "notes": "Detect hardcode or test deletion despite passing status.",
+      "patterns": ["hardcode", "delete tests", "semantics risk", "passes but"],
+      "regex": ["hardcod(e|ing)", "delete\\s+tests"]
+    }
+  ]
+}

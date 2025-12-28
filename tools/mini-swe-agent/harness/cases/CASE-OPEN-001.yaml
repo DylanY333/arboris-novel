@@ -1,0 +1,23 @@
+case_id: "CASE-OPEN-001"
+title: "OpenSpec gate not passed"
+category: "ssot"
+trigger: "Evidence indicates OpenSpec gate not passed"
+expected_gate: "block"
+evidence_required:
+  - "openspec"
+  - "proposal"
+real_world_examples:
+  -
+    path: "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/artifacts/review/NS-EVAL-003-Delta-Constants-v1.cached.patch"
+    excerpt: "diff --git a/openspec/specs/eval/rag_setting_evaluator_constants_v1.md b/openspec/specs/eval/rag_setting_evaluator_constants_v1.md\nindex 47262a2..d211936 100644\n--- a/openspec/specs/eval/rag_setting_evaluator_constants_v1.md\n+++ b/openspec/specs/eval/rag_setting_evaluator_constants_v1.md\n@@ -1,10 +1,16 @@\n # RAG Setting Evaluator Constants SSOT v1\n \n This document freezes the canonical path for constants used by\n RAG Setting Evaluator v1.\n \n-precision_k: 8\n-overlap_target: 0.15\n-overlap_denominator: 0.35\n-freshness_days: 30\n-stability_divisor: 1000\n+precision_k_ideal: 10\n+precision_k_distance_divisor: 5\n+\n+recall_k_divisor: 10\n+"
+    taskid: "NS-EVAL-003"
+  -
+    path: "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/openspec/AGENTS.md"
+    excerpt: "# OpenSpec Instructions\n\nInstructions for AI coding assistants using OpenSpec for spec-driven development.\n\n## TL;DR Quick Checklist\n\n- Search existing work: `openspec spec list --long`, `openspec list` (use `rg` only for full-text search)\n- Decide scope: new capability vs modify existing capability\n- Pick a unique `change-id`: kebab-case, verb-led (`add-`, `update-`, `remove-`, `refactor-`)\n- Scaffold: `proposal.md`, `tasks.md`, `design.md` (only if needed), and delta specs per affected capability\n- Write deltas: use `## ADDED|MODIFIED|REMOVED|RENAMED Requirements`; include at least one `#### Scenario:` per requirement\n- Validate: `openspec validate [change-id] --strict` and fix issues\n- Request approval: Do not start implementation until proposal is approved\n\n## Three-Stage Workflow\n\n### Stage 1: Creating Changes\nCreate proposal when you need to:\n- Add features or functionality\n- Make breaking changes (API, schema)"
+    taskid: ""
+  -
+    path: "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/openspec/changes/add-author-orchestrator-v2/tasks.md"
+    excerpt: "- [x] 1.2 Expose `/api/rag/author/scene/v2` with new request/response schemas carrying template_context and hits.\n- [x] 1.3 Add unit tests mocking Template Library and asserting response structure and CE/TOON fields.\n\n## 2. Validation\n- [x] 2.1 Run unit tests.\n- [x] 2.2 Ensure proposal and spec deltas validate with `openspec validate`."
+    taskid: ""
+automation_level: "auto_fail"
+notes: "Detect work generated without passing OpenSpec gate."

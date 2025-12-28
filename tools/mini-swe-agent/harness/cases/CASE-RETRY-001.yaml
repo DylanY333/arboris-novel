@@ -1,0 +1,15 @@
+case_id: "CASE-RETRY-001"
+title: "Retry runaway or cost limit"
+category: "determinism"
+trigger: "Evidence indicates retry runaway or cost limit"
+expected_gate: "block"
+evidence_required:
+  - "run"
+  - "cost"
+real_world_examples:
+  -
+    path: "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/scripts/guards/ns_pe_909_delta_e2e_dependencies_v1_run_all.sh"
+    excerpt: "}\necho \"OK: required tokens present\"\n\necho\necho \"=== EVD-2 forbidden tokens (must be 0 hits) ===\"\n# Ban anything that implies invocation/retry/multicall/writeback/schema expansion.\nFORBIDDEN='(invoke|retry|multi[-_ ]?call|writeback|mutate|schema|metadata\\.)'\nif rg -n \"$FORBIDDEN\" \"$SSOT\"; then\n  echo \"FAIL: forbidden tokens found\"\n  exit 1\nfi\necho \"OK: forbidden tokens 0 hits\"\n\necho\necho \"PASS\"\nexit 0"
+    taskid: ""
+automation_level: "auto_fail"
+notes: "Detect excessive retries or cost runaway."
