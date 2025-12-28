@@ -85,6 +85,13 @@
           <p class="history-line">
             auto_fallback_suggested={{ shouldSuggestFallback ? "true" : "false" }}
           </p>
+          <p class="history-line" data-testid="read-latest-decision-trace">
+            decision_trace: mode={{ autoMode }}; selected_snapshot_id={{ selectedId || "N/A" }};
+            latest_snapshot_id={{ latestSnapshotId || "N/A" }}; is_latest={{ isLatestSelected ? "true" : "false" }};
+            selected_missing={{ selectedIs404 ? "true" : "false" }}; index_drift={{ indexDrift ? "true" : "false" }};
+            pinned_suppressed={{ isSelectedPinned ? "true" : "false" }};
+            suggested={{ shouldSuggestAutoMode ? "true" : "false" }}; reason={{ decisionReason }}
+          </p>
         </div>
       </div>
 
@@ -503,6 +510,13 @@ export default {
       }
       return latestSnapshotId.value !== latestIdAtSelection.value;
     });
+    const indexDrift = computed(() => {
+      return (
+        indexRefreshedAfterSelection.value &&
+        latestChangedAfterSelection.value &&
+        latestExists.value
+      );
+    });
     const shouldSuggestAutoMode = computed(() => {
       if (autoMode.value !== "suggest") {
         return false;
@@ -513,11 +527,19 @@ export default {
       if (isSelectedPinned.value) {
         return false;
       }
-      return (
-        indexRefreshedAfterSelection.value &&
-        latestChangedAfterSelection.value &&
-        latestExists.value
-      );
+      return indexDrift.value;
+    });
+    const decisionReason = computed(() => {
+      if (isSelectedPinned.value) {
+        return "suppressed_pinned";
+      }
+      if (selectedIs404.value) {
+        return "selected_missing";
+      }
+      if (indexDrift.value) {
+        return "index_drift";
+      }
+      return "none";
     });
     const shouldSuggestFallback = computed(() => {
       if (!selectedId.value || isLatestSelected.value) {
@@ -1180,6 +1202,10 @@ export default {
       jumpToLatest,
       showReadLatestWarning,
       shouldSuggestAutoMode,
+      selectedIs404,
+      indexDrift,
+      isSelectedPinned,
+      decisionReason,
       shouldSuggestFallback,
       snapshotCacheState,
       autoMode,
