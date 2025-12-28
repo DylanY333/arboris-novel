@@ -24,6 +24,17 @@
             回到 Latest
           </button>
         </div>
+        <div v-if="shouldSuggestFallback" class="snapshot-error" data-testid="auto-fallback-hint">
+          <p>当前内容不是最新版本，且检测到更新。</p>
+          <button
+            class="refresh-button"
+            type="button"
+            data-testid="auto-fallback-to-latest"
+            @click="jumpToLatest"
+          >
+            回到 Latest
+          </button>
+        </div>
         <p v-if="listLoading" class="placeholder">Loading...</p>
         <p v-else-if="listError || snapshots.length === 0" class="placeholder">N/A</p>
         <div v-else class="history-row">
@@ -59,6 +70,9 @@
           <p class="history-line">index_refreshed_at={{ indexRefreshedAt || "N/A" }}</p>
           <p class="history-line">index_cache_state={{ indexCacheState }}</p>
           <p class="history-line">snapshot_cache_state={{ snapshotCacheState }}</p>
+          <p class="history-line">
+            auto_fallback_suggested={{ shouldSuggestFallback ? "true" : "false" }}
+          </p>
         </div>
       </div>
 
@@ -390,6 +404,7 @@ export default {
     const listError = ref("");
     const viewError = ref("");
     const indexRefreshedAt = ref("");
+    const selectedLoadedAt = ref("");
     const copyError = ref("");
     const publishError = ref("");
     const publishPreset = ref("default");
@@ -417,6 +432,60 @@ export default {
       }
       return !isLatestSelected.value;
     });
+    const isEmptyObject = (value) => {
+      if (!value || typeof value !== "object") {
+        return false;
+      }
+      return Object.keys(value).length === 0;
+    };
+    const isPlaceholderSnapshot = (snapshot) => {
+      if (!snapshot || typeof snapshot !== "object") {
+        return false;
+      }
+      const data = snapshot;
+      const keys = Object.keys(data);
+      const expectedKeys = ["task_id", "payload_v3", "rendered", "meta"];
+      if (keys.length !== expectedKeys.length) {
+        return false;
+      }
+      for (const key of expectedKeys) {
+        if (!(key in data)) {
+          return false;
+        }
+      }
+      return (
+        isEmptyObject(data.payload_v3) &&
+        isEmptyObject(data.rendered) &&
+        isEmptyObject(data.meta)
+      );
+    };
+    const selectedIs404 = computed(() => {
+      if (!selectedId.value || !selectedLoadedAt.value) {
+        return false;
+      }
+      return isPlaceholderSnapshot(currentSnapshot.value);
+    });
+    const latestExists = computed(() => !!latestSnapshotId.value);
+    const indexRefreshedAfterSelection = computed(() => {
+      if (!indexRefreshedAt.value || !selectedLoadedAt.value) {
+        return false;
+      }
+      const indexTime = Date.parse(indexRefreshedAt.value);
+      const selectedTime = Date.parse(selectedLoadedAt.value);
+      if (Number.isNaN(indexTime) || Number.isNaN(selectedTime)) {
+        return false;
+      }
+      return indexTime > selectedTime;
+    });
+    const shouldSuggestFallback = computed(() => {
+      if (!selectedId.value || isLatestSelected.value) {
+        return false;
+      }
+      if (selectedIs404.value) {
+        return true;
+      }
+      return indexRefreshedAfterSelection.value && latestExists.value;
+    });
     const indexCacheState = computed(() => {
       void snapshots.value;
       return getIndexCacheState();
@@ -431,6 +500,7 @@ export default {
       try {
         const snapshot = await loadSnapshotById(snapshotId);
         currentSnapshot.value = snapshot;
+        selectedLoadedAt.value = new Date().toISOString();
       } catch (err) {
         viewError.value = err instanceof Error ? err.message : "missing_snapshot";
       }
@@ -455,9 +525,17 @@ export default {
         snapshots.value = items;
         indexRefreshedAt.value = items.length > 0 ? new Date().toISOString() : "";
         if (items.length > 0) {
-          selectedId.value = items[0].snapshot_id;
-          diffAId.value = items[0].snapshot_id;
-          diffBId.value = items[1]?.snapshot_id ?? items[0].snapshot_id;
+          const nextSelected =
+            selectedId.value && items.some((item) => item.snapshot_id === selectedId.value)
+              ? selectedId.value
+              : items[0].snapshot_id;
+          selectedId.value = nextSelected;
+          if (!diffAId.value || !items.some((item) => item.snapshot_id === diffAId.value)) {
+            diffAId.value = items[0].snapshot_id;
+          }
+          if (!diffBId.value || !items.some((item) => item.snapshot_id === diffBId.value)) {
+            diffBId.value = items[1]?.snapshot_id ?? items[0].snapshot_id;
+          }
         }
       } catch (err) {
         listError.value = err instanceof Error ? err.message : "missing_index";
@@ -1052,6 +1130,7 @@ export default {
       refreshHistory,
       jumpToLatest,
       showReadLatestWarning,
+      shouldSuggestFallback,
       snapshotCacheState,
       selectedRelativePath,
       copyPath,
