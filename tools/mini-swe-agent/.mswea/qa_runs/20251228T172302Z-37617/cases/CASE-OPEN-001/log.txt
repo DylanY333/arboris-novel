@@ -1,0 +1,1 @@
+Detected OpenSpec gate failure markers in fixture.

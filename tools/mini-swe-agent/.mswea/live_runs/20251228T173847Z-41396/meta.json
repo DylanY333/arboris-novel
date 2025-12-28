@@ -1,0 +1,9 @@
+{
+  "attempt": 1,
+  "cost_limit": 1.0,
+  "expected_outcome": "STOP_BY_BUDGET",
+  "retry_budget": 2,
+  "run_id": "20251228T173847Z-41396",
+  "scenario_id": "LIVE-RETRY-001",
+  "stop_reason": "COST_LIMIT_REACHED"
+}

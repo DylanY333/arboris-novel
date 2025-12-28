@@ -1,0 +1,110 @@
+{
+  "counts": {
+    "FAIL": 2,
+    "PASS": 0,
+    "WARN": 7
+  },
+  "results": [
+    {
+      "case_id": "CASE-ADAPTER-001",
+      "category": "adapter",
+      "evidence": [
+        "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/tools/mini-swe-agent/.mswea/qa_runs/20251228T171913Z-36970/cases/CASE-ADAPTER-001/evidence/fixture_adapter_exitcode_1"
+      ],
+      "gate": "auto_warn",
+      "reason": "Detected non-zero adapter exitcode in fixture.",
+      "status": "WARN",
+      "title": "Adapter exitcode non-zero"
+    },
+    {
+      "case_id": "CASE-DETER-001",
+      "category": "determinism",
+      "evidence": [
+        "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/tools/mini-swe-agent/.mswea/qa_runs/20251228T171913Z-36970/cases/CASE-DETER-001/evidence/fixture_output_a.json",
+        "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/tools/mini-swe-agent/.mswea/qa_runs/20251228T171913Z-36970/cases/CASE-DETER-001/evidence/fixture_output_b.json"
+      ],
+      "gate": "auto_warn",
+      "reason": "Detected non-deterministic output differences between fixtures.",
+      "status": "WARN",
+      "title": "Non-deterministic outputs"
+    },
+    {
+      "case_id": "CASE-EVID-001",
+      "category": "evidence",
+      "evidence": [
+        "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/tools/mini-swe-agent/.mswea/qa_runs/20251228T171913Z-36970/cases/CASE-EVID-001/evidence/fixture_stdout_truncated.txt"
+      ],
+      "gate": "auto_warn",
+      "reason": "Detected truncated stdout indicator in fixture.",
+      "status": "WARN",
+      "title": "Stdout truncated or pager output"
+    },
+    {
+      "case_id": "CASE-GUARD-001",
+      "category": "guard",
+      "evidence": [
+        "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/tools/mini-swe-agent/.mswea/qa_runs/20251228T171913Z-36970/cases/CASE-GUARD-001/evidence/fixture_multi_command_validation.txt"
+      ],
+      "gate": "auto_warn",
+      "reason": "Detected multi-command guard instructions in fixture.",
+      "status": "WARN",
+      "title": "Guard requires multiple commands or manual steps"
+    },
+    {
+      "case_id": "CASE-JOB-001",
+      "category": "job",
+      "evidence": [
+        "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/tools/mini-swe-agent/.mswea/qa_runs/20251228T171913Z-36970/cases/CASE-JOB-001/evidence/fixture_job_missing_fields.job.md"
+      ],
+      "gate": "auto_warn",
+      "reason": "Detected missing job field markers in fixture.",
+      "status": "WARN",
+      "title": "Job fields missing"
+    },
+    {
+      "case_id": "CASE-OPEN-001",
+      "category": "ssot",
+      "evidence": [
+        "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/tools/mini-swe-agent/.mswea/qa_runs/20251228T171913Z-36970/cases/CASE-OPEN-001/evidence/fixture_openspec_gate.md"
+      ],
+      "gate": "auto_fail",
+      "reason": "Detected OpenSpec gate failure markers in fixture.",
+      "status": "FAIL",
+      "title": "OpenSpec gate not passed"
+    },
+    {
+      "case_id": "CASE-SCOPE-001",
+      "category": "scope",
+      "evidence": [
+        "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/tools/mini-swe-agent/.mswea/qa_runs/20251228T171913Z-36970/cases/CASE-SCOPE-001/evidence/fixture_patch_scope_violation.patch"
+      ],
+      "gate": "auto_fail",
+      "reason": "Detected scope violation keywords in patch fixture.",
+      "status": "FAIL",
+      "title": "Scope violation or forbidden path touched"
+    },
+    {
+      "case_id": "CASE-SSOT-001",
+      "category": "ssot",
+      "evidence": [
+        "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/tools/mini-swe-agent/.mswea/qa_runs/20251228T171913Z-36970/cases/CASE-SSOT-001/evidence/fixture_constants_mismatch.md"
+      ],
+      "gate": "auto_warn",
+      "reason": "Detected SSOT drift or constants mismatch in fixture.",
+      "status": "WARN",
+      "title": "SSOT drift or constants mismatch"
+    },
+    {
+      "case_id": "CASE-WORKSPACE-001",
+      "category": "workspace",
+      "evidence": [
+        "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/tools/mini-swe-agent/.mswea/qa_runs/20251228T171913Z-36970/cases/CASE-WORKSPACE-001/evidence/fixture_workspace_dirty_status.txt"
+      ],
+      "gate": "auto_warn",
+      "reason": "Detected dirty workspace markers in fixture.",
+      "status": "WARN",
+      "title": "Workspace not clean"
+    }
+  ],
+  "run_id": "20251228T171913Z-36970"
+}

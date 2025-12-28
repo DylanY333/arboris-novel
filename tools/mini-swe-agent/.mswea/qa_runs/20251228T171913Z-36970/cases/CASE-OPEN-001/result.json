@@ -1,0 +1,11 @@
+{
+  "case_id": "CASE-OPEN-001",
+  "category": "ssot",
+  "evidence": [
+    "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/tools/mini-swe-agent/.mswea/qa_runs/20251228T171913Z-36970/cases/CASE-OPEN-001/evidence/fixture_openspec_gate.md"
+  ],
+  "gate": "auto_fail",
+  "reason": "Detected OpenSpec gate failure markers in fixture.",
+  "status": "FAIL",
+  "title": "OpenSpec gate not passed"
+}
