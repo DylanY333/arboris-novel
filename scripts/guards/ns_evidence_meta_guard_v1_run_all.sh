@@ -97,6 +97,32 @@ if ! bash scripts/guards/ns_gov_freeze_task_no_reply_pack_v1_run_all.sh >/dev/nu
   ((fail_count+=1)) || true
 fi
 
+echo
+echo "--- policy sweep ---"
+P2_VALIDATOR="scripts/guards/ns_ops_read_latest_p2_validator_v1_run_all.sh"
+P3_VALIDATOR="scripts/guards/ns_ops_read_latest_p3_validator_v1_run_all.sh"
+
+if [[ ! -f "$P2_VALIDATOR" ]]; then
+  echo "FAIL: missing validator guard: $P2_VALIDATOR"
+  exit 2
+fi
+if [[ ! -f "$P3_VALIDATOR" ]]; then
+  echo "FAIL: missing validator guard: $P3_VALIDATOR"
+  exit 2
+fi
+
+if bash "$P2_VALIDATOR"; then
+  echo "POLICY_SWEEP_P2=PASS"
+else
+  echo "POLICY_SWEEP_P2=FAIL"
+fi
+
+if bash "$P3_VALIDATOR"; then
+  echo "POLICY_SWEEP_P3=PASS"
+else
+  echo "POLICY_SWEEP_P3=FAIL"
+fi
+
 if [[ "$BLOCK" == "1" && "$fail_count" -ne 0 ]]; then
   echo "FAIL: evidence gaps found (blocking)"
   exit 1
