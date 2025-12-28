@@ -52,6 +52,14 @@
           <p class="history-line">{{ selectedHistoryLine1 }}</p>
           <p class="history-line">{{ selectedHistoryLine2 }}</p>
         </div>
+        <div class="history-selected" data-testid="read-latest-debug-panel">
+          <p class="history-line">selected_snapshot_id={{ selectedId || "N/A" }}</p>
+          <p class="history-line">latest_snapshot_id={{ latestSnapshotId || "N/A" }}</p>
+          <p class="history-line">is_latest={{ isLatestSelected ? "true" : "false" }}</p>
+          <p class="history-line">index_refreshed_at={{ indexRefreshedAt || "N/A" }}</p>
+          <p class="history-line">index_cache_state={{ indexCacheState }}</p>
+          <p class="history-line">snapshot_cache_state={{ snapshotCacheState }}</p>
+        </div>
       </div>
 
       <div v-if="viewError" class="snapshot-error">
@@ -357,6 +365,8 @@
 import { computed, onMounted, ref, watch } from "vue";
 import {
   consumeSnapshot,
+  getIndexCacheState,
+  getSnapshotCacheState,
   listSnapshots,
   loadSnapshotById,
   resetSnapshotIndexCache,
@@ -406,6 +416,14 @@ export default {
         return false;
       }
       return !isLatestSelected.value;
+    });
+    const indexCacheState = computed(() => {
+      void snapshots.value;
+      return getIndexCacheState();
+    });
+    const snapshotCacheState = computed(() => {
+      void currentSnapshot.value;
+      return getSnapshotCacheState(selectedId.value);
     });
 
     const loadSnapshot = async (snapshotId) => {
@@ -1025,13 +1043,16 @@ export default {
       listLoading,
       listError,
       indexRefreshedAt,
+      indexCacheState,
       selectedHistoryLine1,
       selectedHistoryLine2,
       viewError,
       isLatestSelected,
+      latestSnapshotId,
       refreshHistory,
       jumpToLatest,
       showReadLatestWarning,
+      snapshotCacheState,
       selectedRelativePath,
       copyPath,
       copyOpenHint,

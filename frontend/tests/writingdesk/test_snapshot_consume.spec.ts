@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import SnapshotViewer from '../../components/writingdesk/SnapshotViewer.vue'
 import {
   consumeSnapshot,
+  getIndexCacheState,
+  getSnapshotCacheState,
   listSnapshots,
   loadSnapshotById,
   resetSnapshotIndexCache,
@@ -382,6 +384,149 @@ describe('snapshot history list', () => {
     expect(wrapper.get('[data-testid="snapshot-history-select"]').element.value).toBe('latest')
     expect(wrapper.find('[data-testid="read-latest-warning"]').exists()).toBe(false)
     expect(indexFetches).toBe(1)
+  })
+
+  it('renders debug panel with read-latest keys', async () => {
+    mockFetch(async () => ({
+      ok: true,
+      json: async () => ({ version: 'v1', snapshots: [] }),
+    }))
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+
+    const panel = wrapper.get('[data-testid="read-latest-debug-panel"]')
+    expect(panel.text()).toContain('selected_snapshot_id=')
+    expect(panel.text()).toContain('latest_snapshot_id=')
+    expect(panel.text()).toContain('is_latest=')
+    expect(panel.text()).toContain('index_refreshed_at=')
+    expect(panel.text()).toContain('index_cache_state=')
+    expect(panel.text()).toContain('snapshot_cache_state=')
+  })
+
+  it('updates debug panel is_latest based on selection', async () => {
+    const index = {
+      version: 'v1',
+      snapshots: [
+        {
+          snapshot_id: 'latest',
+          snapshot_sha256: 'sha-latest',
+          created_at: '2025-01-03T00:00:00Z',
+          relative_path: 'data/snapshots/latest.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+        {
+          snapshot_id: 'older',
+          snapshot_sha256: 'sha-older',
+          created_at: '2025-01-02T00:00:00Z',
+          relative_path: 'data/snapshots/older.json',
+          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+        },
+      ],
+    }
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
+        return { ok: true, json: async () => index }
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          task_id: 'NS-PE-911-E2E-FullLoop-v1',
+          payload_v3: { template_context: {} },
+          rendered: {},
+          meta: { prompt_blocks_result: { blocks: [] } },
+        }),
+      }
+    })
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+
+    const panel = wrapper.get('[data-testid="read-latest-debug-panel"]')
+    expect(panel.text()).toContain('is_latest=true')
+
+    const select = wrapper.get('[data-testid="snapshot-history-select"]')
+    await select.setValue('older')
+    await flushPromises()
+
+    expect(panel.text()).toContain('is_latest=false')
+  })
+
+  it('shows cache state hit/miss in debug panel', async () => {
+    let indexCalls = 0
+    mockFetch(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/api/writingdesk/snapshots/index')) {
+        indexCalls += 1
+        if (indexCalls === 1) {
+          return { ok: true, json: async () => ({ version: 'v1', snapshots: [] }) }
+        }
+        return {
+          ok: true,
+          json: async () => ({
+            version: 'v1',
+            snapshots: [
+              {
+                snapshot_id: 'latest',
+                snapshot_sha256: 'sha-latest',
+                created_at: '2025-01-03T00:00:00Z',
+                relative_path: 'data/snapshots/latest.json',
+                producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
+              },
+            ],
+          }),
+        }
+      }
+      if (url.endsWith('/api/writingdesk/snapshots/latest')) {
+        return {
+          ok: true,
+          json: async () => ({
+            task_id: 'NS-PE-911-E2E-FullLoop-v1',
+            payload_v3: { template_context: {} },
+            rendered: {},
+            meta: { prompt_blocks_result: { blocks: [] } },
+          }),
+        }
+      }
+      return { ok: false, json: async () => ({}) }
+    })
+
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: {} },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
+
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
+    await flushPromises()
+
+    const panel = wrapper.get('[data-testid="read-latest-debug-panel"]')
+    expect(getIndexCacheState()).toBe('miss')
+    expect(panel.text()).toContain('index_cache_state=miss')
+
+    await (wrapper.vm as { refreshHistory: () => Promise<void> }).refreshHistory()
+    await flushPromises()
+
+    expect(getIndexCacheState()).toBe('hit')
+    expect(getSnapshotCacheState('latest')).toBe('hit')
+    expect(panel.text()).toContain('index_cache_state=hit')
+    expect(panel.text()).toContain('snapshot_cache_state=hit')
   })
 
   it('updates refreshed time on force refresh', async () => {

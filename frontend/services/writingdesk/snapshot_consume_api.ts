@@ -59,6 +59,20 @@ export function resetSnapshotIndexCache(): void {
   snapshotCache.clear();
 }
 
+export function getIndexCacheState(): "hit" | "miss" {
+  return cachedIndex && cachedIndex.length > 0 ? "hit" : "miss";
+}
+
+export function getSnapshotCacheState(snapshotId: string): "hit" | "miss" {
+  if (!snapshotId) {
+    return "miss";
+  }
+  if (!snapshotCache.has(snapshotId)) {
+    return "miss";
+  }
+  return snapshotCache.get(snapshotId) ? "hit" : "miss";
+}
+
 export function consumeSnapshot(snapshot: unknown): SnapshotConsumeResult {
   if (!snapshot || typeof snapshot !== "object") {
     return { ok: false, error: "missing_snapshot" };
