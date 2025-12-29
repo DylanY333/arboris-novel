@@ -1,1 +1,0 @@
-Detected truncated stdout indicator in fixture.

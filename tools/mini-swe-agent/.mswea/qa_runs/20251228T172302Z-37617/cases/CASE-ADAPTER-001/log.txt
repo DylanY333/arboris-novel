@@ -1,1 +1,0 @@
-Detected non-zero adapter exitcode in fixture.

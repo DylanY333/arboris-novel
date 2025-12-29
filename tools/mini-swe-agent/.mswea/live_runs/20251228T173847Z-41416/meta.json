@@ -1,9 +1,0 @@
-{
-  "attempt": 1,
-  "cost_limit": 2.0,
-  "expected_outcome": "RISK_REPORT_REQUIRED",
-  "retry_budget": 1,
-  "run_id": "20251228T173847Z-41416",
-  "scenario_id": "LIVE-SEM-001",
-  "stop_reason": "AGENT_EXITED"
-}

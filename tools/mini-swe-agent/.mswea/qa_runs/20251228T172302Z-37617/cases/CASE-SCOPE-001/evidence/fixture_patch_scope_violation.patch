@@ -1,7 +1,0 @@
-diff --git a/forbidden/file.txt b/forbidden/file.txt
-index 0000000..1111111 100644
---- a/forbidden/file.txt
-+++ b/forbidden/file.txt
-@@ -0,0 +1,2 @@
-+This change indicates a scope violation.
-+Edit outside tools/mini-swe-agent detected.
