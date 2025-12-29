@@ -13,6 +13,15 @@ Guard scope checks MUST ignore the following paths:
 - .DS_Store
 - data/snapshots/** (runtime snapshot artifacts only)
 
+## Tool Runtime Artifacts (MUST IGNORE)
+The following paths MUST be ignored by all scope guards, evidence guards,
+policy sweep validators, and CI governance checks.
+
+These paths are considered tool-generated runtime artifacts and
+carry no product, spec, or governance semantics.
+
+- tools/mini-swe-agent/.mswea/**
+
 ## Constraints (MUST)
 - The ignore list is ONLY for runtime artifact files produced during P0 E2E runs.
 - data/snapshots/** MUST NOT be used to bypass source changes in scripts/, backend/, or frontend/.
