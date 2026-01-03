@@ -1,0 +1,35 @@
+name: CI Commit Done Tasks
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - "ci/**"
+      - "feature/**"
+
+permissions:
+  contents: write
+
+jobs:
+  commit_done_tasks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git identity
+        run: |
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+
+      - name: Run commit-done-tasks script
+        run: |
+          chmod +x scripts/ci/commit_done_tasks_v1.sh
+          ./scripts/ci/commit_done_tasks_v1.sh
+
+      - name: Push back to same branch
+        run: |
+          git push

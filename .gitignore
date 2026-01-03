@@ -48,3 +48,8 @@ temp/
 
 arboris-novel-v1.3.0/
 使用说明.md
+ 
+# automation artifacts
+artifacts/**
+!artifacts/task_done/
+!artifacts/task_done/*.done
