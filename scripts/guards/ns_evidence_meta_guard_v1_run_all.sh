@@ -101,6 +101,8 @@ echo
 echo "--- policy sweep ---"
 P2_VALIDATOR="scripts/guards/ns_ops_read_latest_p2_validator_v1_run_all.sh"
 P3_VALIDATOR="scripts/guards/ns_ops_read_latest_p3_validator_v1_run_all.sh"
+NSUX202_VALIDATOR="scripts/guards/ns_ops_ns_ux_202_validator_v1_run_all.sh"
+NSUX203_VALIDATOR="scripts/guards/ns_ops_ns_ux_203_validator_v1_run_all.sh"
 
 if [[ ! -f "$P2_VALIDATOR" ]]; then
   echo "FAIL: missing validator guard: $P2_VALIDATOR"
@@ -121,6 +123,38 @@ if bash "$P3_VALIDATOR"; then
   echo "POLICY_SWEEP_P3=PASS"
 else
   echo "POLICY_SWEEP_P3=FAIL"
+fi
+
+echo
+echo "=== NS-UX-202 Advice/Explain/Revision Boundary (BLOCKING) ==="
+if [[ -x "$NSUX202_VALIDATOR" ]]; then
+  if "$NSUX202_VALIDATOR"; then
+    echo "POLICY_NSUX202=PASS"
+  else
+    echo "POLICY_NSUX202=FAIL"
+    echo "BLOCKED_BY_NSUX202_GOVERNANCE"
+    exit 1
+  fi
+else
+  echo "POLICY_NSUX202=FAIL"
+  echo "FAIL: missing NSUX202 guard runner"
+  exit 1
+fi
+
+echo
+echo "=== NS-UX-203 Advice Exit Conditions (BLOCKING) ==="
+if [[ -x "$NSUX203_VALIDATOR" ]]; then
+  if "$NSUX203_VALIDATOR"; then
+    echo "POLICY_NSUX203=PASS"
+  else
+    echo "POLICY_NSUX203=FAIL"
+    echo "BLOCKED_BY_NSUX203_GOVERNANCE"
+    exit 1
+  fi
+else
+  echo "POLICY_NSUX203=FAIL"
+  echo "FAIL: missing NSUX203 guard runner"
+  exit 1
 fi
 
 if [[ "$BLOCK" == "1" && "$fail_count" -ne 0 ]]; then
