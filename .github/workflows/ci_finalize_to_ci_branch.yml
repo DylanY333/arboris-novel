@@ -1,0 +1,41 @@
+name: CI Finalize to ci/finalized
+
+on:
+  push:
+    branches:
+      - "task/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  finalize:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure git identity
+        run: |
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+
+      - name: Prepare ci/finalized branch
+        run: |
+          set -e
+          git fetch origin
+          SRC_BRANCH="${GITHUB_REF_NAME}"
+          git checkout -B ci/finalized "origin/${SRC_BRANCH}"
+          echo "Finalize source branch: ${SRC_BRANCH}"
+          echo "Working on branch: ci/finalized"
+
+      - name: Run finalize script (CI only)
+        run: |
+          ./scripts/ci/commit_done_tasks_v1.sh
+
+      - name: Push ci/finalized
+        run: |
+          git push origin ci/finalized --force-with-lease
