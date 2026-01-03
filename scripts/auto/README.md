@@ -39,3 +39,7 @@ The PR drafter reads `artifacts/task_queue/*.json` and writes proposal-only draf
 ```bash
 python3 scripts/auto/pr_drafter_v1.py
 ```
+
+## De-dup Semantics
+Entry-level de-dup is the SSOT and is enforced via the canonical index (`artifacts/canonical_index/index.json`).
+Downstream skips in queue/pr drafter are output idempotency only and must not be treated as semantic de-dup.
