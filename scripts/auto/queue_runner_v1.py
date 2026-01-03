@@ -13,12 +13,20 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Iterable, Set, Tuple
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from scripts.tools.mswea_040_canonical_key_v1 import compute_canonical_key
+from scripts.tools.mswea_040_entry_dedup_v1 import enforce_entry_dedup
 
 
 MAX_READ_BYTES = 256 * 1024  # 256KB
@@ -157,13 +165,6 @@ def route_one(rel_path: str, text: str) -> RoutingResult:
     )
 
 
-def canonical_key_for_file(repo_root: Path, p: Path) -> str:
-    rel = str(p.relative_to(repo_root))
-    st = p.stat()
-    payload = f"{rel}:{st.st_size}:{int(st.st_mtime)}"
-    return sha256_hex(payload)
-
-
 def load_existing_keys(task_queue_dir: Path) -> Set[str]:
     keys: Set[str] = set()
     if not task_queue_dir.exists():
@@ -210,6 +211,8 @@ def main(argv: list[str]) -> int:
     repo_root = Path(args.repo_root) if args.repo_root else get_repo_root()
     inbox_dir = (repo_root / args.inbox_dir).resolve()
     task_queue_dir = (repo_root / args.task_queue_dir).resolve()
+    canonical_index_path = (repo_root / "artifacts/canonical_index/index.json").resolve()
+    dedup_enabled = os.environ.get("MSWEA_040_DEDUP", "1") != "0"
 
     print(f"repo_root={repo_root}")
     print(f"inbox_dir={inbox_dir}")
@@ -221,20 +224,30 @@ def main(argv: list[str]) -> int:
 
     for p in iter_inbox_files(inbox_dir):
         rel = str(p.relative_to(repo_root))
-        ck = canonical_key_for_file(repo_root, p)
+
+        text = read_text_limited(p)
+        rr = route_one(rel, text)
+        source_rel = f"{args.inbox_dir}/{str(p.relative_to(inbox_dir))}".replace("\\", "/")
+        ck = compute_canonical_key(rr.task_type, source_rel, text)
+        task_id = build_task_id(ck)
+
+        if dedup_enabled:
+            accepted = enforce_entry_dedup(canonical_index_path, ck, rr.task_type, source_rel, task_id)
+            if not accepted:
+                print(f"REJECT_DUP canonical_key={ck} source={source_rel}")
+                skipped += 1
+                continue
+            print(f"ACCEPT canonical_key={ck} source={source_rel}")
 
         if ck in existing_keys:
             print(f"SKIP_DUP rel={rel} canonical_key={ck}")
             skipped += 1
             continue
 
-        text = read_text_limited(p)
-        rr = route_one(rel, text)
-
         task = {
-            "task_id": build_task_id(ck),
+            "task_id": task_id,
             "task_type": rr.task_type,
-            "source": f"{args.inbox_dir}/{str(p.relative_to(inbox_dir))}".replace("\\", "/"),
+            "source": source_rel,
             "detected_signal": rr.detected_signal,
             "allowed_paths": rr.allowed_paths,
             "forbidden_paths": rr.forbidden_paths,
