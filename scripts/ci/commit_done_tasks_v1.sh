@@ -90,11 +90,11 @@ for done_path in "${done_files[@]}"; do
   git add "${to_add[@]}"
 
   if git diff --cached --quiet; then
-    echo "SKIP: nothing staged for $task_id"
-    continue
+    echo "NOTE: no staged changes for $task_id; creating empty finalize commit"
+    git commit --allow-empty -m "auto(ci): finalize ${task_id}"
+  else
+    git commit -m "auto(ci): finalize ${task_id}"
   fi
-
-  git commit -m "auto(ci): finalize ${task_id}"
 
   echo "Committed ${task_id}"
 done
