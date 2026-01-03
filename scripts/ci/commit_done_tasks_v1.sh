@@ -70,6 +70,12 @@ for done_path in "${done_files[@]}"; do
   task_id="$(basename "$done_path" .done)"
   echo "--- Processing task: $task_id ---"
 
+  existing_finalize="$(git log --format='%H' -n 1 --grep="^auto(ci): finalize ${task_id}$" || true)"
+  if [[ -n "${existing_finalize}" ]]; then
+    echo "SKIP_FINALIZE: ${task_id} already finalized at ${existing_finalize}"
+    continue
+  fi
+
   allowed=()
   while IFS= read -r line; do
     [[ -n "$line" ]] && allowed+=("$line")
