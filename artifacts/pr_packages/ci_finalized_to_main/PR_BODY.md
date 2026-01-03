@@ -3,7 +3,7 @@
 
 ## Context
 - source_branch: ci/finalized
-- target_branch: ns-sys-agent-041-runner-bridge-v1
+- target_branch: main
 - generated_by: human (repo-local PR package)
 - status: PROPOSAL (NOT MERGED)
 
@@ -12,7 +12,7 @@ This PR package consolidates (base: ns-sys-agent-041-runner-bridge-v1):
 - finalize de-dup behavior
 - dual-branch model (task/* vs ci/finalized) to eliminate rebase/ahead loops
 - CI workflow to write finalize commits only to ci/finalized
-- PR template for ci/finalized → ns-sys-agent-041-runner-bridge-v1 reviews
+- PR template for ci/finalized → main reviews
 
 ## Scope
 
@@ -38,7 +38,7 @@ This change set is limited to Allowed paths. Forbidden paths will not be touched
 - Add DONE marker + CI finalize flow and enforce CI as single writer.
 - Add finalize de-dup logic to prevent repeated finalize noise.
 - Add dual-branch governance SSOT and CI workflow that finalizes into ci/finalized only.
-- Add ci/finalized → ns-sys-agent-041-runner-bridge-v1 PR template.
+- Add ci/finalized → main PR template.
 
 ## Evidence
 - Guard PASS:

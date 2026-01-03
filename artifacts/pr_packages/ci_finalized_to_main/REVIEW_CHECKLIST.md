@@ -1,4 +1,4 @@
-# Review Checklist — ci/finalized → ns-sys-agent-041-runner-bridge-v1
+# Review Checklist — ci/finalized → main
 
 ## 1) Scope & Paths
 - [ ] No changes under openspec/**

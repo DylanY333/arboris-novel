@@ -1,4 +1,4 @@
-# Merge Steps (No-UI) — ci/finalized → ns-sys-agent-041-runner-bridge-v1
+# Merge Steps (No-UI) — ci/finalized → main
 
 ## Preconditions
 - Review checklist completed and approved.
@@ -14,7 +14,7 @@
    git pull --ff-only bshare main
 
 3) Merge ci/finalized into main (no fast-forward for audit trail recommended):
-   git merge --no-ff bshare/ci/finalized -m "merge: ci/finalized → ns-sys-agent-041-runner-bridge-v1 (NS-AUTO P0/P1)"
+   git merge --no-ff bshare/ci/finalized -m "merge: ci/finalized → main (NS-AUTO P0/P1)"
 
 4) Run any required guards/tests (optional if already validated):
    # example:
