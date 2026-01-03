@@ -240,7 +240,7 @@ def main(argv: list[str]) -> int:
             print(f"ACCEPT canonical_key={ck} source={source_rel}")
 
         if ck in existing_keys:
-            print(f"SKIP_DUP rel={rel} canonical_key={ck}")
+            print(f"SKIP_ALREADY_QUEUED canonical_key={ck}")
             skipped += 1
             continue
 
@@ -273,7 +273,7 @@ def main(argv: list[str]) -> int:
                 f"signal={task['detected_signal']}"
             )
 
-    print(f"summary: created={created} skipped_dup={skipped}")
+    print(f"summary: created={created} skipped_output_idempotent={skipped}")
     return 0
 
 

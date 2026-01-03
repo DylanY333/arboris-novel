@@ -126,7 +126,7 @@ def main(argv: list[str]) -> int:
 
         draft_path = drafts_dir / f"{task_id}.md"
         if draft_path.exists():
-            print(f"SKIP_DUP task_id={task_id}")
+            print(f"SKIP_ALREADY_DRAFTED task_id={task_id}")
             skipped += 1
             continue
 
