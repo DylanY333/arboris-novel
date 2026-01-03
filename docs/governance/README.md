@@ -23,6 +23,7 @@
 
 ## Governance Index
 - `docs/governance/README.md` — Canonical governance index and rules of record.
+- `docs/governance/task_routing_policy_ssot_v1.md` — Task routing policy SSOT v1 (task candidates, permissions, and governance gates).
 - (Add new governance docs here following the instructions below.)
 
 ## How to Add a Governance Doc
