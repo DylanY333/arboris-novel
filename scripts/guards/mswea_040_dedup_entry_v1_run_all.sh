@@ -7,6 +7,9 @@ WORKDIR="$(mktemp -d)"
 trap 'rm -rf "${WORKDIR}"' EXIT
 
 mkdir -p "${WORKDIR}/scripts/auto" "${WORKDIR}/scripts/tools"
+cp "${ROOT}/scripts/__init__.py" "${WORKDIR}/scripts/"
+cp "${ROOT}/scripts/auto/__init__.py" "${WORKDIR}/scripts/auto/"
+cp "${ROOT}/scripts/tools/__init__.py" "${WORKDIR}/scripts/tools/"
 cp "${ROOT}/scripts/auto/queue_runner_v1.py" "${WORKDIR}/scripts/auto/"
 cp "${ROOT}/scripts/tools/mswea_040_canonical_key_v1.py" "${WORKDIR}/scripts/tools/"
 cp "${ROOT}/scripts/tools/mswea_040_entry_dedup_v1.py" "${WORKDIR}/scripts/tools/"
@@ -19,8 +22,8 @@ exit=1
 scripts/guards/ns_example_guard_v1_run_all.sh
 EOF
 
-OUT1="$(cd "${WORKDIR}" && python3 scripts/auto/queue_runner_v1.py)"
-OUT2="$(cd "${WORKDIR}" && python3 scripts/auto/queue_runner_v1.py)"
+OUT1="$(cd "${WORKDIR}" && python3 -m scripts.auto.queue_runner_v1)"
+OUT2="$(cd "${WORKDIR}" && python3 -m scripts.auto.queue_runner_v1)"
 
 printf "%s\n" "${OUT1}"
 printf "%s\n" "${OUT2}"

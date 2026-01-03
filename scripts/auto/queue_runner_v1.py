@@ -21,10 +21,6 @@ from datetime import datetime
 from pathlib import Path
 from typing import Iterable, Set, Tuple
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
-
 from scripts.tools.mswea_040_canonical_key_v1 import compute_canonical_key
 from scripts.tools.mswea_040_entry_dedup_v1 import enforce_entry_dedup
 

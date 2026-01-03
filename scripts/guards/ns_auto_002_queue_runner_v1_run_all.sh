@@ -19,7 +19,7 @@ scripts/guards/ns_example_guard_v1_run_all.sh
 EOF
 
 echo "=== EVD-1 run queue runner ==="
-python3 scripts/auto/queue_runner_v1.py
+python3 -m scripts.auto.queue_runner_v1
 
 echo "=== EVD-2 verify outputs ==="
 CNT="$(ls -1 artifacts/task_queue/*.json 2>/dev/null | wc -l | tr -d ' ')"
