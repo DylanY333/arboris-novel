@@ -70,7 +70,10 @@ for done_path in "${done_files[@]}"; do
   task_id="$(basename "$done_path" .done)"
   echo "--- Processing task: $task_id ---"
 
-  mapfile -t allowed < <(allowed_files_for_task "$task_id" || true)
+  allowed=()
+  while IFS= read -r line; do
+    [[ -n "$line" ]] && allowed+=("$line")
+  done < <(allowed_files_for_task "$task_id" || true)
   if [[ ${#allowed[@]} -eq 0 ]]; then
     echo "SKIP: unknown task_id=$task_id (no allowed-files mapping)"
     continue
