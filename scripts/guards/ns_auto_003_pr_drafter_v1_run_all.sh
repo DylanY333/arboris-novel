@@ -25,7 +25,7 @@ cat > artifacts/task_queue/auto-fixture.json <<'JSON'
 JSON
 
 echo "=== EVD-1 run pr drafter ==="
-python3 scripts/auto/pr_drafter_v1.py
+python3 -m scripts.auto.pr_drafter_v1
 
 echo "=== EVD-2 verify outputs ==="
 COUNT="$(ls -1 artifacts/pr_drafts/*.md 2>/dev/null | wc -l | tr -d ' ')"
