@@ -1,0 +1,28 @@
+name: mswea-review-lint-v1
+
+on:
+  pull_request:
+  push:
+
+jobs:
+  review-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run review lint (non-blocking)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
+            python3 scripts/ci/mswea_060_review_lint_v1.py \
+              --base "${{ github.event.pull_request.base.sha }}" \
+              --head "${{ github.event.pull_request.head.sha }}"
+          else
+            python3 scripts/ci/mswea_060_review_lint_v1.py \
+              --base "${{ github.event.before }}" \
+              --head "${{ github.sha }}"
+          fi
