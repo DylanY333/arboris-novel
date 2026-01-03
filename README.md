@@ -310,3 +310,5 @@ docker compose -f deploy/docker-compose.yml up -d --build
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 [![Star History Chart](https://api.star-history.com/svg?repos=t59688/arboris-novel&type=Date)](https://star-history.com/#t59688/arboris-novel&Date)
+
+- MSWEA-050: PR Templates & Review Checklists v1 (ci/finalized → main)
