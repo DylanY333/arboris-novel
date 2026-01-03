@@ -26,6 +26,7 @@
 - `docs/governance/auto_failure_triage_rules_ssot_v1.md` — NS-AUTO-010 auto failure/lock/triage rules SSOT v1.
 - `docs/governance/auto_done_ci_finalize_flow_ssot_v1.md` — NS-AUTO-020 DONE + CI finalize commit flow SSOT v1.
 - `docs/governance/dual_branch_ci_finalize_ssot_v1.md` — NS-AUTO-P1-040 dual-branch CI finalize governance SSOT v1.
+- `docs/governance/guard_scripts_executable_policy_ssot_v1.md` — NS-OPS-010 guard scripts executable policy SSOT v1.
 - `docs/governance/task_routing_policy_ssot_v1.md` — Task routing policy SSOT v1 (task candidates, permissions, and governance gates).
 - (Add new governance docs here following the instructions below.)
 
