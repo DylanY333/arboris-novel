@@ -131,11 +131,22 @@ fi
 echo
 echo "=== TAG → MODULE MAPPING (OBSERVE) ==="
 if [[ -x "$TAGMAP_VALIDATOR" ]]; then
-  if "$TAGMAP_VALIDATOR"; then
-    echo "POLICY_TAGMAP=PASS"
-  else
+  tagmap_out="$("$TAGMAP_VALIDATOR")"
+  tagmap_exit=$?
+  echo "$tagmap_out"
+  unmapped_line="$(echo "$tagmap_out" | rg -m1 "^UNMAPPED_TAGS=" || true)"
+  unmapped_count="${unmapped_line#UNMAPPED_TAGS=}"
+  if [[ "$tagmap_exit" -ne 0 || -z "$unmapped_line" ]]; then
     echo "POLICY_TAGMAP=FAIL"
+    echo "BLOCKED_BY_TAGMAP_UNMAPPED=1"
+    exit 1
   fi
+  if [[ "$unmapped_count" != "0" ]]; then
+    echo "POLICY_TAGMAP=FAIL"
+    echo "BLOCKED_BY_TAGMAP_UNMAPPED=1"
+    exit 1
+  fi
+  echo "POLICY_TAGMAP=PASS"
 else
   echo "POLICY_TAGMAP=FAIL"
   echo "WARN: missing TAGMAP guard runner"
