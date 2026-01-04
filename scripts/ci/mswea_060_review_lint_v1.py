@@ -75,7 +75,8 @@ def main() -> int:
     head = args.head
 
     changed = _get_changed_files(base, head)
-    if not changed:
+    no_diff = not changed
+    if no_diff:
         _print("NOTICE: NO_DIFF_AVAILABLE")
 
     for path in changed:
@@ -92,20 +93,21 @@ def main() -> int:
 
     pr_body = _load_pr_body_from_event(os.environ.get("GITHUB_EVENT_PATH"))
     if pr_body is None:
-        template = Path(".github/pull_request_template.md")
-        checklist = Path("docs/governance/mswea_review_checklist_v1.md")
-        if not template.exists() or not checklist.exists():
-            _print("NOTICE: PR_BODY_SECTIONS_MISSING")
-        else:
-            pr_body = _find_pr_package_body()
-            if pr_body is None:
+        pr_body = _find_pr_package_body()
+        if pr_body is None:
+            template = Path(".github/pull_request_template.md")
+            checklist = Path("docs/governance/mswea_review_checklist_v1.md")
+            if not template.exists() or not checklist.exists():
                 _print("NOTICE: PR_BODY_SECTIONS_MISSING")
 
     if pr_body:
         if not _check_pr_body_sections(pr_body):
             _print("NOTICE: PR_BODY_SECTIONS_MISSING")
         if not _check_evidence_command(pr_body):
-            _print("NOTICE: EVIDENCE_COMMAND_MISSING")
+            if no_diff:
+                _print("INFO: EVIDENCE_COMMAND_MISSING")
+            else:
+                _print("NOTICE: EVIDENCE_COMMAND_MISSING")
 
     _print("RESULT: PASS (non-blocking)")
     return 0
