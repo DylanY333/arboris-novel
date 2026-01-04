@@ -40,7 +40,7 @@ The first matching rule applies.
 - Owner: Module12 (WritingDesk)
 
 ### Rule 9 — NS-GOV-* / NS-OPS-* / NS-SYS-* / GX-*
-- Pattern: ^(NS-GOV-|NS-OPS-|NS-SYS-|GX)
+- Pattern: ^(NS-GOV-|NS-OPS-|NS-SYS-|NS-SYSTEM-|GX)
 - Owner: Module11 (Governance)
 
 ### Rule 10 — NS-CHAR-*
