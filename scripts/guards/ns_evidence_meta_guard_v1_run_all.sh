@@ -106,6 +106,7 @@ NSUX200_VALIDATOR="scripts/guards/ns_ops_ns_ux_200_language_guard_v1_run_all.sh"
 NSUX201_VALIDATOR="scripts/guards/ns_ops_ns_ux_201_validator_v1_run_all.sh"
 NSUX202_VALIDATOR="scripts/guards/ns_ops_ns_ux_202_validator_v1_run_all.sh"
 NSUX203_VALIDATOR="scripts/guards/ns_ops_ns_ux_203_validator_v1_run_all.sh"
+MODTAG_VALIDATOR="scripts/guards/ns_ops_module_tag_coverage_validator_v1_run_all.sh"
 
 if [[ ! -f "$P2_VALIDATOR" ]]; then
   echo "FAIL: missing validator guard: $P2_VALIDATOR"
@@ -208,6 +209,19 @@ else
   echo "POLICY_NSUX203=FAIL"
   echo "FAIL: missing NSUX203 guard runner"
   exit 1
+fi
+
+echo
+echo "=== MODULE ↔ TAG COVERAGE (OBSERVE) ==="
+if [[ -x "$MODTAG_VALIDATOR" ]]; then
+  if "$MODTAG_VALIDATOR"; then
+    echo "POLICY_MODTAG=PASS"
+  else
+    echo "POLICY_MODTAG=FAIL"
+  fi
+else
+  echo "POLICY_MODTAG=FAIL"
+  echo "WARN: missing MODTAG guard runner"
 fi
 
 if [[ "$BLOCK" == "1" && "$fail_count" -ne 0 ]]; then
