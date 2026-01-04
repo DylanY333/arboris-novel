@@ -242,3 +242,18 @@ fi
 
 echo "NON-BLOCKING: evidence gaps reported"
 exit 0
+
+echo
+echo "=== NS-UX-204 Advice Output Boundary (BLOCKING) ==="
+if [[ -x scripts/guards/ns_ops_ns_ux_204_validator_v1_run_all.sh ]]; then
+  if scripts/guards/ns_ops_ns_ux_204_validator_v1_run_all.sh; then
+    echo "POLICY_NSUX204=PASS"
+  else
+    echo "POLICY_NSUX204=FAIL"
+    echo "BLOCKED_BY_NSUX204_GOVERNANCE=1"
+    exit 1
+  fi
+else
+  echo "FAIL: missing NSUX204 guard runner"
+  exit 1
+fi
