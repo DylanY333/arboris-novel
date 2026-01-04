@@ -15,6 +15,18 @@ The first matching rule applies.
 - Owner: Module11 (Governance/Tooling)
 - Rationale: Mini SWE Agent toolchain release tags.
 
+### Rule X1 — NS-DATA-*
+- Pattern: ^NS-DATA-
+- Owner: Module1 (Data / Ingest)
+
+### Rule X2 — NS-TPL-*
+- Pattern: ^NS-TPL-
+- Owner: Module2 (Template Layer)
+
+### Rule X3 — NS-DBG-*
+- Pattern: ^NS-DBG-
+- Owner: Module9 (Debug / Trace)
+
 ### Rule 3 — NS-RAG-*
 - Pattern: ^NS-RAG-
 - Owner: Module3 (Orchestrator / RAG)
