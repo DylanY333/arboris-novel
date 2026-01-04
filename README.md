@@ -312,3 +312,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 [![Star History Chart](https://api.star-history.com/svg?repos=t59688/arboris-novel&type=Date)](https://star-history.com/#t59688/arboris-novel&Date)
 
 - MSWEA-050: PR Templates & Review Checklists v1 (ci/finalized → main)
+- MSWEA-STD-001: System Development Standard v1 (docs/standards/mswea_system_development_standard_v1.md)
