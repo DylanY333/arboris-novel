@@ -101,6 +101,7 @@ echo
 echo "--- policy sweep ---"
 P2_VALIDATOR="scripts/guards/ns_ops_read_latest_p2_validator_v1_run_all.sh"
 P3_VALIDATOR="scripts/guards/ns_ops_read_latest_p3_validator_v1_run_all.sh"
+TAGMAP_VALIDATOR="scripts/guards/ns_ops_tag_to_module_mapping_validator_v1_run_all.sh"
 NSUX200_VALIDATOR="scripts/guards/ns_ops_ns_ux_200_language_guard_v1_run_all.sh"
 NSUX201_VALIDATOR="scripts/guards/ns_ops_ns_ux_201_validator_v1_run_all.sh"
 NSUX202_VALIDATOR="scripts/guards/ns_ops_ns_ux_202_validator_v1_run_all.sh"
@@ -125,6 +126,19 @@ if bash "$P3_VALIDATOR"; then
   echo "POLICY_SWEEP_P3=PASS"
 else
   echo "POLICY_SWEEP_P3=FAIL"
+fi
+
+echo
+echo "=== TAG → MODULE MAPPING (OBSERVE) ==="
+if [[ -x "$TAGMAP_VALIDATOR" ]]; then
+  if "$TAGMAP_VALIDATOR"; then
+    echo "POLICY_TAGMAP=PASS"
+  else
+    echo "POLICY_TAGMAP=FAIL"
+  fi
+else
+  echo "POLICY_TAGMAP=FAIL"
+  echo "WARN: missing TAGMAP guard runner"
 fi
 
 echo
