@@ -214,11 +214,22 @@ fi
 echo
 echo "=== MODULE ↔ TAG COVERAGE (OBSERVE) ==="
 if [[ -x "$MODTAG_VALIDATOR" ]]; then
-  if "$MODTAG_VALIDATOR"; then
-    echo "POLICY_MODTAG=PASS"
-  else
+  modtag_out="$("$MODTAG_VALIDATOR")"
+  modtag_exit=$?
+  echo "$modtag_out"
+  gap_line="$(echo "$modtag_out" | rg -m1 "^GAP_MODULES=" || true)"
+  gap_count="${gap_line#GAP_MODULES=}"
+  if [[ "$modtag_exit" -ne 0 || -z "$gap_line" ]]; then
     echo "POLICY_MODTAG=FAIL"
+    echo "BLOCKED_BY_MODTAG_GAP=1"
+    exit 1
   fi
+  if [[ "$gap_count" != "0" ]]; then
+    echo "POLICY_MODTAG=FAIL"
+    echo "BLOCKED_BY_MODTAG_GAP=1"
+    exit 1
+  fi
+  echo "POLICY_MODTAG=PASS"
 else
   echo "POLICY_MODTAG=FAIL"
   echo "WARN: missing MODTAG guard runner"
