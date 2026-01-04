@@ -106,8 +106,10 @@ def main() -> int:
         if not _check_evidence_command(pr_body):
             if no_diff:
                 _print("INFO: EVIDENCE_COMMAND_MISSING")
+                _print("EVIDENCE_SEVERITY_REASON=no_diff")
             else:
                 _print("NOTICE: EVIDENCE_COMMAND_MISSING")
+                _print("EVIDENCE_SEVERITY_REASON=diff_available")
 
     _print("RESULT: PASS (non-blocking)")
     return 0
