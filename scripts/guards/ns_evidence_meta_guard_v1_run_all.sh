@@ -101,6 +101,8 @@ echo
 echo "--- policy sweep ---"
 P2_VALIDATOR="scripts/guards/ns_ops_read_latest_p2_validator_v1_run_all.sh"
 P3_VALIDATOR="scripts/guards/ns_ops_read_latest_p3_validator_v1_run_all.sh"
+NSUX200_VALIDATOR="scripts/guards/ns_ops_ns_ux_200_language_guard_v1_run_all.sh"
+NSUX201_VALIDATOR="scripts/guards/ns_ops_ns_ux_201_validator_v1_run_all.sh"
 NSUX202_VALIDATOR="scripts/guards/ns_ops_ns_ux_202_validator_v1_run_all.sh"
 NSUX203_VALIDATOR="scripts/guards/ns_ops_ns_ux_203_validator_v1_run_all.sh"
 
@@ -123,6 +125,32 @@ if bash "$P3_VALIDATOR"; then
   echo "POLICY_SWEEP_P3=PASS"
 else
   echo "POLICY_SWEEP_P3=FAIL"
+fi
+
+echo
+echo "=== NS-UX-200 Language Boundary (OBSERVE) ==="
+if [[ -x "$NSUX200_VALIDATOR" ]]; then
+  if "$NSUX200_VALIDATOR"; then
+    echo "POLICY_NSUX200=PASS"
+  else
+    echo "POLICY_NSUX200=FAIL"
+  fi
+else
+  echo "POLICY_NSUX200=FAIL"
+  echo "WARN: missing NSUX200 guard runner"
+fi
+
+echo
+echo "=== NS-UX-201 Advice Granularity (OBSERVE) ==="
+if [[ -x "$NSUX201_VALIDATOR" ]]; then
+  if "$NSUX201_VALIDATOR"; then
+    echo "POLICY_NSUX201=PASS"
+  else
+    echo "POLICY_NSUX201=FAIL"
+  fi
+else
+  echo "POLICY_NSUX201=FAIL"
+  echo "WARN: missing NSUX201 guard runner"
 fi
 
 echo
