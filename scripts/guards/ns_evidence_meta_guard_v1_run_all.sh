@@ -338,6 +338,22 @@ else
   echo "FAIL: missing NSUX211 guard runner"
   exit 1
 fi
+
+
+echo
+echo "=== NS-UX-212 Governance Exhaust Boundary (BLOCKING) ==="
+if [[ -x scripts/guards/ns_ops_ns_ux_212_validator_v1_run_all.sh ]]; then
+  if scripts/guards/ns_ops_ns_ux_212_validator_v1_run_all.sh; then
+    echo "POLICY_NSUX212=PASS"
+  else
+    echo "POLICY_NSUX212=FAIL"
+    echo "BLOCKED_BY_NSUX212_GOVERNANCE=1"
+    exit 1
+  fi
+else
+  echo "FAIL: missing NSUX212 guard runner"
+  exit 1
+fi
 echo "=== MODULE ↔ TAG COVERAGE (OBSERVE) ==="
 if [[ -x "$MODTAG_VALIDATOR" ]]; then
   modtag_out="$("$MODTAG_VALIDATOR")"
