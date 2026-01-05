@@ -399,3 +399,18 @@ else
   echo "FAIL: missing NSUX213 guard runner"
   exit 1
 fi
+
+echo
+echo "=== NS-UX-214 Advice Scope Boundary (BLOCKING) ==="
+if [[ -x scripts/guards/ns_ops_ns_ux_214_validator_v1_run_all.sh ]]; then
+  if scripts/guards/ns_ops_ns_ux_214_validator_v1_run_all.sh; then
+    echo "POLICY_NSUX214=PASS"
+  else
+    echo "POLICY_NSUX214=FAIL"
+    echo "BLOCKED_BY_NSUX214_GOVERNANCE=1"
+    exit 1
+  fi
+else
+  echo "FAIL: missing NSUX214 guard runner"
+  exit 1
+fi
