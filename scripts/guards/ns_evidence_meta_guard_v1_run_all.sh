@@ -655,6 +655,21 @@ else
 fi
 
 echo
+echo "=== NS-UX-233 Automatic Advice Trigger (BLOCKING) ==="
+if [[ -x scripts/guards/ns_ops_ns_ux_233_validator_v1_run_all.sh ]]; then
+  if scripts/guards/ns_ops_ns_ux_233_validator_v1_run_all.sh; then
+    echo "POLICY_NSUX233=PASS"
+  else
+    echo "POLICY_NSUX233=FAIL"
+    echo "BLOCKED_BY_NSUX233_GOVERNANCE=1"
+    exit 1
+  fi
+else
+  echo "FAIL: missing NSUX233 guard runner"
+  exit 1
+fi
+
+echo
 echo "=== MODULE ↔ TAG COVERAGE (OBSERVE) ==="
 if [[ -x "$MODTAG_VALIDATOR" ]]; then
   modtag_out="$("$MODTAG_VALIDATOR")"
