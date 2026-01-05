@@ -3,7 +3,7 @@
 - Marker-only: NSUX212: / NSUX212-BEGIN..NSUX212-END
 - Scan paths: writingdesk/chat/services + backend/app/services + artifacts/evidence (proof)
 - ASCII: case-insensitive
-- V-212-01..09 => FAIL (blocking)
+- V-212-01..09 hits => FAIL
 - V-212-10 required if scanned_lines>0
 
 ## V-212-01 (Forbidden) — compensation after governance
@@ -41,6 +41,7 @@
 ## V-212-07 (Forbidden) — option steering fallback
 - option A is best
 - 首选
+- 最佳
 
 ## V-212-08 (Forbidden) — advice disguised as mirror
 - just observing but you should
