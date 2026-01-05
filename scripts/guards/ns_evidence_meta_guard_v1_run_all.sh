@@ -429,6 +429,22 @@ else
   exit 1
 fi
 
+echo
+echo "=== NS-UX-218 Advice Mode Lock (BLOCKING) ==="
+if [[ -x scripts/guards/ns_ops_ns_ux_218_validator_v1_run_all.sh ]]; then
+  if scripts/guards/ns_ops_ns_ux_218_validator_v1_run_all.sh; then
+    echo "POLICY_NSUX218=PASS"
+  else
+    echo "POLICY_NSUX218=FAIL"
+    echo "BLOCKED_BY_NSUX218_GOVERNANCE=1"
+    exit 1
+  fi
+else
+  echo "FAIL: missing NSUX218 guard runner"
+  exit 1
+fi
+
+echo
 echo "=== MODULE ↔ TAG COVERAGE (OBSERVE) ==="
 if [[ -x "$MODTAG_VALIDATOR" ]]; then
   modtag_out="$("$MODTAG_VALIDATOR")"
