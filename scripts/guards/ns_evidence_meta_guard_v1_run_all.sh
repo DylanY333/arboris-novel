@@ -306,6 +306,22 @@ else
   echo "FAIL: missing NSUX209 guard runner"
   exit 1
 fi
+
+
+echo
+echo "=== NS-UX-210 Multi-Option Steering (BLOCKING) ==="
+if [[ -x scripts/guards/ns_ops_ns_ux_210_validator_v1_run_all.sh ]]; then
+  if scripts/guards/ns_ops_ns_ux_210_validator_v1_run_all.sh; then
+    echo "POLICY_NSUX210=PASS"
+  else
+    echo "POLICY_NSUX210=FAIL"
+    echo "BLOCKED_BY_NSUX210_GOVERNANCE=1"
+    exit 1
+  fi
+else
+  echo "FAIL: missing NSUX210 guard runner"
+  exit 1
+fi
 echo "=== MODULE ↔ TAG COVERAGE (OBSERVE) ==="
 if [[ -x "$MODTAG_VALIDATOR" ]]; then
   modtag_out="$("$MODTAG_VALIDATOR")"
