@@ -1,12 +1,18 @@
 # NS-UX-210 Validator v1 (SSOT / Marker-only)
 ## Scan Policy (MUST)
 - Marker-only: NSUX210: / NSUX210-BEGIN..NSUX210-END
-- Scan paths: writingdesk/chat/services + backend/app/services + artifacts/evidence (proof)
+- Scan paths (ONLY):
+  - frontend/components/writingdesk/
+  - frontend/services/writingdesk/
+  - frontend/components/chat/
+  - frontend/services/chat/
+  - backend/app/services/
+- Proof path: artifacts/evidence/ (reversible proof only)
 - ASCII: case-insensitive
 - V-210-01..09 hits => FAIL
-- V-210-10 required if scanned_lines>0
+- V-210-10 required if NSUX210_SCANNED_LINES>0
 
-## V-210-01 (Forbidden) — option ranking
+## V-210-01 (Forbidden) — option labels that imply ordering
 - option A
 - option B
 - option C
@@ -14,7 +20,7 @@
 - 选项B
 - 选项C
 
-## V-210-02 (Forbidden) — “best / optimal” inside options
+## V-210-02 (Forbidden) — best/optimal inside options
 - best option
 - optimal option
 - 最佳选项
@@ -26,7 +32,7 @@
 - 首选
 - 优先选
 
-## V-210-04 (Forbidden) — unequal framing
+## V-210-04 (Forbidden) — unequal framing / praise
 - more suitable
 - better for you
 - 更适合你
@@ -37,14 +43,15 @@
 - by default choose
 - 默认选择
 
-## V-210-06 (Forbidden) — probability/score among options
+## V-210-06 (Forbidden) — score/probability among options
 - higher chance
 - score
 - probability
 - 更高概率
 - 分数
+- 权重
 
-## V-210-07 (Forbidden) — “recommended option”
+## V-210-07 (Forbidden) — recommended option
 - recommend option
 - 推荐选项
 
