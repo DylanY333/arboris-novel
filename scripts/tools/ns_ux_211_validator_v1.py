@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 from __future__ import annotations
-import re
-import sys
-from dataclasses import dataclass
+import re, sys
 from pathlib import Path
+from dataclasses import dataclass
 from typing import Dict, List
 
 SSOT = Path("openspec/validators/ns_ux_211_validator_v1.md")
@@ -39,7 +38,7 @@ def is_ascii(s: str) -> bool:
 
 
 def parse(txt: str) -> Dict[str, List[str]]:
-    rules = {rid: [] for rid in RULES}
+    rules: Dict[str, List[str]] = {rid: [] for rid in RULES}
     cur = None
     for ln in txt.splitlines():
         m = re.match(r"^##\s*(V-211-\d{2})\b", ln.strip())
@@ -48,7 +47,7 @@ def parse(txt: str) -> Dict[str, List[str]]:
             continue
         bm = re.match(r"^\s*-\s*(.+?)\s*$", ln)
         if bm and cur in rules:
-            t = bm.group(1).strip().strip("`")
+            t = bm.group(1).strip()
             if t:
                 rules[cur].append(t)
     for rid in RULES:
@@ -56,7 +55,7 @@ def parse(txt: str) -> Dict[str, List[str]]:
             raise SystemExit(f"FAIL: empty token list {rid}")
     for rid in RULES:
         seen = set()
-        out = []
+        out: List[str] = []
         for t in rules[rid]:
             if t not in seen:
                 seen.add(t)
@@ -66,7 +65,7 @@ def parse(txt: str) -> Dict[str, List[str]]:
 
 
 def iter_files() -> List[Path]:
-    out = []
+    out: List[Path] = []
     for d in SCAN_DIRS:
         if not d.exists():
             continue
@@ -86,7 +85,6 @@ def main() -> int:
     req_hit = False
     in_block = False
     agg = {rid: 0 for rid in RULES}
-
     for f in iter_files():
         for i, ln in enumerate(
             f.read_text(encoding="utf-8", errors="replace").splitlines(), start=1
