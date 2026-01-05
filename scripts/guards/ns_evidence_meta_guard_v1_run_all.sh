@@ -290,6 +290,22 @@ else
   echo "FAIL: missing NSUX208 guard runner"
   exit 1
 fi
+
+
+echo
+echo "=== NS-UX-209 Preview / Simulation Boundary (BLOCKING) ==="
+if [[ -x scripts/guards/ns_ops_ns_ux_209_validator_v1_run_all.sh ]]; then
+  if scripts/guards/ns_ops_ns_ux_209_validator_v1_run_all.sh; then
+    echo "POLICY_NSUX209=PASS"
+  else
+    echo "POLICY_NSUX209=FAIL"
+    echo "BLOCKED_BY_NSUX209_GOVERNANCE=1"
+    exit 1
+  fi
+else
+  echo "FAIL: missing NSUX209 guard runner"
+  exit 1
+fi
 echo "=== MODULE ↔ TAG COVERAGE (OBSERVE) ==="
 if [[ -x "$MODTAG_VALIDATOR" ]]; then
   modtag_out="$("$MODTAG_VALIDATOR")"
