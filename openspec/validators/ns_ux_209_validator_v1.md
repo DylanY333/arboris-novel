@@ -7,7 +7,7 @@
   - frontend/components/chat/
   - frontend/services/chat/
   - backend/app/services/
-  - artifacts/evidence/ (proof)
+- Proof path (MUST): artifacts/evidence/ (reversible proof only)
 - ASCII token match: case-insensitive
 - V-209-01..09 hits => FAIL
 - V-209-10 required if NSUX209_SCANNED_LINES>0
