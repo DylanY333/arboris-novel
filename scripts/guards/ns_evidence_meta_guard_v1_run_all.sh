@@ -839,6 +839,19 @@ else
   exit 1
 fi
 
+echo
+echo "=== P5 Runtime Observe (OBSERVE) ==="
+if [[ -x scripts/guards/ns_ops_p5_runtime_observe_v1_run_all.sh ]]; then
+  if scripts/guards/ns_ops_p5_runtime_observe_v1_run_all.sh; then
+    echo "POLICY_P5_RUNTIME_ADVICE=PASS"
+  else
+    echo "POLICY_P5_RUNTIME_ADVICE=FAIL"
+    echo "NON-BLOCKING: POLICY_P5_RUNTIME_ADVICE guard failed"
+  fi
+else
+  echo "POLICY_P5_RUNTIME_ADVICE=MISSING"
+fi
+
 echo "=== MODULE ↔ TAG COVERAGE (OBSERVE) ==="
 if [[ -x "$MODTAG_VALIDATOR" ]]; then
   modtag_out="$("$MODTAG_VALIDATOR")"
