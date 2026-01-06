@@ -865,6 +865,19 @@ else
   echo "POLICY_P6_FEEDBACK_OBSERVE=MISSING"
 fi
 
+echo
+echo "=== P6 Phase1 Observe (OBSERVE) ==="
+if [[ -x scripts/guards/ns_ops_p6_phase1_observe_v1_run_all.sh ]]; then
+  if scripts/guards/ns_ops_p6_phase1_observe_v1_run_all.sh; then
+    echo "POLICY_P6_PHASE1_OBSERVE=PASS"
+  else
+    echo "POLICY_P6_PHASE1_OBSERVE=FAIL"
+    echo "NON-BLOCKING: POLICY_P6_PHASE1_OBSERVE guard failed"
+  fi
+else
+  echo "POLICY_P6_PHASE1_OBSERVE=MISSING"
+fi
+
 echo "=== MODULE ↔ TAG COVERAGE (OBSERVE) ==="
 if [[ -x "$MODTAG_VALIDATOR" ]]; then
   modtag_out="$("$MODTAG_VALIDATOR")"
