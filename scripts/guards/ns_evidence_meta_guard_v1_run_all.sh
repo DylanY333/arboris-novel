@@ -785,6 +785,39 @@ else
   echo "POLICY_P4_WIRING_WRITINGDESK=MISSING"
 fi
 
+if [[ -x scripts/guards/ns_ops_p4_chat_gate_smoke_v1_run_all.sh ]]; then
+  if scripts/guards/ns_ops_p4_chat_gate_smoke_v1_run_all.sh; then
+    echo "POLICY_P4_WIRING_CHAT=PASS"
+  else
+    echo "POLICY_P4_WIRING_CHAT=FAIL"
+    echo "NON-BLOCKING: POLICY_P4_WIRING_CHAT guard failed"
+  fi
+else
+  echo "POLICY_P4_WIRING_CHAT=MISSING"
+fi
+
+if [[ -x scripts/guards/ns_ops_p4_explain_gate_smoke_v1_run_all.sh ]]; then
+  if scripts/guards/ns_ops_p4_explain_gate_smoke_v1_run_all.sh; then
+    echo "POLICY_P4_WIRING_EXPLAIN=PASS"
+  else
+    echo "POLICY_P4_WIRING_EXPLAIN=FAIL"
+    echo "NON-BLOCKING: POLICY_P4_WIRING_EXPLAIN guard failed"
+  fi
+else
+  echo "POLICY_P4_WIRING_EXPLAIN=MISSING"
+fi
+
+if [[ -x scripts/guards/ns_ops_p4_voice_gate_smoke_v1_run_all.sh ]]; then
+  if scripts/guards/ns_ops_p4_voice_gate_smoke_v1_run_all.sh; then
+    echo "POLICY_P4_WIRING_VOICE=PASS"
+  else
+    echo "POLICY_P4_WIRING_VOICE=FAIL"
+    echo "NON-BLOCKING: POLICY_P4_WIRING_VOICE guard failed"
+  fi
+else
+  echo "POLICY_P4_WIRING_VOICE=MISSING"
+fi
+
 echo "=== MODULE ↔ TAG COVERAGE (OBSERVE) ==="
 if [[ -x "$MODTAG_VALIDATOR" ]]; then
   modtag_out="$("$MODTAG_VALIDATOR")"
