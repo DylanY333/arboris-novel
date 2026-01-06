@@ -760,6 +760,31 @@ else
 fi
 
 echo
+
+echo
+echo "=== P4 Phase 4 Wiring (OBSERVE) ==="
+if [[ -x scripts/guards/ns_ops_p4_author_visible_gate_v1_run_all.sh ]]; then
+  if scripts/guards/ns_ops_p4_author_visible_gate_v1_run_all.sh; then
+    echo "POLICY_P4_WIRING_GATE=PASS"
+  else
+    echo "POLICY_P4_WIRING_GATE=FAIL"
+    echo "NON-BLOCKING: P4 gate wiring guard failed"
+  fi
+else
+  echo "POLICY_P4_WIRING_GATE=MISSING"
+fi
+
+if [[ -x scripts/guards/ns_ops_p4_writingdesk_gate_smoke_v1_run_all.sh ]]; then
+  if scripts/guards/ns_ops_p4_writingdesk_gate_smoke_v1_run_all.sh; then
+    echo "POLICY_P4_WIRING_WRITINGDESK=PASS"
+  else
+    echo "POLICY_P4_WIRING_WRITINGDESK=FAIL"
+    echo "NON-BLOCKING: P4 writingdesk wiring guard failed"
+  fi
+else
+  echo "POLICY_P4_WIRING_WRITINGDESK=MISSING"
+fi
+
 echo "=== MODULE ↔ TAG COVERAGE (OBSERVE) ==="
 if [[ -x "$MODTAG_VALIDATOR" ]]; then
   modtag_out="$("$MODTAG_VALIDATOR")"
