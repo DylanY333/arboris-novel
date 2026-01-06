@@ -19,6 +19,7 @@ class AdviceFeedbackRequest(BaseModel):
     action: Optional[str] = None
     reason: Optional[str] = None
     author_id: Optional[str] = None
+    category: Optional[str] = None
 
 
 @router.post("/feedback")
@@ -29,6 +30,7 @@ async def post_advice_feedback(payload: AdviceFeedbackRequest) -> dict:
             action=payload.action or "",
             reason=payload.reason,
             author_id=payload.author_id,
+            category=payload.category,
         )
     )
     return {"event_id": event_id}

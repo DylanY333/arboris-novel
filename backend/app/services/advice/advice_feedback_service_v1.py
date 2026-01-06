@@ -7,7 +7,11 @@ from uuid import uuid4
 
 from fastapi import HTTPException, status
 
+from app.services.advice.advice_audit_logger_v1 import list_advice_audit_entries_v1
+from app.services.advice.advice_category_v1 import validate_advice_category_v1
 from app.services.advice.advice_feedback_event_v1 import create_feedback_event_v1
+from app.services.advice.advice_feedback_reason_v1 import validate_feedback_reason_v1
+from app.services.advice.advice_feedback_metrics_v1 import record_feedback_metric_v1
 
 
 _AUDIT_FALLBACK: list[dict[str, str]] = []
@@ -19,6 +23,7 @@ class AdviceFeedbackInput:
     action: str
     reason: str | None = None
     author_id: str | None = None
+    category: str | None = None
 
 
 def _audit_backend() -> tuple[
@@ -44,6 +49,24 @@ def submit_advice_feedback_v1(payload: AdviceFeedbackInput) -> str:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="missing_action")
 
     try:
+        validate_feedback_reason_v1(payload.reason)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="invalid_reason") from exc
+
+    try:
+        validate_advice_category_v1(payload.category)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="invalid_category") from exc
+
+    expected_category = None
+    for entry in list_advice_audit_entries_v1():
+        if entry.request_id == payload.advice_id and entry.category:
+            expected_category = entry.category
+            break
+    if expected_category and payload.category and expected_category != payload.category:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="category_mismatch")
+
+    try:
         create_feedback_event_v1(
             advice_id=payload.advice_id,
             action=payload.action,
@@ -56,6 +79,7 @@ def submit_advice_feedback_v1(payload: AdviceFeedbackInput) -> str:
     event_id = uuid4().hex
     record_audit, _, _ = _audit_backend()
     record_audit(event_id, payload.advice_id, payload.action)
+    record_feedback_metric_v1(category=payload.category, action=payload.action)
     return event_id
 
 
