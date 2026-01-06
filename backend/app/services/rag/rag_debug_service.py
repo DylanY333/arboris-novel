@@ -4,7 +4,14 @@ import logging
 import time
 from typing import Dict, List, Optional, Sequence, Set
 
+from fastapi import HTTPException, status
+
 from ...schemas.rag_debug import RagTraceExplain, RagTraceRequest, RagTraceResponse, RagTraceResult
+from app.validators.p4_author_visible_gate_v1 import (
+    GateViolation,
+    P4OutputEnvelope,
+    apply_p4_author_visible_gates_v1,
+)
 from ..embedding_service import EmbeddingService, get_default_embedding_service
 from ..vector_store_service import (
     DEFAULT_HYBRID_ALPHA,
@@ -137,6 +144,10 @@ class RagDebugService:
             hybrid_formula = f"vector only -> {hit.vector_score:.4f}"
 
         why_ranked_here = f"Rank #{rank} of {total_hits} by hybrid_score {hybrid_score:.4f}"
+        self._gate_author_visible_text(vector_reason)
+        self._gate_author_visible_text(keyword_reason)
+        self._gate_author_visible_text(hybrid_formula)
+        self._gate_author_visible_text(why_ranked_here)
         return RagTraceExplain(
             vector_reason=vector_reason,
             keyword_reason=keyword_reason,
@@ -154,6 +165,23 @@ class RagDebugService:
             if normalized and normalized in lowered:
                 matched.add(normalized)
         return matched
+
+    def _gate_author_visible_text(self, text: str) -> None:
+        try:
+            apply_p4_author_visible_gates_v1(
+                P4OutputEnvelope(
+                    channel="explain",
+                    text=text,
+                    is_observation_only=True,
+                    advice_mode=False,
+                    author_confirmed=False,
+                )
+            )
+        except GateViolation as exc:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="author_visible_gate_fail",
+            ) from exc
 
 
 __all__ = ["RagDebugService"]

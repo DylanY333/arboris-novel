@@ -28,3 +28,7 @@ def test_pass_minimal_observation():
 def test_pass_chat_channel_observation():
     env = P4OutputEnvelope(channel="chat", text="資訊回覆。", is_observation_only=True, advice_mode=False, author_confirmed=False)
     apply_p4_author_visible_gates_v1(env)
+
+def test_pass_explain_channel_observation():
+    env = P4OutputEnvelope(channel="explain", text="Explain panel output.", is_observation_only=True, advice_mode=False, author_confirmed=False)
+    apply_p4_author_visible_gates_v1(env)
