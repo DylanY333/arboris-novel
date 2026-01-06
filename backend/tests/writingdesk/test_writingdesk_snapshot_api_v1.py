@@ -51,7 +51,12 @@ def test_index_missing_returns_404(tmp_path, monkeypatch):
 def test_snapshot_id_found_returns_snapshot(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     snapshot_id = "snap-1"
-    snapshot_body = {"task_id": "NS-PE-911-E2E-FullLoop-v1", "payload_v3": {}, "rendered": {}, "meta": {}}
+    snapshot_body = {
+        "task_id": "NS-PE-911-E2E-FullLoop-v1",
+        "payload_v3": {},
+        "rendered": {"final_prompt": "Observation only."},
+        "meta": {},
+    }
     _write_snapshot(tmp_path, snapshot_id, snapshot_body)
 
     index = {
