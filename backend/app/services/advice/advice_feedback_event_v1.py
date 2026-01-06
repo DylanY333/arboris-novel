@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
+from app.services.advice.advice_feedback_reason_v1 import validate_feedback_reason_v1
 
 ALLOWED_ACTIONS = {"accept", "reject", "ignore"}
 
@@ -21,6 +22,7 @@ def create_feedback_event_v1(
 ) -> AdviceFeedbackEvent:
     if action not in ALLOWED_ACTIONS:
         raise ValueError("invalid action")
+    reason = validate_feedback_reason_v1(reason)
     return AdviceFeedbackEvent(
         advice_id=advice_id,
         action=action,
@@ -30,4 +32,8 @@ def create_feedback_event_v1(
     )
 
 
-__all__ = ["AdviceFeedbackEvent", "ALLOWED_ACTIONS", "create_feedback_event_v1"]
+__all__ = [
+    "AdviceFeedbackEvent",
+    "ALLOWED_ACTIONS",
+    "create_feedback_event_v1",
+]
