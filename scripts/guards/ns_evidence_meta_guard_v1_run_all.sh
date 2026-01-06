@@ -762,60 +762,81 @@ fi
 echo
 
 echo
-echo "=== P4 Phase 4 Wiring (OBSERVE) ==="
+echo "=== P4 Phase 4 Wiring (BLOCKING) ==="
+
+# Gate core
 if [[ -x scripts/guards/ns_ops_p4_author_visible_gate_v1_run_all.sh ]]; then
   if scripts/guards/ns_ops_p4_author_visible_gate_v1_run_all.sh; then
     echo "POLICY_P4_WIRING_GATE=PASS"
   else
     echo "POLICY_P4_WIRING_GATE=FAIL"
-    echo "NON-BLOCKING: P4 gate wiring guard failed"
+    echo "BLOCKED_BY_P4_WIRING_GATE=1"
+    exit 1
   fi
 else
   echo "POLICY_P4_WIRING_GATE=MISSING"
+  echo "BLOCKED_BY_P4_WIRING_GATE=1"
+  exit 1
 fi
 
+# WritingDesk
 if [[ -x scripts/guards/ns_ops_p4_writingdesk_gate_smoke_v1_run_all.sh ]]; then
   if scripts/guards/ns_ops_p4_writingdesk_gate_smoke_v1_run_all.sh; then
     echo "POLICY_P4_WIRING_WRITINGDESK=PASS"
   else
     echo "POLICY_P4_WIRING_WRITINGDESK=FAIL"
-    echo "NON-BLOCKING: P4 writingdesk wiring guard failed"
+    echo "BLOCKED_BY_P4_WIRING_WRITINGDESK=1"
+    exit 1
   fi
 else
   echo "POLICY_P4_WIRING_WRITINGDESK=MISSING"
+  echo "BLOCKED_BY_P4_WIRING_WRITINGDESK=1"
+  exit 1
 fi
 
+# Chat
 if [[ -x scripts/guards/ns_ops_p4_chat_gate_smoke_v1_run_all.sh ]]; then
   if scripts/guards/ns_ops_p4_chat_gate_smoke_v1_run_all.sh; then
     echo "POLICY_P4_WIRING_CHAT=PASS"
   else
     echo "POLICY_P4_WIRING_CHAT=FAIL"
-    echo "NON-BLOCKING: POLICY_P4_WIRING_CHAT guard failed"
+    echo "BLOCKED_BY_P4_WIRING_CHAT=1"
+    exit 1
   fi
 else
   echo "POLICY_P4_WIRING_CHAT=MISSING"
+  echo "BLOCKED_BY_P4_WIRING_CHAT=1"
+  exit 1
 fi
 
+# Explain/Debug
 if [[ -x scripts/guards/ns_ops_p4_explain_gate_smoke_v1_run_all.sh ]]; then
   if scripts/guards/ns_ops_p4_explain_gate_smoke_v1_run_all.sh; then
     echo "POLICY_P4_WIRING_EXPLAIN=PASS"
   else
     echo "POLICY_P4_WIRING_EXPLAIN=FAIL"
-    echo "NON-BLOCKING: POLICY_P4_WIRING_EXPLAIN guard failed"
+    echo "BLOCKED_BY_P4_WIRING_EXPLAIN=1"
+    exit 1
   fi
 else
   echo "POLICY_P4_WIRING_EXPLAIN=MISSING"
+  echo "BLOCKED_BY_P4_WIRING_EXPLAIN=1"
+  exit 1
 fi
 
+# Voice
 if [[ -x scripts/guards/ns_ops_p4_voice_gate_smoke_v1_run_all.sh ]]; then
   if scripts/guards/ns_ops_p4_voice_gate_smoke_v1_run_all.sh; then
     echo "POLICY_P4_WIRING_VOICE=PASS"
   else
     echo "POLICY_P4_WIRING_VOICE=FAIL"
-    echo "NON-BLOCKING: POLICY_P4_WIRING_VOICE guard failed"
+    echo "BLOCKED_BY_P4_WIRING_VOICE=1"
+    exit 1
   fi
 else
   echo "POLICY_P4_WIRING_VOICE=MISSING"
+  echo "BLOCKED_BY_P4_WIRING_VOICE=1"
+  exit 1
 fi
 
 echo "=== MODULE ↔ TAG COVERAGE (OBSERVE) ==="
