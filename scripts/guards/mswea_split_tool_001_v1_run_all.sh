@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+TASK_ID="MSWEA-SPLIT-TOOL-001"
+POLICY="PASS"
+
+cd "${ROOT}"
+
+echo "TASK_ID=${TASK_ID}"
+
+if [ -d "${ROOT}/runner" ]; then
+  POLICY="FAIL"
+fi
+if [ -d "${ROOT}/guards" ]; then
+  POLICY="FAIL"
+fi
+if [ -f "${ROOT}/main" ]; then
+  POLICY="FAIL"
+fi
+
+if ! python3 -m pytest -q -o addopts= tools/mswea/tests/test_mswea_export_v1.py; then
+  POLICY="FAIL"
+fi
+
+echo "POLICY_MSWEA_SPLIT_TOOL_001=${POLICY}"
+if [ "${POLICY}" != "PASS" ]; then
+  echo "exit=1"
+  exit 1
+fi
+
+echo "exit=0"
