@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+source scripts/guards/_lib/mswea_guard_preamble_v1.sh
+
 TASK_ID="MSWEA-GOV-ROOTS-001"
 DOC_PATH="docs/mswea/standards/workspace_roots_standard_v1.md"
 
