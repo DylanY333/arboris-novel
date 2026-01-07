@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+source scripts/guards/_lib/mswea_guard_preamble_v1.sh
 
 ROOT="$(git rev-parse --show-toplevel)"
 TASK_ID="MSWEA-P5-IMPL-003"
