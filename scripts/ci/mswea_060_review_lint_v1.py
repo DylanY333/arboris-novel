@@ -96,7 +96,7 @@ def main() -> int:
         pr_body = _find_pr_package_body()
         if pr_body is None:
             template = Path(".github/pull_request_template.md")
-            checklist = Path("docs/governance/mswea_review_checklist_v1.md")
+            checklist = Path("docs/mswea/standards/mswea_review_checklist_v1.md")
             if not template.exists() or not checklist.exists():
                 _print("NOTICE: PR_BODY_SECTIONS_MISSING")
 
