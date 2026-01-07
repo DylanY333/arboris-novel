@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+source scripts/guards/_lib/mswea_guard_preamble_v1.sh
 
 ROOT="$(git rev-parse --show-toplevel)"
 DOC="${ROOT}/docs/mswea/contracts/task_state_machine_contract_v1.md"

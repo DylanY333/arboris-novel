@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+source scripts/guards/_lib/mswea_guard_preamble_v1.sh
 
 TASK_ID="MSWEA-RELOC-ROOT-DECIDE-001"
 REPORT_PATH="artifacts/mswea/reloc_root_decide_001_report.md"
