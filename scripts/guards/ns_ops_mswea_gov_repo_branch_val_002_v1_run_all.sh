@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+TASK_ID="MSWEA-GOV-REPO-BRANCH-VAL-002"
+POLICY_KEY="POLICY_MSWEA_GOV_REPO_BRANCH_VAL_002"
+PREAMBLE_LINE="source scripts/guards/_lib/mswea_guard_preamble_v1.sh"
+
+pass() {
+  echo "${POLICY_KEY}=PASS"
+  echo "exit=0"
+  exit 0
+}
+
+fail() {
+  echo "${POLICY_KEY}=FAIL"
+  echo "exit=1"
+  exit 1
+}
+
+echo "TASK_ID=${TASK_ID}"
+
+source scripts/guards/_lib/mswea_guard_preamble_v1.sh
+
+missing=()
+while IFS= read -r guard_path; do
+  if [ -z "${guard_path}" ]; then
+    continue
+  fi
+  if ! rg -nF "${PREAMBLE_LINE}" "${guard_path}" >/dev/null; then
+    missing+=("${guard_path}")
+  fi
+done < <(find scripts/guards -maxdepth 1 -type f -name "ns_ops_mswea_*.sh" | sort)
+
+if [ "${#missing[@]}" -ne 0 ]; then
+  printf "MISSING_PREAMBLE_FILES=%d\n" "${#missing[@]}"
+  for guard_path in "${missing[@]}"; do
+    echo "${guard_path}"
+  done
+  fail
+fi
+
+pass
