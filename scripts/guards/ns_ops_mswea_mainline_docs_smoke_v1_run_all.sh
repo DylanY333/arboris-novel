@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+source scripts/guards/_lib/mswea_guard_preamble_v1.sh
+
 TASK_ID="NS-OPS-MSWEA-INT-002"
 POLICY_KEY="POLICY_NS_OPS_MSWEA_MAINLINE_DOCS_SMOKE_V1"
 DOC_PATH="docs/mswea/consumption/novel_system_mainline_executor_note_v1.md"
