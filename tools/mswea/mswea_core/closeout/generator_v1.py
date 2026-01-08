@@ -3,7 +3,11 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
+
+from tools.mswea.mswea_core.roadmap.closeout_hook_update_ledger_v1 import (
+    update_roadmap_after_closeout,
+)
 
 
 VALID_STATES = {"PASS", "FAIL", "BLOCKED", "ASSUMPTION_BREAK"}
@@ -53,6 +57,13 @@ def _ensure_list(value: Any) -> List[str]:
     if isinstance(value, list):
         return [str(item) for item in value]
     return []
+
+
+def _summarize_exception(err: Exception) -> str:
+    message = str(err).strip().replace("\n", " ")
+    if not message:
+        message = err.__class__.__name__
+    return message[:200]
 
 
 def generate_closeout(job_dir: str) -> Dict[str, Any]:
@@ -155,8 +166,25 @@ def generate_closeout(job_dir: str) -> Dict[str, Any]:
     for action in next_steps[:5]:
         closeout_lines.append(f"- {action}")
 
-    (closeout_dir / "closeout.md").write_text(
+    closeout_md_path = closeout_dir / "closeout.md"
+    closeout_md_path.write_text(
         "\n".join(closeout_lines) + "\n",
+        encoding="utf-8",
+    )
+
+    roadmap_status = "PASS"
+    roadmap_reason: Optional[str] = None
+    try:
+        update_roadmap_after_closeout(job_dir)
+    except Exception as exc:  # pragma: no cover - best-effort hook
+        roadmap_status = "FAIL"
+        roadmap_reason = _summarize_exception(exc)
+
+    roadmap_lines = [f"ROADMAP_UPDATE={roadmap_status}"]
+    if roadmap_reason:
+        roadmap_lines.append(f"ROADMAP_UPDATE_REASON={roadmap_reason}")
+    closeout_md_path.write_text(
+        "\n".join(closeout_lines + [""] + roadmap_lines) + "\n",
         encoding="utf-8",
     )
 
