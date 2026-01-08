@@ -1,0 +1,36 @@
+{
+  "schema_version": "roadmap_v1",
+  "modules": [
+    {
+      "module_id": "mswea-roadmap-core",
+      "name": "MSWEA Roadmap Core",
+      "description": "Roadmap loading and tracking"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "MSWEA-ROADMAP-R1-001",
+      "module_id": "mswea-roadmap-core",
+      "title": "Roadmap Loader v1",
+      "description": "Load and normalize roadmap_v1.json",
+      "dependencies": [],
+      "status": "PLANNED"
+    },
+    {
+      "task_id": "MSWEA-ROADMAP-R1-002",
+      "module_id": "mswea-roadmap-core",
+      "title": "Ledger Writer v1",
+      "description": "Append-only jsonl ledger writer",
+      "dependencies": [],
+      "status": "PLANNED"
+    },
+    {
+      "task_id": "MSWEA-ROADMAP-R1-003",
+      "module_id": "mswea-roadmap-core",
+      "title": "Snapshot Builder v1",
+      "description": "Build snapshot from roadmap + ledger",
+      "dependencies": ["MSWEA-ROADMAP-R1-002"],
+      "status": "PLANNED"
+    }
+  ]
+}
