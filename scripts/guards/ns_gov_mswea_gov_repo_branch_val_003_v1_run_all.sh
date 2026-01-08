@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
+source scripts/guards/_lib/mswea_guard_preamble_v1.sh
 
 TASK_ID="MSWEA-GOV-REPO-BRANCH-VAL-003"
 POLICY_KEY="POLICY_MSWEA_GOV_REPO_BRANCH_VAL_003"
-PREAMBLE_LINE="source \"$(git rev-parse --show-toplevel)/scripts/guards/mswea_guard_preamble_v1.sh\""
+PREAMBLE_LINE="source scripts/guards/_lib/mswea_guard_preamble_v1.sh"
 HEAD_LINES=40
 
 pass() {
