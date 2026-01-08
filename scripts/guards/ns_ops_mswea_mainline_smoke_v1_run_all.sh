@@ -18,6 +18,13 @@ pass() {
   exit 0
 }
 
+blocked() {
+  echo "MAINLINE_SMOKE_STATUS=BLOCKED"
+  echo "${POLICY_KEY}=BLOCKED"
+  echo "exit=0"
+  exit 0
+}
+
 fail() {
   echo "${POLICY_KEY}=FAIL"
   echo "exit=1"
@@ -35,7 +42,10 @@ if [ ! -f "${CHOSEN_GUARD}" ]; then
   CHOSEN_GUARD="./scripts/guards/ns_gov_gx_preflight_v1_run_all.sh"
 fi
 
+set +e
 python3 scripts/tools/mswea_runner_v2.py --guard-path "${CHOSEN_GUARD}" | tee "${RUNNER_LOG}"
+runner_status=${PIPESTATUS[0]}
+set -e
 
 ARTIFACT_DIR="$(rg -n '^ARTIFACT_DIR=' "${RUNNER_LOG}" | tail -n1 | sed 's/^.*ARTIFACT_DIR=//')"
 if [ -z "${ARTIFACT_DIR}" ]; then
@@ -45,6 +55,13 @@ if [ -z "${ARTIFACT_DIR}" ]; then
 fi
 
 if [ -z "${ARTIFACT_DIR}" ] || [ ! -d "${ARTIFACT_DIR}" ]; then
+  fail
+fi
+
+if rg -nF "BLOCKED_BY_ENV_DRIFT=1" "${RUNNER_LOG}" >/dev/null; then
+  blocked
+fi
+if [ "${runner_status}" -ne 0 ]; then
   fail
 fi
 
