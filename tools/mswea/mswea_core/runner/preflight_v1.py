@@ -20,6 +20,8 @@ def _check_git_lock(repo_root, checks, blockers, next_steps):
         os.unlink(lock_path)
         checks["git_lock"] = {"ok": True}
     except OSError as exc:
+        print("GIT_INDEX_LOCK_WRITABLE=0")
+        print("NEXT_STEP=use_git_writable_terminal_context")
         blockers.append("BLOCKED_BY_ENV_DRIFT")
         checks["git_lock"] = {"ok": False, "detail": str(exc)}
         next_steps.append("run in writable terminal / adjust sandbox/EDR permissions")
