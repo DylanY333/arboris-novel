@@ -1,0 +1,54 @@
+import json
+import os
+import subprocess
+from pathlib import Path
+
+
+def _write(path: Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+
+def test_mswea_status_outputs_sections(tmp_path: Path) -> None:
+    snapshot = {
+        "schema_version": "snapshot_v1",
+        "modules": [
+            {"module_id": "core", "name": "Core", "progress": {"done": 1, "total": 2}}
+        ],
+        "tasks": [
+            {"task_id": "T-1", "module_id": "core", "title": "Task 1", "status": "DONE"},
+            {"task_id": "T-2", "module_id": "core", "title": "Task 2", "status": "BLOCKED"},
+        ],
+    }
+    ledger_lines = [
+        {"task_id": "T-1", "event_type": "RUN_STARTED", "result": "PASS"},
+        {"task_id": "T-2", "event_type": "BLOCKED", "result": "BLOCKED"},
+    ]
+
+    _write(
+        tmp_path / "artifacts" / "mswea" / "roadmap" / "snapshot_v1.json",
+        snapshot,
+    )
+    ledger_path = tmp_path / "artifacts" / "mswea" / "roadmap" / "ledger_v1.jsonl"
+    ledger_path.parent.mkdir(parents=True, exist_ok=True)
+    ledger_path.write_text(
+        "\n".join(json.dumps(line) for line in ledger_lines) + "\n",
+        encoding="utf-8",
+    )
+
+    env = os.environ.copy()
+    env["MSWEA_BASE_DIR"] = str(tmp_path)
+    result = subprocess.run(
+        ["python3", "scripts/tools/mswea_status_v1.py"],
+        cwd=Path.cwd(),
+        capture_output=True,
+        text=True,
+        env=env,
+        check=True,
+    )
+
+    output = result.stdout
+    assert "Modules" in output
+    assert "Blocked" in output
+    assert "Ledger" in output
+    assert "T-2" in output
