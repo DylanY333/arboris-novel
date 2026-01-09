@@ -20,6 +20,7 @@ class RoadmapTask:
     title: str
     description: str | None = None
     dependencies: Sequence[str] | None = None
+    depends_on: Sequence[str] | None = None
     status: str | None = None
 
 
@@ -89,6 +90,12 @@ def load_roadmap(path: str | Path) -> RoadmapModel:
                 isinstance(dep, str) for dep in dependencies
             ):
                 raise ValueError("dependencies must be a list of strings")
+        depends_on = task.get("depends_on")
+        if depends_on is not None:
+            if not isinstance(depends_on, list) or not all(
+                isinstance(dep, str) for dep in depends_on
+            ):
+                raise ValueError("depends_on must be a list of strings")
         status = task.get("status")
         if status is not None and not isinstance(status, str):
             raise ValueError("status must be a string if provided")
@@ -99,6 +106,7 @@ def load_roadmap(path: str | Path) -> RoadmapModel:
                 title=title,
                 description=description,
                 dependencies=dependencies,
+                depends_on=depends_on,
                 status=status,
             )
         )

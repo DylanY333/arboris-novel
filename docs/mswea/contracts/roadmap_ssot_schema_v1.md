@@ -17,6 +17,7 @@ tasks:
     title: string
     description: string (optional)
     dependencies: list[string] (optional; task_id references)
+    depends_on: list[string] (optional; task_id references)
     status: status enum
 
 status enum:
