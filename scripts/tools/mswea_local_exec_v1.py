@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
 import shlex
@@ -242,6 +243,7 @@ def _record_audit(
     reason: Optional[str] = None,
     notes: Optional[str] = None,
     apply_class: Optional[str] = None,
+    policy_gate: Optional[str] = None,
 ) -> None:
     payload: Dict[str, Any] = {
         "schema_version": AUDIT_SCHEMA,
@@ -257,6 +259,8 @@ def _record_audit(
         payload["notes"] = notes
     if apply_class:
         payload["apply_class"] = apply_class
+    if policy_gate:
+        payload["policy_gate"] = policy_gate
     _append_jsonl(audit_path, payload)
 
 
@@ -320,6 +324,37 @@ def _classify_patch_apply(
     if _is_git_write_blocked(completed.stderr or ""):
         return "ENV_BLOCKED"
     return "CONFLICT"
+
+
+def _policy_gate_decision(repo_root: Path, manifest: Dict[str, Any]) -> str:
+    gate_path = (
+        repo_root
+        / "tools"
+        / "mswea"
+        / "mswea_core"
+        / "policy_gate"
+        / "local_exec_gate_v1.py"
+    )
+    if not gate_path.exists():
+        return "SKIP"
+
+    spec = importlib.util.spec_from_file_location("mswea_local_exec_policy_gate_v1", gate_path)
+    if spec is None or spec.loader is None:
+        return "BLOCK"
+    module = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(module)
+    except Exception:
+        return "BLOCK"
+
+    gate_fn = getattr(module, "policy_gate_allow", None)
+    if gate_fn is None:
+        return "BLOCK"
+    try:
+        allowed = bool(gate_fn(manifest))
+    except Exception:
+        return "BLOCK"
+    return "ALLOW" if allowed else "BLOCK"
 
 
 def run_local_exec(
@@ -439,6 +474,23 @@ def run_local_exec(
                     exit_code=0,
                     apply_class=apply_class,
                 )
+                policy_decision = _policy_gate_decision(repo_root, manifest)
+                if policy_decision == "BLOCK":
+                    _record_audit(
+                        audit_path,
+                        task_id=task_id,
+                        mode=mode,
+                        result="BLOCKED",
+                        command="POLICY_GATE",
+                        exit_code=1,
+                        reason="POLICY_GATE_BLOCKED",
+                        policy_gate="BLOCKED",
+                    )
+                    overall_result = "BLOCKED"
+                    overall_reason = "POLICY_GATE_BLOCKED"
+                    _move_manifest(manifest_path, patch_path, failed_dir)
+                    jobs_moved = True
+                    continue
             elif apply_class == "ALREADY_APPLIED":
                 _record_audit(
                     audit_path,

@@ -27,6 +27,19 @@ def _prepare_git_station(path: Path) -> Path:
     return station_root
 
 
+def _write_policy_gate(repo_root: Path, source: str) -> None:
+    gate_path = (
+        repo_root
+        / "tools"
+        / "mswea"
+        / "mswea_core"
+        / "policy_gate"
+        / "local_exec_gate_v1.py"
+    )
+    gate_path.parent.mkdir(parents=True, exist_ok=True)
+    gate_path.write_text(source, encoding="utf-8")
+
+
 def _make_manifest(inbox: Path, job_id: str) -> None:
     patch_path = inbox / f"{job_id}.patch"
     patch_path.write_text("diff --git a/file b/file\n", encoding="utf-8")
@@ -281,3 +294,78 @@ def test_local_exec_apply_env_blocked_moves_to_failed(tmp_path: Path, monkeypatc
     entries = _read_audit(audit_path)
     assert any(entry.get("apply_class") == "ENV_BLOCKED" for entry in entries)
     assert entries[-1]["run_result"] == "BLOCKED"
+
+
+def test_local_exec_policy_gate_blocks_apply(tmp_path: Path, monkeypatch) -> None:
+    artifacts_root = tmp_path / "artifacts"
+    inbox = artifacts_root / "mswea" / "local_exec" / "inbox"
+    inbox.mkdir(parents=True, exist_ok=True)
+    _make_manifest(inbox, "job-6")
+
+    repo_root = _prepare_repo_root(tmp_path)
+    station_root = _prepare_git_station(tmp_path)
+    monkeypatch.setenv("GIT_STATION_ROOT", str(station_root))
+    _write_policy_gate(repo_root, "def policy_gate_allow(manifest):\n    return False\n")
+
+    class Result:
+        def __init__(self, returncode: int, stderr: str = ""):
+            self.returncode = returncode
+            self.stderr = stderr
+
+    calls = []
+
+    def _run_command(args):
+        calls.append(args)
+        return Result(0)
+
+    mswea_local_exec_v1.run_local_exec(
+        artifacts_root,
+        station_root,
+        "origin",
+        apply_mode=True,
+        repo_root=repo_root,
+        run_command=_run_command,
+    )
+
+    assert all("--check" in args for args in calls)
+    failed_dir = artifacts_root / "mswea" / "local_exec" / "failed"
+    assert (failed_dir / "job-6.json").exists()
+    assert (failed_dir / "job-6.patch").exists()
+
+    audit_path = artifacts_root / "mswea" / "local_exec" / "audit_v1.jsonl"
+    entries = _read_audit(audit_path)
+    assert any(entry.get("policy_gate") == "BLOCKED" for entry in entries)
+    assert entries[-1]["run_result"] == "BLOCKED"
+
+
+def test_local_exec_policy_gate_allows_apply(tmp_path: Path, monkeypatch) -> None:
+    artifacts_root = tmp_path / "artifacts"
+    inbox = artifacts_root / "mswea" / "local_exec" / "inbox"
+    inbox.mkdir(parents=True, exist_ok=True)
+    _make_manifest(inbox, "job-7")
+
+    repo_root = _prepare_repo_root(tmp_path)
+    station_root = _prepare_git_station(tmp_path)
+    monkeypatch.setenv("GIT_STATION_ROOT", str(station_root))
+    _write_policy_gate(repo_root, "def policy_gate_allow(manifest):\n    return True\n")
+
+    class Result:
+        def __init__(self, returncode: int, stderr: str = ""):
+            self.returncode = returncode
+            self.stderr = stderr
+
+    def _run_command(_args):
+        return Result(0)
+
+    mswea_local_exec_v1.run_local_exec(
+        artifacts_root,
+        station_root,
+        "origin",
+        apply_mode=True,
+        repo_root=repo_root,
+        run_command=_run_command,
+    )
+
+    applied_dir = artifacts_root / "mswea" / "local_exec" / "applied"
+    assert (applied_dir / "job-7.json").exists()
+    assert (applied_dir / "job-7.patch").exists()
