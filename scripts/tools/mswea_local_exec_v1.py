@@ -35,16 +35,20 @@ def _manifest_paths(inbox_dir: Path) -> List[Path]:
 
 
 def _acquire_lock(lock_dir: Path) -> bool:
+    lock_dir.mkdir(parents=True, exist_ok=True)
+    lock_path = lock_dir / "lock"
     try:
-        lock_dir.mkdir(parents=True, exist_ok=False)
+        with lock_path.open("x", encoding="utf-8"):
+            pass
         return True
     except FileExistsError:
         return False
 
 
 def _release_lock(lock_dir: Path) -> None:
-    if lock_dir.exists():
-        shutil.rmtree(lock_dir)
+    lock_path = lock_dir / "lock"
+    if lock_path.exists():
+        lock_path.unlink()
 
 
 def _is_git_write_blocked(stderr: str) -> bool:
@@ -253,6 +257,21 @@ def _record_audit(
     _append_jsonl(audit_path, payload)
 
 
+def _record_run_audit(
+    audit_path: Path,
+    mode: str,
+    run_result: str,
+    reason: str,
+) -> None:
+    payload: Dict[str, Any] = {
+        "schema_version": AUDIT_SCHEMA,
+        "mode": mode,
+        "run_result": run_result,
+        "reason": reason,
+    }
+    _append_jsonl(audit_path, payload)
+
+
 def _move_manifest(manifest_path: Path, patch_path: Path, dest_dir: Path) -> None:
     dest_dir.mkdir(parents=True, exist_ok=True)
     shutil.move(str(manifest_path), str(dest_dir / manifest_path.name))
@@ -268,14 +287,31 @@ def run_local_exec(
     repo_root: Optional[Path] = None,
     run_command=_run_command,
 ) -> int:
-    base_dir = artifacts_root / "mswea" / "local_exec"
+    resolved_artifacts = artifacts_root.resolve()
+    base_dir = resolved_artifacts / "mswea" / "local_exec"
     inbox_dir = base_dir / "inbox"
     applied_dir = base_dir / "applied"
     failed_dir = base_dir / "failed"
     lock_dir = base_dir / "lock"
     audit_path = base_dir / "audit_v1.jsonl"
 
+    inbox_exists_before = inbox_dir.exists()
+    inbox_dir.mkdir(parents=True, exist_ok=True)
+    applied_dir.mkdir(parents=True, exist_ok=True)
+    failed_dir.mkdir(parents=True, exist_ok=True)
+    lock_dir.mkdir(parents=True, exist_ok=True)
+
     mode = "APPLY" if apply_mode else "DRY_RUN"
+    manifests = _manifest_paths(inbox_dir)
+
+    print(f"LOCAL_EXEC_MODE={mode}")
+    print(f"ARTIFACTS_ROOT_RESOLVED={resolved_artifacts}")
+    print(f"LOCAL_EXEC_ROOT={base_dir}")
+    print(f"INBOX_DIR={inbox_dir}")
+    print(f"INBOX_EXISTS={1 if inbox_exists_before else 0}")
+    print(f"INBOX_JOBS_FOUND={len(manifests)}")
+    print(f"LOCK_DIR={lock_dir}")
+    print(f"AUDIT_PATH={audit_path}")
 
     repo_root = repo_root or Path.cwd()
     station_ok = _preflight_git_station(git_station_root)
@@ -291,28 +327,29 @@ def run_local_exec(
         print("FIX_PACK=mswea_git_write_fix_pack_v1")
         _print_git_station_setup_block()
         _record_preflight_blocked(audit_path, not station_ok, not repo_ok)
+        _record_run_audit(audit_path, mode, "BLOCKED", "PREFLIGHT_BLOCKED")
         return 0
 
     if not _acquire_lock(lock_dir):
-        _record_audit(
-            audit_path,
-            task_id="",
-            mode=mode,
-            result="BLOCKED",
-            command="LOCK_HELD",
-            exit_code=0,
-            reason="LOCK_HELD",
-        )
+        _record_run_audit(audit_path, mode, "BLOCKED", "LOCK_HELD")
         print("BLOCKED_BY_LOCK=1")
         return 0
 
     try:
-        for manifest_path in _manifest_paths(inbox_dir):
+        if not manifests:
+            reason = "INBOX_MISSING" if not inbox_exists_before else "NO_JOBS"
+            _record_run_audit(audit_path, mode, "NOOP", reason)
+            return 0
+
+        overall_result = "PASS"
+        overall_reason = "COMPLETED"
+
+        for manifest_path in manifests:
             manifest = _read_json(manifest_path)
             error = _validate_manifest(manifest)
             task_id = str(manifest.get("task_id", ""))
             patch_rel = manifest.get("patch_path", "")
-            patch_path = inbox_dir / patch_rel
+            patch_path = (inbox_dir / patch_rel).resolve()
 
             if error:
                 _record_audit(
@@ -340,7 +377,6 @@ def run_local_exec(
                         command=command_str,
                         exit_code=0,
                     )
-                _move_manifest(manifest_path, patch_path, applied_dir)
                 continue
 
             result = "PASS"
@@ -351,6 +387,8 @@ def run_local_exec(
                 stderr = completed.stderr or ""
                 if exit_code != 0 and _is_git_write_blocked(stderr):
                     result = "BLOCKED"
+                    overall_result = "BLOCKED"
+                    overall_reason = "APPLY_BLOCKED"
                     _record_audit(
                         audit_path,
                         task_id=task_id,
@@ -366,6 +404,8 @@ def run_local_exec(
                     break
                 if exit_code != 0:
                     result = "FAIL"
+                    overall_result = "FAIL"
+                    overall_reason = "APPLY_FAILED"
                     _record_audit(
                         audit_path,
                         task_id=task_id,
@@ -386,6 +426,7 @@ def run_local_exec(
 
             dest_dir = applied_dir if result == "PASS" else failed_dir
             _move_manifest(manifest_path, patch_path, dest_dir)
+        _record_run_audit(audit_path, mode, overall_result, overall_reason)
     finally:
         _release_lock(lock_dir)
 
