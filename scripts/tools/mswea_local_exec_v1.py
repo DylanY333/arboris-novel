@@ -241,6 +241,7 @@ def _record_audit(
     exit_code: int,
     reason: Optional[str] = None,
     notes: Optional[str] = None,
+    apply_class: Optional[str] = None,
 ) -> None:
     payload: Dict[str, Any] = {
         "schema_version": AUDIT_SCHEMA,
@@ -254,6 +255,8 @@ def _record_audit(
         payload["reason"] = reason
     if notes:
         payload["notes"] = notes
+    if apply_class:
+        payload["apply_class"] = apply_class
     _append_jsonl(audit_path, payload)
 
 
@@ -277,6 +280,42 @@ def _move_manifest(manifest_path: Path, patch_path: Path, dest_dir: Path) -> Non
     shutil.move(str(manifest_path), str(dest_dir / manifest_path.name))
     if patch_path.exists():
         shutil.move(str(patch_path), str(dest_dir / patch_path.name))
+
+
+def _classify_patch_apply(
+    patch_path: Path,
+    git_station_root: Path,
+    run_command,
+) -> str:
+    check_args = [
+        "git",
+        "-C",
+        str(git_station_root),
+        "apply",
+        "--check",
+        str(patch_path),
+    ]
+    completed = run_command(check_args)
+    if completed.returncode == 0:
+        return "APPLY_OK"
+    if _is_git_write_blocked(completed.stderr or ""):
+        return "ENV_BLOCKED"
+
+    reverse_args = [
+        "git",
+        "-C",
+        str(git_station_root),
+        "apply",
+        "-R",
+        "--check",
+        str(patch_path),
+    ]
+    completed = run_command(reverse_args)
+    if completed.returncode == 0:
+        return "ALREADY_APPLIED"
+    if _is_git_write_blocked(completed.stderr or ""):
+        return "ENV_BLOCKED"
+    return "CONFLICT"
 
 
 def run_local_exec(
@@ -377,6 +416,61 @@ def run_local_exec(
                         command=command_str,
                         exit_code=0,
                     )
+                continue
+
+            apply_class = _classify_patch_apply(patch_path, git_station_root, run_command)
+            if apply_class == "APPLY_OK":
+                _record_audit(
+                    audit_path,
+                    task_id=task_id,
+                    mode=mode,
+                    result="PASS",
+                    command="APPLY_CLASSIFY",
+                    exit_code=0,
+                    apply_class=apply_class,
+                )
+            elif apply_class == "ALREADY_APPLIED":
+                _record_audit(
+                    audit_path,
+                    task_id=task_id,
+                    mode=mode,
+                    result="PASS",
+                    command="APPLY_CLASSIFY",
+                    exit_code=0,
+                    apply_class=apply_class,
+                    notes="NOOP_ALREADY_APPLIED",
+                )
+                _move_manifest(manifest_path, patch_path, applied_dir)
+                continue
+            elif apply_class == "ENV_BLOCKED":
+                _record_audit(
+                    audit_path,
+                    task_id=task_id,
+                    mode=mode,
+                    result="BLOCKED",
+                    command="APPLY_CLASSIFY",
+                    exit_code=1,
+                    reason="ENV_BLOCKED",
+                    apply_class=apply_class,
+                )
+                overall_result = "BLOCKED"
+                overall_reason = "APPLY_ENV_BLOCKED"
+                _move_manifest(manifest_path, patch_path, failed_dir)
+                continue
+            else:
+                _record_audit(
+                    audit_path,
+                    task_id=task_id,
+                    mode=mode,
+                    result="FAIL",
+                    command="APPLY_CLASSIFY",
+                    exit_code=1,
+                    reason="CONFLICT",
+                    apply_class=apply_class,
+                )
+                overall_result = "FAIL"
+                overall_reason = "APPLY_CONFLICT"
+                _move_manifest(manifest_path, patch_path, failed_dir)
                 continue
 
             result = "PASS"
