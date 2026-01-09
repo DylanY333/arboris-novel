@@ -3,9 +3,14 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
+REPO_ROOT = os.path.abspath(os.getcwd())
+sys.path.insert(0, REPO_ROOT)
+
+from tools.mswea.mswea_core.roadmap.dag_evaluator_v1 import evaluate_readiness
 
 def _read_json(path: Path) -> Dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
@@ -70,6 +75,31 @@ def _print_ready(snapshot: Dict[str, Any]) -> None:
         print(f"- {task_id}")
 
 
+def _print_dag_status(snapshot: Dict[str, Any], base_dir: Path) -> None:
+    roadmap_path = base_dir / "docs" / "mswea" / "roadmap" / "roadmap_v1.json"
+    if not roadmap_path.is_file():
+        print("DAG Status")
+        print("MISSING_ROADMAP")
+        return
+    roadmap = _read_json(roadmap_path)
+    tasks = roadmap.get("tasks", [])
+    status_map = {}
+    for task in snapshot.get("tasks", []):
+        if isinstance(task, dict) and task.get("task_id"):
+            status_map[str(task.get("task_id"))] = str(task.get("status", ""))
+
+    readiness = evaluate_readiness(tasks, status_map)
+    locked = readiness["locked_tasks"]
+    ready = readiness["ready_tasks"]
+
+    print("DAG Status")
+    print(f"READY={len(ready)}")
+    print(f"LOCKED={len(locked)}")
+    for task_id in sorted(locked.keys()):
+        missing = ",".join(locked[task_id])
+        print(f"LOCKED {task_id} missing=[{missing}]")
+
+
 def main() -> int:
     base_dir = Path(os.environ.get("MSWEA_BASE_DIR", Path.cwd()))
     snapshot_path = base_dir / "artifacts" / "mswea" / "roadmap" / "snapshot_v1.json"
@@ -87,6 +117,8 @@ def main() -> int:
     _print_blocked(snapshot, base_dir)
     print()
     _print_ready(snapshot)
+    print()
+    _print_dag_status(snapshot, base_dir)
     print()
     _print_ledger(events)
     return 0
