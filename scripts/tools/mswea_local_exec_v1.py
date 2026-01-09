@@ -60,6 +60,78 @@ def _is_git_write_blocked(stderr: str) -> bool:
     return any(marker in lowered for marker in markers)
 
 
+def _try_lock(path: Path) -> bool:
+    try:
+        with path.open("x", encoding="utf-8"):
+            pass
+        path.unlink()
+        return True
+    except FileExistsError:
+        return False
+    except OSError:
+        return False
+
+
+def _check_lock_pair(git_dir: Path) -> bool:
+    return _try_lock(git_dir / "index.lock") and _try_lock(git_dir / "ORIG_HEAD.lock")
+
+
+def _print_git_station_setup_block() -> None:
+    print("mkdir -p ~/Dev/GitStation")
+    print("cd ~/Dev/GitStation")
+    print("git clone /Users/dylanyeh/git-remotes/arboris-novel.git arboris-novel-gitstation")
+    print("cd arboris-novel-gitstation")
+    print("sudo chown -R \"$(whoami)\":staff .git")
+    print("sudo chmod -R u+rwX .git")
+    print("touch .git/index.lock && rm .git/index.lock")
+    print("touch .git/ORIG_HEAD.lock && rm .git/ORIG_HEAD.lock")
+    print(
+        "echo 'export GIT_STATION_ROOT=\"${HOME}/Dev/GitStation/arboris-novel-gitstation\"' >> ~/.zshrc"
+    )
+    print("source ~/.zshrc")
+
+
+def _preflight_git_station(station_root: Path) -> bool:
+    if not station_root.is_dir():
+        return False
+    git_dir = station_root / ".git"
+    if not git_dir.is_dir():
+        return False
+    return _check_lock_pair(git_dir)
+
+
+def _preflight_repo_git_write(repo_root: Path) -> bool:
+    git_dir = repo_root / ".git"
+    if not git_dir.is_dir():
+        return False
+    return _check_lock_pair(git_dir)
+
+
+def _record_preflight_blocked(
+    audit_path: Path,
+    blocked_station: bool,
+    blocked_git_write: bool,
+) -> None:
+    reasons = []
+    if blocked_station:
+        reasons.append("GIT_STATION")
+    if blocked_git_write:
+        reasons.append("GIT_WRITE")
+    reason = ",".join(reasons) if reasons else "UNKNOWN"
+    _append_jsonl(
+        audit_path,
+        {
+            "schema_version": AUDIT_SCHEMA,
+            "task_id": "",
+            "mode": "LOCAL_EXEC",
+            "result": "BLOCKED",
+            "command": "PREFLIGHT",
+            "exit_code": 0,
+            "reason": reason,
+        },
+    )
+
+
 def _validate_manifest(data: Dict[str, Any]) -> Optional[str]:
     required = ["id", "task_id", "patch_path", "target_branch", "merge_chain", "commit_message"]
     missing = [key for key in required if key not in data]
@@ -193,6 +265,7 @@ def run_local_exec(
     git_station_root: Path,
     remote: str,
     apply_mode: bool,
+    repo_root: Optional[Path] = None,
     run_command=_run_command,
 ) -> int:
     base_dir = artifacts_root / "mswea" / "local_exec"
@@ -203,6 +276,22 @@ def run_local_exec(
     audit_path = base_dir / "audit_v1.jsonl"
 
     mode = "APPLY" if apply_mode else "DRY_RUN"
+
+    repo_root = repo_root or Path.cwd()
+    station_ok = _preflight_git_station(git_station_root)
+    repo_ok = _preflight_repo_git_write(repo_root)
+
+    if not station_ok or not repo_ok:
+        print("LOCAL_EXEC_PREFLIGHT=BLOCKED")
+        if not station_ok:
+            print("BLOCKED_BY_GIT_STATION=1")
+        if not repo_ok:
+            print("BLOCKED_BY_GIT_WRITE=1")
+        print("NEXT_STEP=create_git_station_or_fix_permissions")
+        print("FIX_PACK=mswea_git_write_fix_pack_v1")
+        _print_git_station_setup_block()
+        _record_preflight_blocked(audit_path, not station_ok, not repo_ok)
+        return 0
 
     if not _acquire_lock(lock_dir):
         _record_audit(
@@ -323,7 +412,7 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
     remote = args.remote or os.environ.get("REMOTE_NAME_OR_URL", "bshare")
     apply_mode = os.environ.get("MSWEA_LOCAL_EXEC_APPLY") == "1"
 
-    return run_local_exec(artifacts_root, git_station_root, remote, apply_mode)
+    return run_local_exec(artifacts_root, git_station_root, remote, apply_mode, Path.cwd())
 
 
 if __name__ == "__main__":
