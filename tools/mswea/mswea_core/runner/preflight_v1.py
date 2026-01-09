@@ -5,26 +5,60 @@ import subprocess
 PYTEST_CMD = "python3 -m pytest -q -o addopts="
 
 
-def _check_git_lock(repo_root, checks, blockers, next_steps):
+def _add_blocker(blockers, value):
+    if value not in blockers:
+        blockers.append(value)
+
+
+def _try_lock(path):
+    try:
+        with open(path, "x", encoding="utf-8"):
+            pass
+        os.remove(path)
+        return True
+    except FileExistsError:
+        return False
+    except OSError:
+        return False
+
+
+def _check_git_write(repo_root, checks, blockers, next_steps):
     git_dir = os.path.join(repo_root, ".git")
     if not os.path.isdir(git_dir):
-        blockers.append("BLOCKED_BY_ENV_DRIFT")
-        checks["git_lock"] = {"ok": False, "detail": "missing .git"}
-        next_steps.append("run in writable terminal / adjust sandbox/EDR permissions")
+        print("GIT_DIR_WRITABLE=0")
+        print("GIT_INDEX_LOCK_WRITABLE=0")
+        print("GIT_ORIG_HEAD_LOCK_WRITABLE=0")
+        _add_blocker(blockers, "BLOCKED_BY_GIT_WRITE")
+        _add_blocker(blockers, "BLOCKED_BY_ENV_DRIFT")
+        print("BLOCKED_BY_GIT_WRITE=1")
+        print("BLOCKED_BY_ENV_DRIFT=1")
+        print("NEXT_STEP=run_git_write_fix_pack_v1")
+        checks["git_write"] = {"ok": False, "detail": "missing .git"}
+        next_steps.append("run_git_write_fix_pack_v1")
         return
 
-    lock_path = os.path.join(git_dir, "index.lock")
-    try:
-        fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        os.close(fd)
-        os.unlink(lock_path)
-        checks["git_lock"] = {"ok": True}
-    except OSError as exc:
-        print("GIT_INDEX_LOCK_WRITABLE=0")
-        print("NEXT_STEP=use_git_writable_terminal_context")
-        blockers.append("BLOCKED_BY_ENV_DRIFT")
-        checks["git_lock"] = {"ok": False, "detail": str(exc)}
-        next_steps.append("run in writable terminal / adjust sandbox/EDR permissions")
+    dir_writable = 1 if os.access(git_dir, os.W_OK) else 0
+    index_writable = 1 if _try_lock(os.path.join(git_dir, "index.lock")) else 0
+    orig_writable = 1 if _try_lock(os.path.join(git_dir, "ORIG_HEAD.lock")) else 0
+
+    print(f"GIT_DIR_WRITABLE={dir_writable}")
+    print(f"GIT_INDEX_LOCK_WRITABLE={index_writable}")
+    print(f"GIT_ORIG_HEAD_LOCK_WRITABLE={orig_writable}")
+
+    checks["git_write"] = {
+        "ok": bool(dir_writable and index_writable and orig_writable),
+        "dir_writable": bool(dir_writable),
+        "index_lock_writable": bool(index_writable),
+        "orig_head_lock_writable": bool(orig_writable),
+    }
+
+    if not (dir_writable and index_writable and orig_writable):
+        _add_blocker(blockers, "BLOCKED_BY_GIT_WRITE")
+        _add_blocker(blockers, "BLOCKED_BY_ENV_DRIFT")
+        print("BLOCKED_BY_GIT_WRITE=1")
+        print("BLOCKED_BY_ENV_DRIFT=1")
+        print("NEXT_STEP=run_git_write_fix_pack_v1")
+        next_steps.append("run_git_write_fix_pack_v1")
 
 
 def _check_git_status(repo_root, checks, blockers, next_steps):
@@ -86,7 +120,7 @@ def run_preflight(repo_root):
     blockers = []
     next_steps = []
 
-    _check_git_lock(repo_root, checks, blockers, next_steps)
+    _check_git_write(repo_root, checks, blockers, next_steps)
     _check_git_status(repo_root, checks, blockers, next_steps)
     _check_toolchain(checks, blockers, next_steps)
 
