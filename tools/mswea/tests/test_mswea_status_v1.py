@@ -19,6 +19,8 @@ def test_mswea_status_outputs_sections(tmp_path: Path) -> None:
             {"task_id": "T-1", "module_id": "core", "title": "Task 1", "status": "DONE"},
             {"task_id": "T-2", "module_id": "core", "title": "Task 2", "status": "BLOCKED"},
         ],
+        "ready_tasks": ["T-1", "T-3"],
+        "locked_tasks_count": 1,
     }
     ledger_lines = [
         {"task_id": "T-1", "event_type": "RUN_STARTED", "result": "PASS"},
@@ -54,6 +56,7 @@ def test_mswea_status_outputs_sections(tmp_path: Path) -> None:
     output = result.stdout
     assert "Modules" in output
     assert "Blocked" in output
+    assert "Next READY Top 5" in output
     assert "Ledger" in output
     assert "T-2" in output
     assert "TASKCARD=docs/mswea/taskcards/T-2.md" in output

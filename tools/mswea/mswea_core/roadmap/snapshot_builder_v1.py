@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List
 
+from tools.mswea.mswea_core.roadmap.dag_evaluator_v1 import evaluate_readiness
 from tools.mswea.mswea_core.roadmap.roadmap_loader_v1 import load_roadmap
 
 
@@ -104,6 +105,17 @@ def build_snapshot(
 
     tasks.sort(key=lambda item: (item.module_id, item.task_id))
 
+    status_map = {task.task_id: task.status for task in tasks}
+    readiness = evaluate_readiness(
+        [
+            {"task_id": task.task_id, "depends_on": task.depends_on or []}
+            for task in model.tasks
+        ],
+        status_map,
+    )
+    ready_tasks = readiness["ready_tasks"]
+    locked_tasks_count = len(readiness["locked_tasks"])
+
     modules: List[SnapshotModule] = []
     for module in model.modules:
         module_tasks = [task for task in tasks if task.module_id == module.module_id]
@@ -140,6 +152,8 @@ def build_snapshot(
             }
             for task in tasks
         ],
+        "ready_tasks": ready_tasks,
+        "locked_tasks_count": locked_tasks_count,
     }
 
     snapshot_json_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -158,6 +172,15 @@ def build_snapshot(
     lines.extend(["", "## Tasks", "", "task_id | module_id | title | status", "--- | --- | --- | ---"])
     for task in tasks:
         lines.append(f"{task.task_id} | {task.module_id} | {task.title} | {task.status}")
+
+    lines.extend(["", "## Ready Tasks (Top 20)"])
+    if ready_tasks:
+        for task_id in ready_tasks:
+            lines.append(f"- {task_id}")
+    else:
+        lines.append("- none")
+
+    lines.append(f"Locked tasks count: {locked_tasks_count}")
 
     snapshot_md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
