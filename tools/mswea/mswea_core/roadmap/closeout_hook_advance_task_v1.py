@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict
 
+from tools.mswea.mswea_core.roadmap.dag_evaluator_v1 import evaluate_readiness
 from tools.mswea.mswea_core.roadmap.snapshot_builder_v1 import build_snapshot
 from tools.mswea.mswea_core.roadmap.task_ledger_v1 import write_event
 
@@ -44,6 +45,10 @@ def advance_task_status(job_dir: str | Path, base_dir: str | Path | None = None)
     if not isinstance(tasks, list):
         raise ValueError("roadmap tasks missing")
 
+    status_map_before = {str(task.get("task_id")): str(task.get("status", "PLANNED")) for task in tasks if isinstance(task, dict) and task.get("task_id")}
+    readiness_before = evaluate_readiness(tasks, status_map_before)
+    locked_before = readiness_before["locked_tasks"]
+
     updated = False
     for task in tasks:
         if isinstance(task, dict) and task.get("task_id") == task_id:
@@ -67,5 +72,21 @@ def advance_task_status(job_dir: str | Path, base_dir: str | Path | None = None)
         refs=[ref_path],
         base_dir=base,
     )
+
+    status_map_after = {str(task.get("task_id")): str(task.get("status", "PLANNED")) for task in tasks if isinstance(task, dict) and task.get("task_id")}
+    readiness_after = evaluate_readiness(tasks, status_map_after)
+    locked_after = readiness_after["locked_tasks"]
+
+    for locked_task_id, missing_before in locked_before.items():
+        if missing_before and locked_task_id not in locked_after:
+            write_event(
+                job_dir=job_path,
+                task_id=locked_task_id,
+                result="PASS",
+                event_type="TASK_AUTO_UNLOCKED",
+                refs=[ref_path],
+                base_dir=base,
+                notes="auto_unlocked_by_dag",
+            )
 
     build_snapshot(base_dir=base)
