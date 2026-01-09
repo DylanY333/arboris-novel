@@ -22,6 +22,7 @@ def test_load_roadmap_valid(tmp_path: Path) -> None:
           "task_id": "T-1",
           "module_id": "core",
           "title": "Task 1",
+          "depends_on": ["T-0"],
           "dependencies": [],
           "status": "PLANNED"
         }
