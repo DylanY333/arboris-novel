@@ -60,6 +60,16 @@ def _print_ledger(events: List[Dict[str, Any]]) -> None:
         )
 
 
+def _print_ready(snapshot: Dict[str, Any]) -> None:
+    ready = snapshot.get("ready_tasks", []) or []
+    print("Next READY Top 5")
+    if not ready:
+        print("- none")
+        return
+    for task_id in ready[:5]:
+        print(f"- {task_id}")
+
+
 def main() -> int:
     base_dir = Path(os.environ.get("MSWEA_BASE_DIR", Path.cwd()))
     snapshot_path = base_dir / "artifacts" / "mswea" / "roadmap" / "snapshot_v1.json"
@@ -75,6 +85,8 @@ def main() -> int:
     _print_modules(snapshot)
     print()
     _print_blocked(snapshot, base_dir)
+    print()
+    _print_ready(snapshot)
     print()
     _print_ledger(events)
     return 0
