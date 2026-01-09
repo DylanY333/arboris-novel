@@ -61,6 +61,62 @@ def _check_git_write(repo_root, checks, blockers, next_steps):
         next_steps.append("run_git_write_fix_pack_v1")
 
 
+def _print_git_station_setup_block():
+    print("mkdir -p ~/Dev/GitStation")
+    print("cd ~/Dev/GitStation")
+    print(
+        "git clone /Users/dylanyeh/git-remotes/arboris-novel.git arboris-novel-gitstation"
+    )
+    print("cd arboris-novel-gitstation")
+    print("sudo chown -R \"$(whoami)\":staff .git")
+    print("sudo chmod -R u+rwX .git")
+    print("touch .git/index.lock && rm .git/index.lock")
+    print("touch .git/ORIG_HEAD.lock && rm .git/ORIG_HEAD.lock")
+    print(
+        "echo 'export GIT_STATION_ROOT=\"${HOME}/Dev/GitStation/arboris-novel-gitstation\"' >> ~/.zshrc"
+    )
+    print("source ~/.zshrc")
+
+
+def _check_git_station(repo_root, checks, blockers, next_steps):
+    station_root = os.environ.get(
+        "GIT_STATION_ROOT",
+        os.path.expanduser("~/Dev/GitStation/arboris-novel-gitstation"),
+    )
+    git_dir = os.path.join(station_root, ".git")
+
+    exists = os.path.isdir(station_root)
+    gitdir = os.path.isdir(git_dir) if exists else False
+    lock_writable = False
+
+    if gitdir:
+        index_lock = os.path.join(git_dir, "index.lock")
+        orig_lock = os.path.join(git_dir, "ORIG_HEAD.lock")
+        lock_writable = _try_lock(index_lock) and _try_lock(orig_lock)
+
+    print(f"GIT_STATION_ROOT={station_root}")
+    print(f"GIT_STATION_EXISTS={1 if exists else 0}")
+    print(f"GIT_STATION_GITDIR={1 if gitdir else 0}")
+    print(f"GIT_STATION_LOCK_WRITABLE={1 if lock_writable else 0}")
+
+    checks["git_station"] = {
+        "root": station_root,
+        "exists": exists,
+        "gitdir": gitdir,
+        "lock_writable": lock_writable,
+        "blocked": not (exists and gitdir and lock_writable),
+    }
+
+    if not (exists and gitdir and lock_writable):
+        _add_blocker(blockers, "BLOCKED_BY_GIT_STATION")
+        _add_blocker(blockers, "BLOCKED_BY_ENV_DRIFT")
+        print("BLOCKED_BY_GIT_STATION=1")
+        print("BLOCKED_BY_ENV_DRIFT=1")
+        print("NEXT_STEP=create_git_station_or_fix_permissions")
+        _print_git_station_setup_block()
+        next_steps.append("create_git_station_or_fix_permissions")
+
+
 def _check_git_status(repo_root, checks, blockers, next_steps):
     if shutil.which("git") is None:
         blockers.append("BLOCKED_BY_ENV_DRIFT")
@@ -121,6 +177,7 @@ def run_preflight(repo_root):
     next_steps = []
 
     _check_git_write(repo_root, checks, blockers, next_steps)
+    _check_git_station(repo_root, checks, blockers, next_steps)
     _check_git_status(repo_root, checks, blockers, next_steps)
     _check_toolchain(checks, blockers, next_steps)
 
