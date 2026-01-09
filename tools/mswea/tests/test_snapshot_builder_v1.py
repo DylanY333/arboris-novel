@@ -18,8 +18,8 @@ def test_build_snapshot_deterministic(tmp_path: Path) -> None:
       ],
       "tasks": [
         {"task_id": "T-1", "module_id": "alpha", "title": "Task 1"},
-        {"task_id": "T-2", "module_id": "alpha", "title": "Task 2"},
-        {"task_id": "T-3", "module_id": "beta", "title": "Task 3"}
+        {"task_id": "T-2", "module_id": "alpha", "title": "Task 2", "depends_on": ["T-1"]},
+        {"task_id": "T-3", "module_id": "beta", "title": "Task 3", "depends_on": ["T-2"]}
       ]
     }
     """
@@ -48,3 +48,8 @@ def test_build_snapshot_deterministic(tmp_path: Path) -> None:
     assert statuses["T-1"] == "DOING"
     assert statuses["T-2"] == "DONE"
     assert statuses["T-3"] == "BLOCKED"
+
+    assert "ready_tasks" in first
+    assert "locked_tasks_count" in first
+    assert "T-1" in first["ready_tasks"]
+    assert first["locked_tasks_count"] == 1
