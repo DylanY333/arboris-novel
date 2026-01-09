@@ -282,6 +282,10 @@ def _move_manifest(manifest_path: Path, patch_path: Path, dest_dir: Path) -> Non
         shutil.move(str(patch_path), str(dest_dir / patch_path.name))
 
 
+def _emit_jobs_moved(jobs_moved: bool) -> None:
+    print(f"JOBS_MOVED={1 if jobs_moved else 0}")
+
+
 def _classify_patch_apply(
     patch_path: Path,
     git_station_root: Path,
@@ -333,6 +337,7 @@ def run_local_exec(
     failed_dir = base_dir / "failed"
     lock_dir = base_dir / "lock"
     audit_path = base_dir / "audit_v1.jsonl"
+    jobs_moved = False
 
     inbox_exists_before = inbox_dir.exists()
     inbox_dir.mkdir(parents=True, exist_ok=True)
@@ -367,17 +372,20 @@ def run_local_exec(
         _print_git_station_setup_block()
         _record_preflight_blocked(audit_path, not station_ok, not repo_ok)
         _record_run_audit(audit_path, mode, "BLOCKED", "PREFLIGHT_BLOCKED")
+        _emit_jobs_moved(jobs_moved)
         return 0
 
     if not _acquire_lock(lock_dir):
         _record_run_audit(audit_path, mode, "BLOCKED", "LOCK_HELD")
         print("BLOCKED_BY_LOCK=1")
+        _emit_jobs_moved(jobs_moved)
         return 0
 
     try:
         if not manifests:
             reason = "INBOX_MISSING" if not inbox_exists_before else "NO_JOBS"
             _record_run_audit(audit_path, mode, "NOOP", reason)
+            _emit_jobs_moved(jobs_moved)
             return 0
 
         overall_result = "PASS"
@@ -400,7 +408,9 @@ def run_local_exec(
                     exit_code=1,
                     reason=error,
                 )
-                _move_manifest(manifest_path, patch_path, failed_dir)
+                if apply_mode:
+                    _move_manifest(manifest_path, patch_path, failed_dir)
+                    jobs_moved = True
                 continue
 
             commands = _build_commands(manifest, patch_path, git_station_root, remote)
@@ -441,6 +451,7 @@ def run_local_exec(
                     notes="NOOP_ALREADY_APPLIED",
                 )
                 _move_manifest(manifest_path, patch_path, applied_dir)
+                jobs_moved = True
                 continue
             elif apply_class == "ENV_BLOCKED":
                 _record_audit(
@@ -456,6 +467,7 @@ def run_local_exec(
                 overall_result = "BLOCKED"
                 overall_reason = "APPLY_ENV_BLOCKED"
                 _move_manifest(manifest_path, patch_path, failed_dir)
+                jobs_moved = True
                 continue
             else:
                 _record_audit(
@@ -471,6 +483,7 @@ def run_local_exec(
                 overall_result = "FAIL"
                 overall_reason = "APPLY_CONFLICT"
                 _move_manifest(manifest_path, patch_path, failed_dir)
+                jobs_moved = True
                 continue
 
             result = "PASS"
@@ -520,10 +533,12 @@ def run_local_exec(
 
             dest_dir = applied_dir if result == "PASS" else failed_dir
             _move_manifest(manifest_path, patch_path, dest_dir)
+            jobs_moved = True
         _record_run_audit(audit_path, mode, overall_result, overall_reason)
     finally:
         _release_lock(lock_dir)
 
+    _emit_jobs_moved(jobs_moved)
     return 0
 
 

@@ -58,6 +58,7 @@ def test_local_exec_inbox_missing_noop(tmp_path: Path, capsys) -> None:
     output = capsys.readouterr().out
     assert "INBOX_EXISTS=0" in output
     assert "INBOX_JOBS_FOUND=0" in output
+    assert "JOBS_MOVED=0" in output
 
     local_root = artifacts_root / "mswea" / "local_exec"
     assert (local_root / "inbox").exists()
@@ -90,6 +91,7 @@ def test_local_exec_inbox_empty_noop(tmp_path: Path, capsys) -> None:
     output = capsys.readouterr().out
     assert "INBOX_EXISTS=1" in output
     assert "INBOX_JOBS_FOUND=0" in output
+    assert "JOBS_MOVED=0" in output
 
     audit_path = artifacts_root / "mswea" / "local_exec" / "audit_v1.jsonl"
     entries = _read_audit(audit_path)
@@ -97,7 +99,7 @@ def test_local_exec_inbox_empty_noop(tmp_path: Path, capsys) -> None:
     assert entries[-1]["reason"] == "NO_JOBS"
 
 
-def test_local_exec_dry_run_keeps_jobs(tmp_path: Path) -> None:
+def test_local_exec_dry_run_keeps_jobs(tmp_path: Path, capsys) -> None:
     artifacts_root = tmp_path / "artifacts"
     inbox = artifacts_root / "mswea" / "local_exec" / "inbox"
     inbox.mkdir(parents=True, exist_ok=True)
@@ -115,6 +117,8 @@ def test_local_exec_dry_run_keeps_jobs(tmp_path: Path) -> None:
         run_command=lambda _args: None,
     )
 
+    output = capsys.readouterr().out
+    assert "JOBS_MOVED=0" in output
     assert (inbox / "job-1.json").exists()
     assert (inbox / "job-1.patch").exists()
 
@@ -124,7 +128,7 @@ def test_local_exec_dry_run_keeps_jobs(tmp_path: Path) -> None:
     assert entries[-1]["reason"] == "COMPLETED"
 
 
-def test_local_exec_apply_success_moves_to_applied(tmp_path: Path, monkeypatch) -> None:
+def test_local_exec_apply_success_moves_to_applied(tmp_path: Path, monkeypatch, capsys) -> None:
     artifacts_root = tmp_path / "artifacts"
     inbox = artifacts_root / "mswea" / "local_exec" / "inbox"
     inbox.mkdir(parents=True, exist_ok=True)
@@ -151,6 +155,8 @@ def test_local_exec_apply_success_moves_to_applied(tmp_path: Path, monkeypatch) 
         run_command=_run_command,
     )
 
+    output = capsys.readouterr().out
+    assert "JOBS_MOVED=1" in output
     applied_dir = artifacts_root / "mswea" / "local_exec" / "applied"
     assert (applied_dir / "job-2.json").exists()
     assert (applied_dir / "job-2.patch").exists()
