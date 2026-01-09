@@ -5,6 +5,9 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from tools.mswea.mswea_core.roadmap.closeout_hook_advance_task_v1 import (
+    advance_task_status,
+)
 from tools.mswea.mswea_core.roadmap.closeout_hook_update_ledger_v1 import (
     update_roadmap_after_closeout,
 )
@@ -183,17 +186,26 @@ def generate_closeout(job_dir: str) -> Dict[str, Any]:
 
     roadmap_status = "PASS"
     roadmap_reason: Optional[str] = None
+    repo_root = _resolve_repo_root(job_path)
     try:
-        update_roadmap_after_closeout(job_dir)
+        update_roadmap_after_closeout(job_dir, base_dir=repo_root)
     except Exception as exc:  # pragma: no cover - best-effort hook
         roadmap_status = "FAIL"
         roadmap_reason = _summarize_exception(exc)
+
+    try:
+        advance_task_status(job_dir, base_dir=repo_root)
+    except Exception as exc:  # pragma: no cover - best-effort hook
+        roadmap_status = "FAIL"
+        if roadmap_reason:
+            roadmap_reason = f"{roadmap_reason}; {_summarize_exception(exc)}"
+        else:
+            roadmap_reason = _summarize_exception(exc)
 
     roadmap_lines = [f"ROADMAP_UPDATE={roadmap_status}"]
     if roadmap_reason:
         roadmap_lines.append(f"ROADMAP_UPDATE_REASON={roadmap_reason}")
 
-    repo_root = _resolve_repo_root(job_path)
     weekly_report = repo_root / "artifacts" / "mswea" / "weekly" / "weekly_report_v1.md"
     if weekly_report.is_file():
         weekly_lines = [
