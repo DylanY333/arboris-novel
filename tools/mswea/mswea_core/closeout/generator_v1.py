@@ -66,6 +66,15 @@ def _summarize_exception(err: Exception) -> str:
     return message[:200]
 
 
+def _resolve_repo_root(job_path: Path) -> Path:
+    parts = job_path.resolve().parts
+    if "artifacts" in parts:
+        idx = parts.index("artifacts")
+        if idx > 0:
+            return Path(*parts[:idx])
+    return Path.cwd()
+
+
 def generate_closeout(job_dir: str) -> Dict[str, Any]:
     job_path = Path(job_dir)
     if not job_path.exists():
@@ -183,8 +192,23 @@ def generate_closeout(job_dir: str) -> Dict[str, Any]:
     roadmap_lines = [f"ROADMAP_UPDATE={roadmap_status}"]
     if roadmap_reason:
         roadmap_lines.append(f"ROADMAP_UPDATE_REASON={roadmap_reason}")
+
+    repo_root = _resolve_repo_root(job_path)
+    weekly_report = repo_root / "artifacts" / "mswea" / "weekly" / "weekly_report_v1.md"
+    if weekly_report.is_file():
+        weekly_lines = [
+            "WEEKLY_REPORT_PATH=artifacts/mswea/weekly/weekly_report_v1.md",
+            "WEEKLY_REPORT_STATUS=PASS",
+        ]
+    else:
+        weekly_lines = [
+            "WEEKLY_REPORT_PATH=",
+            "WEEKLY_REPORT_STATUS=BLOCKED",
+            "NEXT_STEP=run_mswea_weekly_report_v1",
+        ]
+
     closeout_md_path.write_text(
-        "\n".join(closeout_lines + [""] + roadmap_lines) + "\n",
+        "\n".join(closeout_lines + [""] + roadmap_lines + weekly_lines) + "\n",
         encoding="utf-8",
     )
 
