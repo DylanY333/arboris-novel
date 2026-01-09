@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import json
+from typing import Iterable
 from pathlib import Path
 from typing import Any, Dict, List
 
+from tools.mswea.mswea_core.roadmap.dag_evaluator_v1 import evaluate_readiness
 from tools.mswea.mswea_core.roadmap.snapshot_builder_v1 import build_snapshot
 from tools.mswea.mswea_core.roadmap.task_ledger_v1 import write_event
 from tools.mswea.mswea_core.roadmap.taskcard_parser_v1 import parse_taskcard
@@ -24,6 +26,25 @@ def _select_module_id(modules: List[Dict[str, Any]]) -> str:
     if not module_id:
         raise ValueError("roadmap module_id missing")
     return str(module_id)
+
+
+def _extract_depends_on(path: Path) -> List[str]:
+    depends_on: List[str] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if stripped.lower().startswith("depends_on:"):
+            raw = stripped.split(":", 1)[1]
+            depends_on = [item.strip() for item in raw.split(",") if item.strip()]
+            break
+    return depends_on
+
+
+def _build_status_map(tasks: Iterable[Dict[str, Any]]) -> Dict[str, str]:
+    status_map: Dict[str, str] = {}
+    for task in tasks:
+        if isinstance(task, dict) and task.get("task_id"):
+            status_map[str(task.get("task_id"))] = str(task.get("status", "PLANNED"))
+    return status_map
 
 
 def register_taskcard(
@@ -49,12 +70,14 @@ def register_taskcard(
             return False
 
     module_id = _select_module_id(modules)
+    depends_on = _extract_depends_on(Path(taskcard_path))
     new_task = {
         "task_id": taskcard.task_id,
         "module_id": module_id,
         "title": taskcard.title or taskcard.task_id,
         "description": "",
         "dependencies": [],
+        "depends_on": depends_on,
         "status": "PLANNED",
     }
     tasks.append(new_task)
@@ -62,6 +85,11 @@ def register_taskcard(
     roadmap["tasks"] = tasks
 
     _write_json(roadmap_path, roadmap)
+
+    status_map = _build_status_map(tasks)
+    readiness = evaluate_readiness(tasks, status_map)
+    locked = readiness["locked_tasks"]
+    is_locked = taskcard.task_id in locked
 
     job_dir = base / "artifacts" / "mswea" / "tasks" / "taskcard-register"
     job_dir.mkdir(parents=True, exist_ok=True)
@@ -72,6 +100,7 @@ def register_taskcard(
         event_type="TASK_REGISTERED",
         refs=[str(Path(taskcard_path))],
         base_dir=base,
+        notes="blocked_by_dag" if is_locked else "ready",
     )
 
     build_snapshot(base_dir=base)
