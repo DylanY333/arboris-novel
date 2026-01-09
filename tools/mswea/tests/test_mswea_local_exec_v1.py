@@ -157,6 +157,7 @@ def test_local_exec_apply_success_moves_to_applied(tmp_path: Path, monkeypatch) 
 
     audit_path = artifacts_root / "mswea" / "local_exec" / "audit_v1.jsonl"
     entries = _read_audit(audit_path)
+    assert any(entry.get("apply_class") == "APPLY_OK" for entry in entries)
     assert entries[-1]["run_result"] == "PASS"
 
 
@@ -171,12 +172,14 @@ def test_local_exec_apply_failure_moves_to_failed(tmp_path: Path, monkeypatch) -
     monkeypatch.setenv("GIT_STATION_ROOT", str(station_root))
 
     class Result:
-        def __init__(self):
-            self.returncode = 1
-            self.stderr = "apply failed"
+        def __init__(self, returncode: int, stderr: str = ""):
+            self.returncode = returncode
+            self.stderr = stderr
 
-    def _run_command(_args):
-        return Result()
+    def _run_command(args):
+        if "--check" in args:
+            return Result(0)
+        return Result(1, "apply failed")
 
     mswea_local_exec_v1.run_local_exec(
         artifacts_root,
@@ -194,3 +197,81 @@ def test_local_exec_apply_failure_moves_to_failed(tmp_path: Path, monkeypatch) -
     audit_path = artifacts_root / "mswea" / "local_exec" / "audit_v1.jsonl"
     entries = _read_audit(audit_path)
     assert entries[-1]["run_result"] == "FAIL"
+
+
+def test_local_exec_apply_already_applied_moves_to_applied(tmp_path: Path, monkeypatch) -> None:
+    artifacts_root = tmp_path / "artifacts"
+    inbox = artifacts_root / "mswea" / "local_exec" / "inbox"
+    inbox.mkdir(parents=True, exist_ok=True)
+    _make_manifest(inbox, "job-4")
+
+    repo_root = _prepare_repo_root(tmp_path)
+    station_root = _prepare_git_station(tmp_path)
+    monkeypatch.setenv("GIT_STATION_ROOT", str(station_root))
+
+    class Result:
+        def __init__(self, returncode: int, stderr: str = ""):
+            self.returncode = returncode
+            self.stderr = stderr
+
+    def _run_command(args):
+        if "--check" in args and "-R" not in args:
+            return Result(1, "apply failed")
+        if "--check" in args and "-R" in args:
+            return Result(0)
+        return Result(1, "should not run apply commands")
+
+    mswea_local_exec_v1.run_local_exec(
+        artifacts_root,
+        station_root,
+        "origin",
+        apply_mode=True,
+        repo_root=repo_root,
+        run_command=_run_command,
+    )
+
+    applied_dir = artifacts_root / "mswea" / "local_exec" / "applied"
+    assert (applied_dir / "job-4.json").exists()
+    assert (applied_dir / "job-4.patch").exists()
+
+    audit_path = artifacts_root / "mswea" / "local_exec" / "audit_v1.jsonl"
+    entries = _read_audit(audit_path)
+    assert any(entry.get("apply_class") == "ALREADY_APPLIED" for entry in entries)
+    assert entries[-1]["run_result"] == "PASS"
+
+
+def test_local_exec_apply_env_blocked_moves_to_failed(tmp_path: Path, monkeypatch) -> None:
+    artifacts_root = tmp_path / "artifacts"
+    inbox = artifacts_root / "mswea" / "local_exec" / "inbox"
+    inbox.mkdir(parents=True, exist_ok=True)
+    _make_manifest(inbox, "job-5")
+
+    repo_root = _prepare_repo_root(tmp_path)
+    station_root = _prepare_git_station(tmp_path)
+    monkeypatch.setenv("GIT_STATION_ROOT", str(station_root))
+
+    class Result:
+        def __init__(self, returncode: int, stderr: str = ""):
+            self.returncode = returncode
+            self.stderr = stderr
+
+    def _run_command(_args):
+        return Result(1, "Permission denied")
+
+    mswea_local_exec_v1.run_local_exec(
+        artifacts_root,
+        station_root,
+        "origin",
+        apply_mode=True,
+        repo_root=repo_root,
+        run_command=_run_command,
+    )
+
+    failed_dir = artifacts_root / "mswea" / "local_exec" / "failed"
+    assert (failed_dir / "job-5.json").exists()
+    assert (failed_dir / "job-5.patch").exists()
+
+    audit_path = artifacts_root / "mswea" / "local_exec" / "audit_v1.jsonl"
+    entries = _read_audit(audit_path)
+    assert any(entry.get("apply_class") == "ENV_BLOCKED" for entry in entries)
+    assert entries[-1]["run_result"] == "BLOCKED"
