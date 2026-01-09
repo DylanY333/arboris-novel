@@ -19,6 +19,7 @@ source scripts/gates/_lib_gate_v1.sh
 ALLOWED=(
   "openspec/specs/system/pytest_addopts_policy_v1.md"
   "scripts/gates/gx_05_pytest_pollution_v1.sh"
+  "scripts/guards/mswea_gov_preflight_entry_v1_run_all.sh"
   "scripts/guards/ns_gov_gx_preflight_v1_run_all.sh"
 )
 
