@@ -25,6 +25,10 @@ def test_mswea_status_outputs_sections(tmp_path: Path) -> None:
         {"task_id": "T-2", "event_type": "BLOCKED", "result": "BLOCKED"},
     ]
 
+    taskcard_path = tmp_path / "docs" / "mswea" / "taskcards" / "T-2.md"
+    taskcard_path.parent.mkdir(parents=True, exist_ok=True)
+    taskcard_path.write_text("# T-2\n", encoding="utf-8")
+
     _write(
         tmp_path / "artifacts" / "mswea" / "roadmap" / "snapshot_v1.json",
         snapshot,
@@ -52,3 +56,4 @@ def test_mswea_status_outputs_sections(tmp_path: Path) -> None:
     assert "Blocked" in output
     assert "Ledger" in output
     assert "T-2" in output
+    assert "TASKCARD=docs/mswea/taskcards/T-2.md" in output
