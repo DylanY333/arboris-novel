@@ -34,7 +34,7 @@ def _print_modules(snapshot: Dict[str, Any]) -> None:
         print(f"{module.get('module_id', '')} | {done} | {total}")
 
 
-def _print_blocked(snapshot: Dict[str, Any]) -> None:
+def _print_blocked(snapshot: Dict[str, Any], base_dir: Path) -> None:
     tasks = snapshot.get("tasks", [])
     blocked = [task for task in tasks if task.get("status") == "BLOCKED"]
     print("Blocked")
@@ -42,7 +42,11 @@ def _print_blocked(snapshot: Dict[str, Any]) -> None:
         print("- none")
         return
     for task in blocked:
-        print(f"- {task.get('task_id', '')}: {task.get('title', '')}")
+        task_id = task.get("task_id", "")
+        print(f"- {task_id}: {task.get('title', '')}")
+        taskcard_path = base_dir / "docs" / "mswea" / "taskcards" / f"{task_id}.md"
+        if taskcard_path.is_file():
+            print(f"TASKCARD=docs/mswea/taskcards/{task_id}.md")
 
 
 def _print_ledger(events: List[Dict[str, Any]]) -> None:
@@ -70,7 +74,7 @@ def main() -> int:
 
     _print_modules(snapshot)
     print()
-    _print_blocked(snapshot)
+    _print_blocked(snapshot, base_dir)
     print()
     _print_ledger(events)
     return 0
