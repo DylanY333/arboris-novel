@@ -11,6 +11,7 @@ from .runner_models_v1 import (
     write_bytes,
     write_json,
 )
+from tools.mswea.mswea_core.roadmap.dag_gate_v1 import gate_task_from_files
 
 
 def resolve_guard_path(task_id, guard_path, repo_root):
@@ -92,6 +93,74 @@ def run_guard(task_id, guard_path, repo_root):
             "blockers": preflight.get("blockers", []),
             "preflight": preflight,
         }
+
+    if task_id:
+        gate_result = gate_task_from_files(repo_root, task_id)
+        if gate_result["result"] == "BLOCKED":
+            ensure_dir(os.path.join(artifact_dir, "closeout"))
+            write_bytes(evidence_path, b"")
+            write_bytes(patch_path, b"")
+            finished_at = utc_now_iso()
+            state = "BLOCKED"
+            exit_code = 0
+
+            missing = gate_result.get("missing_deps", [])
+            closeout_payload = {
+                "schema_version": "closeout_v1",
+                "job_id": job_id,
+                "task_id": task_id,
+                "result": state,
+                "decision_required": True,
+                "blockers": [gate_result.get("reason", "DAG_LOCKED")],
+                "assumptions_triggered": [],
+                "evidence_refs": {},
+                "recommended_actions": [],
+            }
+            write_json(os.path.join(artifact_dir, "closeout", "closeout.json"), closeout_payload)
+
+            closeout_lines = [
+                "# Closeout Report v1",
+                "",
+                f"JOB_ID={job_id}",
+                f"TASK_ID={task_id}",
+                "",
+                "DAG_STATUS=LOCKED",
+                f"MISSING_DEPENDENCIES={missing}",
+            ]
+            write_bytes(
+                os.path.join(artifact_dir, "closeout", "closeout.md"),
+                ("\n".join(closeout_lines) + "\n").encode("utf-8"),
+            )
+
+            status_payload = build_status(
+                job_id, task_id, state, exit_code, started_at, finished_at, preflight=preflight
+            )
+            status_payload["command"] = ["dag_gate"]
+            status_payload["duration_ms"] = 0
+            status_payload["capture_bytes"] = 0
+            write_json(status_path, status_payload)
+
+            handoff_payload = build_handoff(
+                job_id=job_id,
+                state=state,
+                last_cmd=["dag_gate"],
+                stdout_ref=evidence_path,
+                patch_ref=patch_path,
+                blockers=[gate_result.get("reason", "DAG_LOCKED")],
+                next_steps=["Resolve DAG dependencies"],
+            )
+            write_json(handoff_path, handoff_payload)
+
+            return {
+                "job_id": job_id,
+                "task_id": task_id,
+                "guard_path": resolved_guard,
+                "artifact_dir": artifact_dir,
+                "exit_code": exit_code,
+                "state": state,
+                "blockers": [gate_result.get("reason", "DAG_LOCKED")],
+                "preflight": preflight,
+            }
 
     cmd = [resolved_guard]
     capture = run_and_capture(cmd, artifact_dir)
