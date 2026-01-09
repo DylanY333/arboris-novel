@@ -36,6 +36,25 @@ echo "TASK_ID=${TASK_ID}"
 ./scripts/guards/mswea_workspace_roots_guard_v1_run_all.sh
 ./scripts/guards/mswea_legacy_boundary_guard_v1_run_all.sh
 
+gate_output="$(python3 - <<'PY'
+from tools.mswea.mswea_core.roadmap.dag_gate_v1 import gate_task_from_files
+
+result = gate_task_from_files(".", "NS-OPS-MSWEA-INT-001")
+missing = ",".join(result.get("missing_deps", []))
+print(f"RESULT={result.get('result')}")
+print(f"REASON={result.get('reason')}")
+print(f"MISSING_DEPS={missing}")
+PY
+)"
+
+gate_result="$(printf "%s\n" "${gate_output}" | rg -n '^RESULT=' | tail -n1 | sed 's/^RESULT=//')"
+if [ "${gate_result}" = "BLOCKED" ]; then
+  echo "DAG_STATUS=LOCKED"
+  missing="$(printf "%s\n" "${gate_output}" | rg -n '^MISSING_DEPS=' | tail -n1 | sed 's/^MISSING_DEPS=//')"
+  echo "MISSING_DEPENDENCIES=[${missing}]"
+  blocked
+fi
+
 # Prefer the evidence meta guard; fallback only if missing.
 CHOSEN_GUARD="./scripts/guards/ns_evidence_meta_guard_v1_run_all.sh"
 if [ ! -f "${CHOSEN_GUARD}" ]; then
