@@ -1,0 +1,23 @@
+{
+  "factory_root": "<factory_root>",
+  "projects": [
+    {
+      "project_id": "example-project",
+      "repo_root": "<repo_root>",
+      "git_station_root": "<git_station_root>",
+      "artifacts_root": "<artifacts_root>",
+      "remote": "bshare",
+      "default_branch": "main",
+      "status": "active",
+      "stations": [
+        {
+          "station_id": "default",
+          "git_station_root": "<git_station_root>",
+          "remote": "bshare",
+          "default_branch": "main",
+          "status": "active"
+        }
+      ]
+    }
+  ]
+}
