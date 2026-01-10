@@ -4,7 +4,7 @@ import json
 import os
 import subprocess
 from pathlib import Path
-from typing import Iterable, List, Optional, Tuple
+from typing import Dict, Iterable, List, Optional, Tuple
 
 
 REQUIRED_FIELDS = (
@@ -134,38 +134,135 @@ def _load_registry(path: Path) -> dict:
     return data
 
 
-def _build_rows(data: dict) -> List[Tuple[str, str, str]]:
+def _station_entries(entry: dict) -> List[Dict[str, str]]:
+    stations = entry.get("stations")
+    if isinstance(stations, list) and stations:
+        normalized = []
+        for station in stations:
+            if not isinstance(station, dict):
+                continue
+            normalized.append(
+                {
+                    "station_id": str(station.get("station_id", "")),
+                    "git_station_root": str(station.get("git_station_root", "")),
+                    "remote": str(station.get("remote", "")),
+                    "default_branch": str(station.get("default_branch", "")),
+                    "status": str(station.get("status", "")),
+                }
+            )
+        return normalized
+    return [
+        {
+            "station_id": "default",
+            "git_station_root": str(entry.get("git_station_root", "")),
+            "remote": str(entry.get("remote", "")),
+            "default_branch": str(entry.get("default_branch", "")),
+            "status": str(entry.get("status", "")),
+        }
+    ]
+
+
+def _build_rows(data: dict) -> Tuple[List[Tuple[str, str, str]], List[dict], dict]:
     rows: List[Tuple[str, str, str]] = []
+    project_payloads: List[dict] = []
+    station_counts = {"total": 0, "ready": 0, "blocked": 0}
     for entry in data.get("projects", []):
         repo_root = Path(entry["repo_root"])
-        git_station_root = Path(entry["git_station_root"])
         artifacts_root = Path(entry["artifacts_root"])
         remote = entry.get("remote", "")
         project_id = entry.get("project_id", "unknown")
 
+        stations = _station_entries(entry)
+        station_results = []
+        for station in stations:
+            station_root = Path(station.get("git_station_root", ""))
+            ok, reason = _check_git_station_lock(station_root)
+            station_status = "READY" if ok else "BLOCKED"
+            station_counts["total"] += 1
+            if ok:
+                station_counts["ready"] += 1
+            else:
+                station_counts["blocked"] += 1
+            station_results.append(
+                {
+                    "station_id": station.get("station_id", ""),
+                    "git_station_root": str(station_root),
+                    "status": station_status,
+                    "reason": reason,
+                }
+            )
+
         ok, reason = _run_guard(repo_root)
         if not ok:
             rows.append((project_id, "BLOCKED", reason))
+            project_payloads.append(
+                {
+                    "project_id": project_id,
+                    "status": "BLOCKED",
+                    "reason": reason,
+                    "stations": station_results,
+                }
+            )
             continue
 
-        ok, reason = _check_git_station_lock(git_station_root)
-        if not ok:
-            rows.append((project_id, "BLOCKED", reason))
+        if any(station["status"] == "BLOCKED" for station in station_results):
+            rows.append((project_id, "BLOCKED", "GIT_STATION_LOCK"))
+            project_payloads.append(
+                {
+                    "project_id": project_id,
+                    "status": "BLOCKED",
+                    "reason": "GIT_STATION_LOCK",
+                    "stations": station_results,
+                }
+            )
             continue
 
-        ok, reason = _run_local_exec(repo_root, artifacts_root, git_station_root, remote)
+        station_root = Path(stations[0].get("git_station_root", ""))
+        ok, reason = _run_local_exec(repo_root, artifacts_root, station_root, remote)
         if not ok:
             rows.append((project_id, "BLOCKED", reason))
+            project_payloads.append(
+                {
+                    "project_id": project_id,
+                    "status": "BLOCKED",
+                    "reason": reason,
+                    "stations": station_results,
+                }
+            )
             continue
 
         rows.append((project_id, "READY", "OK"))
-    return rows
+        project_payloads.append(
+            {
+                "project_id": project_id,
+                "status": "READY",
+                "reason": "OK",
+                "stations": station_results,
+            }
+        )
+    return rows, project_payloads, station_counts
 
 
-def _write_dashboard(path: Path, rows: List[Tuple[str, str, str]]) -> None:
+def _write_dashboard(path: Path, rows: List[Tuple[str, str, str]], projects: List[dict], station_counts: dict) -> None:
     lines = ["# Factory Status v1", "", "Project        Status     Reason"]
     for project_id, status, reason in rows:
         lines.append(f"{project_id:<14} {status:<10} {reason}")
+    lines.extend(
+        [
+            "",
+            f"STATIONS_TOTAL={station_counts['total']}",
+            f"STATIONS_READY={station_counts['ready']}",
+            f"STATIONS_BLOCKED={station_counts['blocked']}",
+            "",
+            "## Stations",
+        ]
+    )
+    for project in projects:
+        lines.append(f"### {project['project_id']}")
+        for station in project.get("stations", []):
+            lines.append(
+                f"- {station['station_id']} {station['status']} {station['reason']} {station['git_station_root']}"
+            )
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -187,8 +284,18 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
     except ValueError as exc:
         return _fail(str(exc))
 
-    rows = _build_rows(data)
-    _write_dashboard(dashboards_dir / "factory_status_v1.md", rows)
+    rows, projects, station_counts = _build_rows(data)
+    _write_dashboard(dashboards_dir / "factory_status_v1.md", rows, projects, station_counts)
+    status_payload = {
+        "schema_version": "factory_status_v1",
+        "projects": projects,
+        "stations": station_counts,
+    }
+    status_json = dashboards_dir / "factory_status_v1.json"
+    status_json.write_text(json.dumps(status_payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"STATIONS_TOTAL={station_counts['total']}")
+    print(f"STATIONS_READY={station_counts['ready']}")
+    print(f"STATIONS_BLOCKED={station_counts['blocked']}")
     return 0
 
 
