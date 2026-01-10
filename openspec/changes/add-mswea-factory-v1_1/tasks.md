@@ -1,0 +1,3 @@
+## 1. Implementation
+- [ ] 1.1 MSWEA-FACTORY-005: LaunchAgent generator (print-only). Scope: `scripts/tools/mswea_factory_launchagent_gen_v1.py`, guard `scripts/guards/mswea_factory_005_v1_run_all.sh`, tests `tools/mswea/tests/test_mswea_factory_launchagent_gen_v1.py`, runbook `docs/mswea/ops/factory_scheduler_runbook_v1.md`. Evidence: guard + cached patch + merge chain to main.
+- [ ] 1.2 MSWEA-FACTORY-006: Factory dashboard v2 aggregation. Scope: `scripts/tools/mswea_factory_dashboard_v2.py`, guard `scripts/guards/mswea_factory_006_v1_run_all.sh`, tests `tools/mswea/tests/test_mswea_factory_dashboard_v2.py`. Evidence: guard + cached patch + merge chain to main.
