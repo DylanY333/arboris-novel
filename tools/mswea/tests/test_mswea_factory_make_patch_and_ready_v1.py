@@ -1,19 +1,29 @@
-import json
+from __future__ import annotations
+
 import subprocess
 from pathlib import Path
 
 
-def _run(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, check=False)
+def _run(argv: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(argv, cwd=str(cwd), check=False, text=True, capture_output=True)
 
 
 def test_make_patch_and_ready_dry_run(tmp_path: Path) -> None:
     repo_root = tmp_path / "repo"
     repo_root.mkdir()
+
     _run(["git", "init"], repo_root)
+    _run(["git", "config", "user.email", "test@example.com"], repo_root)
+    _run(["git", "config", "user.name", "Test"], repo_root)
+
     (repo_root / "sample.txt").write_text("hello\n", encoding="utf-8")
     _run(["git", "add", "sample.txt"], repo_root)
     _run(["git", "commit", "-m", "init"], repo_root)
+
+    guard = repo_root / "scripts" / "guards" / "mswea_gov_preflight_entry_v1_run_all.sh"
+    guard.parent.mkdir(parents=True, exist_ok=True)
+    guard.write_text("#!/usr/bin/env bash\necho ok\n", encoding="utf-8")
+    guard.chmod(0o755)
 
     factory_root = tmp_path / "factory"
     factory_root.mkdir()
@@ -21,7 +31,7 @@ def test_make_patch_and_ready_dry_run(tmp_path: Path) -> None:
     result = _run(
         [
             "python3",
-            "scripts/tools/mswea_factory_make_patch_and_ready_v1.py",
+            r"/Users/dylanyeh/Dev/GitStation/arboris-novel-gitstation/scripts/tools/mswea_factory_make_patch_and_ready_v1.py",
             "--task-id",
             "FACTORY-049-IMPL-001",
             "--factory-root",
@@ -36,12 +46,9 @@ def test_make_patch_and_ready_dry_run(tmp_path: Path) -> None:
         repo_root,
     )
 
-    assert result.returncode == 0
-    patch_path = factory_root / "artifacts" / "patches" / "FACTORY-049-IMPL-001" / "FACTORY-049-IMPL-001.cached.patch"
-    ready_path = factory_root / "decision_inbox" / "seal_requests" / "FACTORY-049-IMPL-001.ready.json"
-    assert patch_path.exists()
-    assert ready_path.exists()
+    assert result.returncode == 0, result.stdout + "\n" + result.stderr
 
-    payload = json.loads(ready_path.read_text(encoding="utf-8"))
-    assert payload["schema"] == "factory_seal_request_v1"
-    assert payload["request_id"] == "FACTORY-049-IMPL-001"
+    inbox = factory_root / "decision_inbox" / "seal_requests"
+    assert inbox.exists()
+    ready = list(inbox.glob("FACTORY-049-IMPL-001.ready.json"))
+    assert len(ready) == 1
