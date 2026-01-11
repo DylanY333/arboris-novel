@@ -2,12 +2,21 @@
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 from typing import Iterable, Optional
 
 
-def _plist_xml(label: str, program_args: list, interval_seconds: int) -> str:
+def _plist_xml(label: str, program_args: list, interval_seconds: int, env_vars: dict) -> str:
     args_lines = "\n".join([f"    <string>{arg}</string>" for arg in program_args])
+    env_lines = []
+    if env_vars:
+        env_lines.append("  <key>EnvironmentVariables</key>")
+        env_lines.append("  <dict>")
+        for key, value in env_vars.items():
+            env_lines.append(f"    <key>{key}</key>")
+            env_lines.append(f"    <string>{value}</string>")
+        env_lines.append("  </dict>")
     return "\n".join(
         [
             '<?xml version="1.0" encoding="UTF-8"?>',
@@ -20,6 +29,7 @@ def _plist_xml(label: str, program_args: list, interval_seconds: int) -> str:
             "  <array>",
             args_lines,
             "  </array>",
+            *env_lines,
             "  <key>StartInterval</key>",
             f"  <integer>{interval_seconds}</integer>",
             "</dict>",
@@ -30,14 +40,19 @@ def _plist_xml(label: str, program_args: list, interval_seconds: int) -> str:
 
 def parse_args(argv: Optional[Iterable[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="MSWEA factory daemon launchagent generator v1")
-    parser.add_argument("--factory-root", required=True)
+    parser.add_argument("--factory-root")
     parser.add_argument("--interval-seconds", type=int, default=900)
     return parser.parse_args(argv)
 
 
 def main(argv: Optional[Iterable[str]] = None) -> int:
     args = parse_args(argv)
-    factory_root = Path(args.factory_root).expanduser().resolve()
+    factory_root_value = args.factory_root or os.environ.get("FACTORY_ROOT")
+    if not factory_root_value:
+        print("ERROR: FACTORY_ROOT is required")
+        return 1
+    factory_root = Path(factory_root_value).expanduser().resolve()
+    git_station_root = os.environ.get("GIT_STATION_ROOT")
     repo_root = Path.cwd().resolve()
     plist_name = "mswea.factory.daemon.v1.plist"
     plist_path = f"~/Library/LaunchAgents/{plist_name}"
@@ -57,9 +72,12 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
             str(args.interval_seconds),
         ],
         args.interval_seconds,
+        {"FACTORY_ROOT": str(factory_root), **({"GIT_STATION_ROOT": git_station_root} if git_station_root else {})},
     )
 
     print(f"FACTORY_ROOT={factory_root}")
+    if git_station_root:
+        print(f"GIT_STATION_ROOT={git_station_root}")
     print("PRINT_ONLY=1")
     print(f"PLIST_NAME={plist_name}")
     print(f"INSTALL_CMD=launchctl load -w {plist_path}")

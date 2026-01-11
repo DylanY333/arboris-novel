@@ -13,16 +13,19 @@ def _load_module():
     return module
 
 
-def test_launchagent_generator_output(tmp_path: Path, capsys) -> None:
+def test_launchagent_generator_output(tmp_path: Path, capsys, monkeypatch) -> None:
     module = _load_module()
     factory_root = tmp_path / "factory"
     factory_root.mkdir()
 
-    result = module.main(["--factory-root", str(factory_root)])
+    monkeypatch.setenv("FACTORY_ROOT", str(factory_root))
+    monkeypatch.setenv("GIT_STATION_ROOT", "/tmp/git-station")
+    result = module.main([])
     output = capsys.readouterr().out
 
     assert result == 0
     assert f"FACTORY_ROOT={factory_root}" in output
+    assert "GIT_STATION_ROOT=/tmp/git-station" in output
     assert "PRINT_ONLY=1" in output
     assert "PLIST_NAME=mswea.factory.daemon.v1.plist" in output
     assert "INSTALL_CMD=launchctl load -w" in output

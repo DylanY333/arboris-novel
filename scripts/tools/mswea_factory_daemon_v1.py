@@ -63,6 +63,20 @@ def _run_weekly_report(repo_root: Path, artifacts_root: Path, env: dict) -> Tupl
     return ("OK", "weekly_report_ok") if code == 0 else ("FAIL", "weekly_report_fail")
 
 
+def _run_seal_inbox(factory_root: Path, env: dict) -> None:
+    script = Path(__file__).resolve().parents[2] / "scripts" / "tools" / "mswea_factory_seal_inbox_v1.py"
+    if not script.exists():
+        return
+    _run_command(["python3", str(script), "--factory-root", str(factory_root)], env)
+
+
+def _run_seal_exec(factory_root: Path, env: dict) -> None:
+    script = Path(__file__).resolve().parents[2] / "scripts" / "tools" / "mswea_factory_seal_exec_v1.py"
+    if not script.exists():
+        return
+    _run_command(["python3", str(script), "--factory-root", str(factory_root)], env)
+
+
 def _load_station_plan(factory_root: Path) -> Set[str]:
     plan_path = factory_root / "dashboards" / "station_plan_v1.json"
     if not plan_path.exists():
@@ -115,6 +129,9 @@ def _cycle(factory_root: Path, env: dict) -> Tuple[str, int, int]:
 
     failures = 0
     successes = 0
+
+    _run_seal_inbox(factory_root, env)
+    _run_seal_exec(factory_root, env)
 
     for entry in active_projects:
         project_id = str(entry.get("project_id", "unknown"))
