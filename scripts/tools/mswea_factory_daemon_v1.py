@@ -84,6 +84,162 @@ def _run_seal_gate(factory_root: Path, env: dict) -> None:
     _run_command(["python3", str(script), "--factory-root", str(factory_root)], env)
 
 
+def _load_json(path: Path) -> Optional[dict]:
+    if not path.exists():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _apply_window_status(factory_root: Path, git_station_root: str) -> str:
+    plan_path = factory_root / "dashboards" / "apply_window_plan_v2.json"
+    payload = _load_json(plan_path)
+    if not payload:
+        return "MISSING"
+    apply_window = str(payload.get("apply_window", "0"))
+    status = str(payload.get("status", ""))
+    stations = payload.get("stations_targeted", [])
+    targeted = False
+    if isinstance(stations, list):
+        for entry in stations:
+            if str(entry.get("git_station_root", "")) == git_station_root:
+                targeted = True
+                break
+    if apply_window != "1":
+        return "CLOSED"
+    if not targeted:
+        return "NOT_TARGETED"
+    if status in ("READY", "RAN"):
+        return "OPEN"
+    return "CLOSED"
+
+
+def _approval_status(factory_root: Path, project_id: str) -> str:
+    approvals_dir = factory_root / "dashboards" / "approvals"
+    if not approvals_dir.exists():
+        return "MISSING"
+    direct = approvals_dir / f"{project_id}.json"
+    candidates = [direct] if direct.exists() else sorted(approvals_dir.glob("*.json"))
+    for path in candidates:
+        payload = _load_json(path) or {}
+        payload_project = str(payload.get("project_id", ""))
+        approval_id = str(payload.get("approval_id", ""))
+        if payload_project != project_id and approval_id != project_id and path.name != f"{project_id}.json":
+            continue
+        approve = payload.get("approve")
+        if isinstance(approve, bool):
+            return "APPROVED" if approve else "REJECTED"
+        status = str(payload.get("status", "DEFERRED")).upper()
+        if status in ("APPROVED", "APPROVE", "YES", "TRUE"):
+            return "APPROVED"
+        if status in ("REJECTED", "REJECT", "NO", "FALSE"):
+            return "REJECTED"
+        return "DEFERRED"
+    return "MISSING"
+
+
+def _run_project_type_resolver(factory_root: Path, project_id: str, env: dict) -> Tuple[str, str]:
+    script = Path(__file__).resolve().parents[2] / "scripts" / "tools" / "mswea_factory_project_type_resolver_v1.py"
+    if not script.exists():
+        return "UNKNOWN", "RESOLVER_MISSING"
+    code, stdout = _run_command(
+        [
+            "python3",
+            str(script),
+            "--factory-root",
+            str(factory_root),
+            "--project-id",
+            project_id,
+        ],
+        env,
+    )
+    project_type = "UNKNOWN"
+    reason = "RESOLVER_UNKNOWN"
+    for line in stdout.splitlines():
+        if line.startswith("PROJECT_TYPE="):
+            project_type = line.split("=", 1)[1].strip()
+        elif line.startswith("REASON_CODE="):
+            reason = line.split("=", 1)[1].strip()
+    if code != 0 and project_type != "UNKNOWN":
+        reason = "RESOLVER_FAIL"
+    return project_type, reason
+
+
+def _run_system_project_guard(
+    project_id: str,
+    project_type: str,
+    apply_window_status: str,
+    approval_status: str,
+    env: dict,
+) -> Tuple[str, str]:
+    script = Path(__file__).resolve().parents[2] / "scripts" / "tools" / "mswea_factory_system_project_guard_v1.py"
+    if not script.exists():
+        return "DENY", "GUARD_MISSING"
+    code, stdout = _run_command(
+        [
+            "python3",
+            str(script),
+            "--project-id",
+            project_id,
+            "--project-type",
+            project_type,
+            "--apply-window-status",
+            apply_window_status,
+            "--approval-status",
+            approval_status,
+        ],
+        env,
+    )
+    decision = "DENY"
+    reason = "GUARD_UNKNOWN"
+    for line in stdout.splitlines():
+        if line.startswith("DECISION="):
+            decision = line.split("=", 1)[1].strip()
+        elif line.startswith("REASON_CODE="):
+            reason = line.split("=", 1)[1].strip()
+    if code != 0 and decision == "ALLOW":
+        decision = "DENY"
+        reason = "GUARD_FAIL"
+    return decision, reason
+
+
+def _run_self_execution_enforcer(
+    project_type: str,
+    preflight_ok: str,
+    apply_window_ok: str,
+    approval_ok: str,
+    env: dict,
+) -> Tuple[str, str]:
+    script = Path(__file__).resolve().parents[2] / "scripts" / "tools" / "mswea_factory_self_execution_enforcer_v1.py"
+    if not script.exists():
+        return "0", "ENFORCER_MISSING"
+    code, stdout = _run_command(
+        [
+            "python3",
+            str(script),
+            "--project-type",
+            project_type,
+            "--preflight-ok",
+            preflight_ok,
+            "--apply-window-ok",
+            apply_window_ok,
+            "--approval-ok",
+            approval_ok,
+        ],
+        env,
+    )
+    allowed = "0"
+    reason = "ENFORCER_UNKNOWN"
+    for line in stdout.splitlines():
+        if line.startswith("EXEC_ALLOWED="):
+            allowed = line.split("=", 1)[1].strip()
+        elif line.startswith("REASON_CODE="):
+            reason = line.split("=", 1)[1].strip()
+    if code != 0 and allowed == "1":
+        allowed = "0"
+        reason = "ENFORCER_FAIL"
+    return allowed, reason
+
+
 def _load_station_plan(factory_root: Path) -> Set[str]:
     plan_path = factory_root / "dashboards" / "station_plan_v1.json"
     if not plan_path.exists():
@@ -158,13 +314,38 @@ def _cycle(factory_root: Path, env: dict) -> Tuple[str, int, int]:
             if station.get("status") != "active":
                 continue
 
-            exec_status, exec_note = _run_local_exec(
-                repo_root,
-                artifacts_root,
-                station.get("git_station_root", ""),
-                station.get("remote", ""),
+            apply_window_status = _apply_window_status(factory_root, station.get("git_station_root", ""))
+            approval_status = _approval_status(factory_root, project_id)
+            project_type, resolver_reason = _run_project_type_resolver(factory_root, project_id, env)
+            guard_decision, guard_reason = _run_system_project_guard(
+                project_id,
+                project_type,
+                apply_window_status,
+                approval_status,
                 env,
             )
+            preflight_ok = "PASS" if health_status == "OK" else "FAIL"
+            apply_window_ok = "PASS" if apply_window_status == "OPEN" else "FAIL"
+            approval_ok = "PASS" if approval_status == "APPROVED" else "FAIL"
+            enforcer_allowed, enforcer_reason = _run_self_execution_enforcer(
+                project_type,
+                preflight_ok,
+                apply_window_ok,
+                approval_ok,
+                env,
+            )
+
+            if guard_decision != "ALLOW" or enforcer_allowed != "1":
+                exec_status = "SKIP"
+                exec_note = "self_exec_gate_skip"
+            else:
+                exec_status, exec_note = _run_local_exec(
+                    repo_root,
+                    artifacts_root,
+                    station.get("git_station_root", ""),
+                    station.get("remote", ""),
+                    env,
+                )
 
             step_statuses = [health_status, exec_status, weekly_status]
             overall = "OK" if all(status == "OK" or status == "SKIP" for status in step_statuses) else "FAIL"
@@ -179,6 +360,16 @@ def _cycle(factory_root: Path, env: dict) -> Tuple[str, int, int]:
                 "station_id": station_id,
                 "healthcheck": {"status": health_status, "note": health_note},
                 "local_exec": {"status": exec_status, "note": exec_note},
+                "self_exec_gate": {
+                    "project_type": project_type,
+                    "resolver_reason": resolver_reason,
+                    "apply_window": apply_window_status,
+                    "approval": approval_status,
+                    "system_guard": guard_decision,
+                    "guard_reason": guard_reason,
+                    "exec_allowed": enforcer_allowed,
+                    "enforcer_reason": enforcer_reason,
+                },
                 "weekly_report": {"status": weekly_status, "note": weekly_note},
                 "overall": overall,
             }
