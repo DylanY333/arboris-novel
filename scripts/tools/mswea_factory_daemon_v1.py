@@ -77,6 +77,13 @@ def _run_seal_exec(factory_root: Path, env: dict) -> None:
     _run_command(["python3", str(script), "--factory-root", str(factory_root)], env)
 
 
+def _run_seal_gate(factory_root: Path, env: dict) -> None:
+    script = Path(__file__).resolve().parents[2] / "scripts" / "tools" / "mswea_factory_seal_gate_orchestrator_v1.py"
+    if not script.exists():
+        return
+    _run_command(["python3", str(script), "--factory-root", str(factory_root)], env)
+
+
 def _load_station_plan(factory_root: Path) -> Set[str]:
     plan_path = factory_root / "dashboards" / "station_plan_v1.json"
     if not plan_path.exists():
@@ -131,6 +138,7 @@ def _cycle(factory_root: Path, env: dict) -> Tuple[str, int, int]:
     successes = 0
 
     _run_seal_inbox(factory_root, env)
+    _run_seal_gate(factory_root, env)
     _run_seal_exec(factory_root, env)
 
     for entry in active_projects:
