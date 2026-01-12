@@ -53,3 +53,5 @@ arboris-novel-v1.3.0/
 artifacts/**
 !artifacts/task_done/
 !artifacts/task_done/*.done
+.tmp_factory_*
+artifacts/tmp/
