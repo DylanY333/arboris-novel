@@ -1,0 +1,8 @@
+TASKCARD_HEADER_BEGIN
+TASK_ID=FACTORY-080-084-FIXTURE-PASS-001
+MODE=TASKCARD_EXEC_IMPL
+TASKCARD_HEADER_END
+SCOPE_LOCK_BEGIN
+scripts/guards/mswea_factory_080_codex_mode_guard_v1_run_all.sh
+docs/mswea/contracts/factory_workspace_hygiene_ssot_v1.md
+SCOPE_LOCK_END
