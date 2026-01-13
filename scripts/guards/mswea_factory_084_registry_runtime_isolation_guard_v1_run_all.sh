@@ -7,23 +7,25 @@ POLICY_ID="POLICY_FACTORY_084_GOV_001"
 taskcard_path="${1:-}"
 diff_path="${2:-}"
 
+status="PASS"
 mode_found=""
 registry_path_count=0
 non_registry_path_count=0
-status="PASS"
-
-declare -A seen_paths=()
-paths=()
 
 if [[ -z "$taskcard_path" || ! -f "$taskcard_path" ]]; then
   status="FAIL"
 fi
-
 if [[ -z "$diff_path" || ! -f "$diff_path" ]]; then
   status="FAIL"
 fi
 
 if [[ "$status" == "PASS" ]]; then
+  header_begin_count="$(grep -c '^TASKCARD_HEADER_BEGIN$' "$taskcard_path" || true)"
+  header_end_count="$(grep -c '^TASKCARD_HEADER_END$' "$taskcard_path" || true)"
+  if [[ "$header_begin_count" -ne 1 || "$header_end_count" -ne 1 ]]; then
+    status="FAIL"
+  fi
+
   header_block="$(
     awk '
       $0 == "TASKCARD_HEADER_BEGIN" { in_header = 1; next }
@@ -31,10 +33,8 @@ if [[ "$status" == "PASS" ]]; then
       in_header { print }
     ' "$taskcard_path"
   )"
-
   mode_lines="$(printf "%s\n" "$header_block" | grep -E '^MODE=' || true)"
   mode_count="$(printf "%s\n" "$mode_lines" | grep -c '^MODE=' || true)"
-
   if [[ "$mode_count" -eq 1 ]]; then
     mode_found="$(printf "%s\n" "$mode_lines" | head -n 1 | sed 's/^MODE=//')"
     case "$mode_found" in
@@ -45,26 +45,28 @@ if [[ "$status" == "PASS" ]]; then
     status="FAIL"
   fi
 
-  while IFS= read -r line; do
-    if [[ "$line" == diff\ --git\ a/*\ b/* ]]; then
-      a_path="${line#diff --git a/}"
-      a_path="${a_path%% b/*}"
+  paths="$(
+    awk '
+      /^diff --git a\// {
+        a=$3; b=$4;
+        sub(/^a\//,"",a); sub(/^b\//,"",b);
+        if (a != "/dev/null") print a;
+        if (b != "/dev/null") print b;
+      }
+    ' "$diff_path" | sort -u
+  )"
 
-      if [[ "$a_path" != "/dev/null" && -z "${seen_paths[$a_path]+x}" ]]; then
-        seen_paths["$a_path"]=1
-        paths+=("$a_path")
-      fi
+  while IFS= read -r path; do
+    [[ -z "$path" ]] && continue
+    if [[ "$path" == task_registry/* ]]; then
+      registry_path_count=$((registry_path_count + 1))
+    else
+      non_registry_path_count=$((non_registry_path_count + 1))
     fi
-  done < "$diff_path"
+  done <<EOF
+$paths
+EOF
 fi
-
-for path in "${paths[@]}"; do
-  if [[ "$path" == task_registry/* ]]; then
-    registry_path_count=$((registry_path_count + 1))
-  else
-    non_registry_path_count=$((non_registry_path_count + 1))
-  fi
-done
 
 echo "TASK_ID=$TASK_ID"
 echo "MODE_FOUND=$mode_found"

@@ -20,31 +20,30 @@ is_forbidden() {
   esac
 }
 
-declare -A seen_paths=()
-paths=()
-
 if [[ -z "$diff_path" || ! -f "$diff_path" ]]; then
   status="FAIL"
 else
-  while IFS= read -r line; do
-    if [[ "$line" == diff\ --git\ a/*\ b/* ]]; then
-      a_path="${line#diff --git a/}"
-      a_path="${a_path%% b/*}"
+  paths="$(
+    awk '
+      /^diff --git a\// {
+        a=$3; b=$4;
+        sub(/^a\//,"",a); sub(/^b\//,"",b);
+        if (a != "/dev/null") print a;
+        if (b != "/dev/null") print b;
+      }
+    ' "$diff_path" | sort -u
+  )"
 
-      if [[ "$a_path" != "/dev/null" && -z "${seen_paths[$a_path]+x}" ]]; then
-        seen_paths["$a_path"]=1
-        paths+=("$a_path")
-      fi
+  while IFS= read -r path; do
+    [[ -z "$path" ]] && continue
+    if is_forbidden "$path"; then
+      echo "FORBIDDEN_PATH=$path"
+      forbidden_count=$((forbidden_count + 1))
     fi
-  done < "$diff_path"
+  done <<EOF
+$paths
+EOF
 fi
-
-for path in "${paths[@]}"; do
-  if is_forbidden "$path"; then
-    echo "FORBIDDEN_PATH=$path"
-    forbidden_count=$((forbidden_count + 1))
-  fi
-done
 
 echo "TASK_ID=$TASK_ID"
 echo "FORBIDDEN_COUNT=$forbidden_count"
