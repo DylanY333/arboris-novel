@@ -9,7 +9,18 @@ import subprocess
 from pathlib import Path
 from typing import Iterable, List, Optional
 
-from scripts.tools._lib.tmp_dir import resolve_tmp_dir
+import tempfile
+
+def resolve_tmp_dir(factory_root: Path, prefer_mktemp: bool = True) -> Path:
+    """
+    Local helper (single-file safe): resolve an allowed temp dir without relying on repo package imports.
+    Uses <FACTORY_ROOT>/artifacts/tmp when possible.
+    """
+    base = factory_root / "artifacts" / "tmp"
+    base.mkdir(parents=True, exist_ok=True)
+    if prefer_mktemp:
+        return Path(tempfile.mkdtemp(prefix="factory_tmp_", dir=str(base)))
+    return base
 
 
 def _resolve_factory_root(value: str) -> Optional[Path]:
