@@ -1,0 +1,35 @@
+{
+  "schema": "mswea_task_map_v2",
+  "source": "repo",
+  "generated_from_tag": "mswea-factory-v2.7-codex-governance-batch-v1",
+  "last_updated": "2026-01-13T17:55:00+08:00",
+  "execution_policy": {
+    "executable": false,
+    "trigger_factory": false
+  },
+  "tracks": {
+    "P0_DONE": [
+      "FACTORY-070",
+      "FACTORY-071",
+      "FACTORY-072",
+      "FACTORY-073",
+      "FACTORY-074",
+      "FACTORY-075",
+      "FACTORY-076",
+      "FACTORY-080",
+      "FACTORY-081",
+      "FACTORY-082",
+      "FACTORY-083",
+      "FACTORY-084",
+      "FACTORY-085",
+      "FACTORY-086",
+      "FACTORY-087",
+      "FACTORY-088",
+      "FACTORY-089"
+    ],
+    "P1_STABILIZE": [],
+    "P2_AUTOMATE": [],
+    "P3_NEXT": []
+  },
+  "notes": "Repo SSOT (non-executable). Must never be consumed directly by Factory daemon."
+}
