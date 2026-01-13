@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "status": "PLANNED",
+  "executable": false,
+  "tasks": [
+    "FACTORY-073",
+    "FACTORY-074",
+    "FACTORY-075",
+    "FACTORY-076"
+  ],
+  "notes": "Planning-only. Not executable. Assumption: task map details to be filled later."
+}
