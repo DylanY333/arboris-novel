@@ -19,7 +19,7 @@ def _has_glob(value: str) -> bool:
 
 def _validate_paths(paths: List[str]) -> Optional[str]:
     if not paths:
-        return "PATHS_EMPTY"
+        return "PATH_MISSING"
     for path in paths:
         if _has_glob(path):
             return "GLOB_NOT_ALLOWED"

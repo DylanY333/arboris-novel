@@ -1,0 +1,12 @@
+{
+  "batch_id": "FACTORY-073-076",
+  "purpose": "Planning-only batch for next execution window",
+  "tasks": [
+    "FACTORY-073",
+    "FACTORY-074",
+    "FACTORY-075",
+    "FACTORY-076"
+  ],
+  "executable": false,
+  "status": "PLANNED"
+}

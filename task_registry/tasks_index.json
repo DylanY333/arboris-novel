@@ -1,0 +1,50 @@
+[
+  {
+    "task_id": "FACTORY-073",
+    "title": "Create initial Task Map registry entries",
+    "type": "GOV",
+    "phase": "P1",
+    "priority": "P1",
+    "status": "PLANNED",
+    "executable": false,
+    "dependencies": [],
+    "owner": "factory",
+    "notes": "Planning-only. Not executable. Assumption: no detailed task map provided."
+  },
+  {
+    "task_id": "FACTORY-074",
+    "title": "Define dependency skeleton for Task Map",
+    "type": "SYSTEM",
+    "phase": "P1",
+    "priority": "P1",
+    "status": "PLANNED",
+    "executable": false,
+    "dependencies": ["FACTORY-073"],
+    "owner": "factory",
+    "notes": "Planning-only. Not executable. Assumption: dependencies are placeholders."
+  },
+  {
+    "task_id": "FACTORY-075",
+    "title": "Draft roadmap entry for Task Map registry",
+    "type": "PROP",
+    "phase": "P2",
+    "priority": "P2",
+    "status": "PLANNED",
+    "executable": false,
+    "dependencies": ["FACTORY-073"],
+    "owner": "factory",
+    "notes": "Planning-only. Not executable. Assumption: roadmap content is minimal."
+  },
+  {
+    "task_id": "FACTORY-076",
+    "title": "Validate Task Map registry completeness",
+    "type": "SYSTEM",
+    "phase": "P2",
+    "priority": "P2",
+    "status": "PLANNED",
+    "executable": false,
+    "dependencies": ["FACTORY-074", "FACTORY-075"],
+    "owner": "factory",
+    "notes": "Planning-only. Not executable. Assumption: validation criteria to be defined."
+  }
+]
