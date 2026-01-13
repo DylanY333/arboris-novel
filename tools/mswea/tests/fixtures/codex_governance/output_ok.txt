@@ -1,0 +1,6 @@
+File path list
+docs/mswea/contracts/factory_workspace_hygiene_ssot_v1.md
+Unified diffs
+diff --git a/docs/mswea/contracts/factory_workspace_hygiene_ssot_v1.md b/docs/mswea/contracts/factory_workspace_hygiene_ssot_v1.md
+Out-of-band execution plan
+./scripts/guards/mswea_factory_080_codex_mode_guard_v1_run_all.sh
