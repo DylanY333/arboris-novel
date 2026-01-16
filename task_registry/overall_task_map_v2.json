@@ -2,7 +2,7 @@
   "schema": "mswea_task_map_v2",
   "source": "repo",
   "generated_from_tag": "mswea-factory-v2.7-codex-governance-batch-v1",
-  "last_updated": "2026-01-13T17:55:00+08:00",
+  "last_updated": "2026-01-15T13:57:25Z",
   "execution_policy": {
     "executable": false,
     "trigger_factory": false
@@ -25,11 +25,88 @@
       "FACTORY-086",
       "FACTORY-087",
       "FACTORY-088",
-      "FACTORY-089"
+      "FACTORY-089",
+      "FACTORY-090",
+      "FACTORY-091",
+      "FACTORY-092",
+      "FACTORY-093",
+      "FACTORY-094",
+      "FACTORY-095",
+      "FACTORY-096",
+      "FACTORY-097"
     ],
-    "P1_STABILIZE": [],
-    "P2_AUTOMATE": [],
+    "P1_STABILIZE": [
+      "FACTORY-098",
+      "FACTORY-099",
+      "FACTORY-100",
+      "FACTORY-101"
+    ],
+    "P2_AUTOMATE": [
+      "FACTORY-102"
+    ],
     "P3_NEXT": []
   },
-  "notes": "Repo SSOT (non-executable). Must never be consumed directly by Factory daemon."
+  "tasks": [
+    {
+      "task_id": "FACTORY-098",
+      "type": "SSOT",
+      "title": "Codex Job Packet SSOT v1",
+      "phase": "P0",
+      "status": "PLANNED",
+      "depends_on": ["FACTORY-097"]
+    },
+    {
+      "task_id": "FACTORY-099",
+      "type": "SSOT",
+      "title": "TaskCard Renderer SSOT v1",
+      "phase": "P0",
+      "status": "PLANNED",
+      "depends_on": ["FACTORY-098"]
+    },
+    {
+      "task_id": "FACTORY-100",
+      "type": "IMPL",
+      "title": "Auto Fix-Job Emitter v1",
+      "phase": "P1",
+      "status": "PLANNED",
+      "depends_on": ["FACTORY-099"]
+    },
+    {
+      "task_id": "FACTORY-101",
+      "type": "IMPL",
+      "title": "Codex CLI Contract Receipt v1",
+      "phase": "P1",
+      "status": "PLANNED",
+      "depends_on": ["FACTORY-100"]
+    },
+    {
+      "task_id": "FACTORY-102",
+      "type": "E2E",
+      "title": "Single Task Full Auto Loop",
+      "phase": "P2",
+      "status": "PLANNED",
+      "depends_on": ["FACTORY-101"]
+    }
+  ],
+  "long_term": [
+    {
+      "task_id": "L-FACTORY-CLEANUP",
+      "title": "Factory Code Cleanup / Gate Simplify",
+      "status": "ROADMAP",
+      "executable": false
+    },
+    {
+      "task_id": "L-RESEARCH-FIRST",
+      "title": "Research-First (GitHub before Codex coding)",
+      "status": "ROADMAP",
+      "executable": false
+    },
+    {
+      "task_id": "L-DASHBOARD-CTRL",
+      "title": "Factory Control Tower / Visualization",
+      "status": "ROADMAP",
+      "executable": false
+    }
+  ],
+  "notes": "Repo SSOT (non-executable). Must never be consumed directly by Factory daemon. completion_meta: FACTORY-095/096/097 type=E2E_SMOKE guards=mswea_factory_095/096/097_impl_001_v1_run_all.sh status=PASS. LONG_TERM_META: L-FACTORY-CLEANUP=Factory Code Cleanup / Gate Simplify; L-RESEARCH-FIRST=Research-First (GitHub before Codex coding); L-DASHBOARD-CTRL=Factory Control Tower / Visualization."
 }
