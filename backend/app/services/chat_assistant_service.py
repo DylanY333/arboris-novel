@@ -8,6 +8,11 @@ from fastapi import HTTPException, status
 from ..core.config import settings
 from ..schemas.chat_assistant import ChatAssistantCommand, ChatAssistantResponse
 from ..schemas.resource_plan import ResourcePlanGenerateRequest
+from app.validators.p4_author_visible_gate_v1 import (
+    GateViolation,
+    P4OutputEnvelope,
+    apply_p4_author_visible_gates_v1,
+)
 from .batch_job_service import BatchJobService
 from .novel_service import NovelService
 from .resource_binder_service import ResourceBinderService
@@ -42,10 +47,12 @@ class ChatAssistantService:
         if self._matches(lowered, ["batch", "任務", "佇列", "queue"]):
             return await self._handle_batch_status(user_id, payload)
 
-        return ChatAssistantResponse(
-            intent="fallback",
-            summary="目前支援：查 Token 成本/預算、查看章節評估摘要、產生資源計畫、查詢批次任務狀態。",
-            payload={},
+        return self._finalize_response(
+            ChatAssistantResponse(
+                intent="fallback",
+                summary="目前支援：查 Token 成本/預算、查看章節評估摘要、產生資源計畫、查詢批次任務狀態。",
+                payload={},
+            )
         )
 
     # ------------------------------------------------------------------
@@ -57,19 +64,23 @@ class ChatAssistantService:
             summary = await self.token_meter_service.summarize_usage(payload.project_id)
         except HTTPException as exc:  # TokenMeter 未啟用時回傳友善訊息
             if exc.status_code == status.HTTP_503_SERVICE_UNAVAILABLE:
-                return ChatAssistantResponse(
-                    intent="token_summary",
-                    summary=exc.detail or "TokenMeter 功能未啟用，暫無法取得成本資訊。",
-                    payload={},
+                return self._finalize_response(
+                    ChatAssistantResponse(
+                        intent="token_summary",
+                        summary=exc.detail or "TokenMeter 功能未啟用，暫無法取得成本資訊。",
+                        payload={},
+                    )
                 )
             raise
         currency = settings.token_meter_currency
         project_cost = summary.get("total_cost", 0.0)
         monthly_cost = summary.get("monthly_cost", 0.0)
-        return ChatAssistantResponse(
-            intent="token_summary",
-            summary=f"專案累計 {project_cost:.4f} {currency}，本月 {monthly_cost:.4f} {currency}。",
-            payload=summary,
+        return self._finalize_response(
+            ChatAssistantResponse(
+                intent="token_summary",
+                summary=f"專案累計 {project_cost:.4f} {currency}，本月 {monthly_cost:.4f} {currency}。",
+                payload=summary,
+            )
         )
 
     async def _handle_evaluation_summary(self, user_id: int, payload: ChatAssistantCommand) -> ChatAssistantResponse:
@@ -92,10 +103,12 @@ class ChatAssistantService:
             stage="chat_assistant.evaluation_summary",
             metadata={"chapter_id": payload.chapter_id, "records": len(records)},
         )
-        return ChatAssistantResponse(
-            intent="evaluation_summary",
-            summary=summary,
-            payload={"evaluations": records},
+        return self._finalize_response(
+            ChatAssistantResponse(
+                intent="evaluation_summary",
+                summary=summary,
+                payload={"evaluations": records},
+            )
         )
         await self._record_token_usage(
             project_id=payload.project_id,
@@ -118,10 +131,12 @@ class ChatAssistantService:
             plan = await self.resource_binder_service.generate_plan(user_id, request)
         except HTTPException as exc:
             if exc.status_code == status.HTTP_503_SERVICE_UNAVAILABLE:
-                return ChatAssistantResponse(
-                    intent="resource_plan",
-                    summary=exc.detail or "ResourceBinder 未啟用，暫無法生成資源計畫。",
-                    payload={},
+                return self._finalize_response(
+                    ChatAssistantResponse(
+                        intent="resource_plan",
+                        summary=exc.detail or "ResourceBinder 未啟用，暫無法生成資源計畫。",
+                        payload={},
+                    )
                 )
             raise
         summary = (
@@ -134,26 +149,30 @@ class ChatAssistantService:
             metadata={"chapters": payload.chapter_id},
             context_stats=(plan.token_stats.model_dump() if plan.token_stats else None),
         )
-        return ChatAssistantResponse(
-            intent="resource_plan",
-            summary=summary,
-            payload={
-                "cast": plan.cast,
-                "locations": plan.locations,
-                "props": plan.props,
-                "rules": plan.rules,
-                "quotes": plan.quotes,
-                "missing_categories": plan.missing_categories,
-            },
+        return self._finalize_response(
+            ChatAssistantResponse(
+                intent="resource_plan",
+                summary=summary,
+                payload={
+                    "cast": plan.cast,
+                    "locations": plan.locations,
+                    "props": plan.props,
+                    "rules": plan.rules,
+                    "quotes": plan.quotes,
+                    "missing_categories": plan.missing_categories,
+                },
+            )
         )
 
     async def _handle_batch_status(self, user_id: int, payload: ChatAssistantCommand) -> ChatAssistantResponse:
         jobs = await self.batch_job_service.list_jobs(user_id)
         if not jobs:
-            return ChatAssistantResponse(
-                intent="batch_status",
-                summary="目前沒有批次任務，試著在管理後台建立一個批次上傳吧。",
-                payload={"jobs": []},
+            return self._finalize_response(
+                ChatAssistantResponse(
+                    intent="batch_status",
+                    summary="目前沒有批次任務，試著在管理後台建立一個批次上傳吧。",
+                    payload={"jobs": []},
+                )
             )
 
         job_id = self._extract_first_number(payload.message)
@@ -196,10 +215,12 @@ class ChatAssistantService:
             }
             for item in recent_items
         ]
-        return ChatAssistantResponse(
-            intent="batch_status",
-            summary=summary,
-            payload={"jobs": payload_jobs, "items": payload_items},
+        return self._finalize_response(
+            ChatAssistantResponse(
+                intent="batch_status",
+                summary=summary,
+                payload={"jobs": payload_jobs, "items": payload_items},
+            )
         )
 
     # ------------------------------------------------------------------
@@ -209,6 +230,27 @@ class ChatAssistantService:
         if not project_id:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="請提供 project_id")
         await self.novel_service.ensure_project_owner(project_id, user_id)
+
+    def _finalize_response(self, response: ChatAssistantResponse) -> ChatAssistantResponse:
+        self._gate_author_visible_text(response.summary or "")
+        return response
+
+    def _gate_author_visible_text(self, text: str) -> None:
+        try:
+            apply_p4_author_visible_gates_v1(
+                P4OutputEnvelope(
+                    channel="chat",
+                    text=text,
+                    is_observation_only=True,
+                    advice_mode=False,
+                    author_confirmed=False,
+                )
+            )
+        except GateViolation as exc:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="author_visible_gate_fail",
+            ) from exc
 
     def _matches(self, text: str, keywords: List[str]) -> bool:
         return any(keyword in text for keyword in keywords)

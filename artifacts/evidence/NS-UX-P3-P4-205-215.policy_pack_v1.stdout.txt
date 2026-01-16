@@ -1,0 +1,25 @@
+=== NS-UX-205 Advice Granularity (BLOCKING) ===
+POLICY_NSUX205=PASS
+=== NS-UX-206 Advice Accumulation (BLOCKING) ===
+POLICY_NSUX206=PASS
+=== NS-UX-207 Revision Write Boundary (BLOCKING) ===
+POLICY_NSUX207=PASS
+=== NS-UX-208 Implicit Action Boundary (BLOCKING) ===
+POLICY_NSUX208=PASS
+=== NS-UX-209 Preview / Simulation Boundary (BLOCKING) ===
+POLICY_NSUX209=PASS
+=== NS-UX-210 Multi-Option Steering (BLOCKING) ===
+POLICY_NSUX210=PASS
+=== NS-UX-211 Author Override Boundary (BLOCKING) ===
+POLICY_NSUX211=PASS
+=== NS-UX-212 Governance Exhaust Boundary (BLOCKING) ===
+POLICY_NSUX212=PASS
+=== NS-UX-213 Advice Trigger Boundary (BLOCKING) ===
+=== NS-UX-213 Advice Trigger Boundary (BLOCKING) ===
+POLICY_NSUX213=PASS
+=== NS-UX-214 Advice Scope Boundary (BLOCKING) ===
+=== NS-UX-214 Advice Scope Boundary (BLOCKING) ===
+POLICY_NSUX214=PASS
+=== NS-UX-215 Advice Termination Boundary (BLOCKING) ===
+POLICY_NSUX215=PASS
+exit=0

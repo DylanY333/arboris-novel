@@ -7,6 +7,11 @@ from typing import Any, Dict, List
 from fastapi import APIRouter, HTTPException
 
 from app.services.prompt_engine.snapshot_index_writer_v1 import INDEX_RELATIVE_PATH
+from app.validators.p4_author_visible_gate_v1 import (
+    GateViolation,
+    P4OutputEnvelope,
+    apply_p4_author_visible_gates_v1,
+)
 
 
 router = APIRouter(prefix="/api/writingdesk/snapshots", tags=["WritingDesk Snapshot"])
@@ -67,6 +72,26 @@ async def get_snapshot(snapshot_id: str) -> Dict[str, Any]:
         raise HTTPException(status_code=404, detail="snapshot_file_missing")
 
     try:
-        return json.loads(snapshot_path.read_text(encoding="utf-8"))
+        snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:  # pragma: no cover - invalid JSON should surface clearly
         raise HTTPException(status_code=500, detail="snapshot_invalid") from exc
+
+    rendered = snapshot.get("rendered")
+    final_prompt = rendered.get("final_prompt") if isinstance(rendered, dict) else None
+    if not isinstance(final_prompt, str):
+        raise HTTPException(status_code=500, detail="snapshot_rendered_missing")
+
+    try:
+        apply_p4_author_visible_gates_v1(
+            P4OutputEnvelope(
+                channel="writingdesk",
+                text=final_prompt,
+                is_observation_only=True,
+                advice_mode=False,
+                author_confirmed=False,
+            )
+        )
+    except GateViolation as exc:
+        raise HTTPException(status_code=500, detail="author_visible_gate_fail") from exc
+
+    return snapshot

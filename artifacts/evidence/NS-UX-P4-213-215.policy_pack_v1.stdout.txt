@@ -1,0 +1,9 @@
+=== NS-UX-213 Advice Trigger Boundary (BLOCKING) ===
+=== NS-UX-213 Advice Trigger Boundary (BLOCKING) ===
+POLICY_NSUX213=PASS
+=== NS-UX-214 Advice Scope Boundary (BLOCKING) ===
+=== NS-UX-214 Advice Scope Boundary (BLOCKING) ===
+POLICY_NSUX214=PASS
+=== NS-UX-215 Advice Termination Boundary (BLOCKING) ===
+POLICY_NSUX215=PASS
+exit=0
