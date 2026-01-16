@@ -5,6 +5,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.voice import VoiceCommand
 from ..schemas.voice import VoiceIntent, VoiceIntentRequest
+from app.validators.p4_author_visible_gate_v1 import (
+    GateViolation,
+    P4OutputEnvelope,
+    apply_p4_author_visible_gates_v1,
+)
 
 
 class VoiceIntentService:
@@ -34,6 +39,10 @@ class VoiceIntentService:
         self.session.add(record)
         await self.session.commit()
 
+        self._gate_author_visible_text(transcript)
+        if suggestion:
+            self._gate_author_visible_text(suggestion)
+
         return VoiceIntent(intent_type=intent_type, target=target, suggestion=suggestion)
 
     def _infer_intent_type(self, transcript: str) -> str:
@@ -47,3 +56,20 @@ class VoiceIntentService:
         if "移動" in transcript or "跳到" in transcript or "move" in lower:
             return "move_cursor"
         return "unknown"
+
+    def _gate_author_visible_text(self, text: str) -> None:
+        try:
+            apply_p4_author_visible_gates_v1(
+                P4OutputEnvelope(
+                    channel="voice",
+                    text=text,
+                    is_observation_only=True,
+                    advice_mode=False,
+                    author_confirmed=False,
+                )
+            )
+        except GateViolation as exc:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="author_visible_gate_fail",
+            ) from exc

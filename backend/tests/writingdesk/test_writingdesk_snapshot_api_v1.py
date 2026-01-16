@@ -3,8 +3,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import httpx
+import pytest
 from fastapi import FastAPI
-from fastapi.testclient import TestClient
 
 from app.api.writingdesk_snapshot_api_v1 import router
 
@@ -21,37 +22,51 @@ def _write_snapshot(root: Path, snapshot_id: str, payload: dict) -> None:
     snapshot_path.write_text(json.dumps(payload), encoding="utf-8")
 
 
-def _make_client() -> TestClient:
+def _make_app() -> FastAPI:
     app = FastAPI()
     app.include_router(router)
-    return TestClient(app)
+    return app
 
 
-def test_index_exists_returns_json(tmp_path, monkeypatch):
+@pytest.fixture
+async def client():
+    app = _make_app()
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as ac:
+        yield ac
+
+
+@pytest.mark.anyio
+async def test_index_exists_returns_json(client, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     index = {"version": "v1", "snapshots": []}
     _write_index(tmp_path, index)
 
-    with _make_client() as client:
-        response = client.get("/api/writingdesk/snapshots/index")
+    response = await client.get("/api/writingdesk/snapshots/index")
 
     assert response.status_code == 200
     assert response.json() == index
 
 
-def test_index_missing_returns_404(tmp_path, monkeypatch):
+@pytest.mark.anyio
+async def test_index_missing_returns_404(client, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
 
-    with _make_client() as client:
-        response = client.get("/api/writingdesk/snapshots/index")
+    response = await client.get("/api/writingdesk/snapshots/index")
 
     assert response.status_code == 404
 
 
-def test_snapshot_id_found_returns_snapshot(tmp_path, monkeypatch):
+@pytest.mark.anyio
+async def test_snapshot_id_found_returns_snapshot(client, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     snapshot_id = "snap-1"
-    snapshot_body = {"task_id": "NS-PE-911-E2E-FullLoop-v1", "payload_v3": {}, "rendered": {}, "meta": {}}
+    snapshot_body = {
+        "task_id": "NS-PE-911-E2E-FullLoop-v1",
+        "payload_v3": {},
+        "rendered": {"final_prompt": "Observation only."},
+        "meta": {},
+    }
     _write_snapshot(tmp_path, snapshot_id, snapshot_body)
 
     index = {
@@ -68,14 +83,14 @@ def test_snapshot_id_found_returns_snapshot(tmp_path, monkeypatch):
     }
     _write_index(tmp_path, index)
 
-    with _make_client() as client:
-        response = client.get(f"/api/writingdesk/snapshots/{snapshot_id}")
+    response = await client.get(f"/api/writingdesk/snapshots/{snapshot_id}")
 
     assert response.status_code == 200
     assert response.json() == snapshot_body
 
 
-def test_snapshot_id_missing_returns_404(tmp_path, monkeypatch):
+@pytest.mark.anyio
+async def test_snapshot_id_missing_returns_404(client, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     index = {
         "version": "v1",
@@ -91,13 +106,13 @@ def test_snapshot_id_missing_returns_404(tmp_path, monkeypatch):
     }
     _write_index(tmp_path, index)
 
-    with _make_client() as client:
-        response = client.get("/api/writingdesk/snapshots/missing")
+    response = await client.get("/api/writingdesk/snapshots/missing")
 
     assert response.status_code == 404
 
 
-def test_snapshot_file_missing_returns_404(tmp_path, monkeypatch):
+@pytest.mark.anyio
+async def test_snapshot_file_missing_returns_404(client, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     index = {
         "version": "v1",
@@ -113,7 +128,6 @@ def test_snapshot_file_missing_returns_404(tmp_path, monkeypatch):
     }
     _write_index(tmp_path, index)
 
-    with _make_client() as client:
-        response = client.get("/api/writingdesk/snapshots/snap-1")
+    response = await client.get("/api/writingdesk/snapshots/snap-1")
 
     assert response.status_code == 404
