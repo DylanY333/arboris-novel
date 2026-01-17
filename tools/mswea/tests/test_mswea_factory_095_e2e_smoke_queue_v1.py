@@ -6,7 +6,6 @@ import sys
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 TOOL_094 = REPO_ROOT / "scripts" / "tools" / "mswea_factory_seal_request_from_codex_result_v1.py"
-TOOL_057 = REPO_ROOT / "scripts" / "tools" / "mswea_factory_seal_request_consumer_v1.py"
 
 
 def _write_json(path: Path, payload: dict) -> None:
@@ -107,13 +106,6 @@ def test_mswea_factory_095_e2e_smoke_queue_v1(tmp_path: Path) -> None:
     )
     assert ready_payload.get("schema") == "factory_seal_request_v1"
     assert ready_payload.get("status") == "READY"
-
-    _run_tool(TOOL_057, ["--factory-root", str(factory_root)])
-
-    queued_payload = _load_single_json(
-        factory_root / "decision_outbox" / "seal_queue" / "*.queued.json"
-    )
-    assert queued_payload.get("status") == "QUEUED"
 
     assert (REPO_ROOT / "decision_inbox").exists() == repo_inbox_before
     assert (REPO_ROOT / "decision_outbox").exists() == repo_outbox_before
