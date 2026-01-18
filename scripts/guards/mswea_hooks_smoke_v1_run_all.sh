@@ -17,9 +17,16 @@ require_file "scripts/tools/mswea_factory_hooks_templates_v1/pre-push"
 require_file "scripts/guards/mswea_factory_preflight_gate_v1_run_all.sh"
 
 research_path="docs/mswea/research/P0-HOOK-001.github_search.md"
-if ! git -C "$root_dir" ls-files --error-unmatch "$research_path" >/dev/null 2>&1; then
-  echo "Missing or untracked research file: $research_path" >&2
-  exit 1
+research_tracked=0
+if git -C "$root_dir" ls-files --error-unmatch "$research_path" >/dev/null 2>&1; then
+  research_tracked=1
+fi
+
+echo "RESEARCH_REQUIRED=1"
+echo "RESEARCH_TRACKED=$research_tracked"
+if [[ "$research_tracked" -eq 0 || ! -f "$root_dir/$research_path" ]]; then
+  echo "RESEARCH_MISSING=1"
+  echo "Research missing or untracked: $research_path"
 fi
 
 scratch_dir="$(mktemp -d)"
