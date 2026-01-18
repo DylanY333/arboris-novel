@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
+"$repo_root/scripts/guards/mswea_factory_preflight_gate_v1_run_all.sh"
+
+extra_guards="${MSWEA_FACTORY_PRE_PUSH_EXTRA_GUARDS:-}"
+if [[ -n "$extra_guards" ]]; then
+  for guard in $extra_guards; do
+    if [[ "$guard" != /* ]]; then
+      guard="$repo_root/$guard"
+    fi
+    if [[ ! -x "$guard" ]]; then
+      echo "Missing or non-executable extra guard: $guard" >&2
+      exit 1
+    fi
+    "$guard"
+  done
+done
