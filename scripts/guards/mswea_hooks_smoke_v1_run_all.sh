@@ -27,6 +27,7 @@ echo "RESEARCH_TRACKED=$research_tracked"
 if [[ "$research_tracked" -eq 0 || ! -f "$root_dir/$research_path" ]]; then
   echo "RESEARCH_MISSING=1"
   echo "Research missing or untracked: $research_path"
+  exit 1
 fi
 
 scratch_dir="$(mktemp -d)"
