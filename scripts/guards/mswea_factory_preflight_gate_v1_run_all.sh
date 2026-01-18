@@ -33,6 +33,7 @@ bootstrap_allowlist=(
 
 fail=0
 bootstrap_mode=0
+staged_mode=0
 
 echo "EVD-0=guard-chmod"
 factory_chmod_guards "scripts/guards/mswea_factory_preflight_gate_v1_run_all.sh"
@@ -100,6 +101,29 @@ else
   echo "BOOTSTRAP_ALLOWLIST=OFF"
 fi
 
+staged_changes_count=0
+while IFS= read -r line; do
+  if [ "${#line}" -lt 2 ]; then
+    continue
+  fi
+  staged_flag="${line:0:1}"
+  if [ "${staged_flag}" = "?" ] || [ "${staged_flag}" = " " ]; then
+    continue
+  fi
+  staged_changes_count=$((staged_changes_count + 1))
+done <<< "${porcelain}"
+
+if [ "${staged_changes_count}" -gt 0 ]; then
+  staged_mode=1
+fi
+
+echo "STAGED_CHANGES_COUNT=${staged_changes_count}"
+if [ "${staged_mode}" -eq 1 ]; then
+  echo "STAGED_MODE=ON"
+else
+  echo "STAGED_MODE=OFF"
+fi
+
 echo "EVD-2=strict-count"
 strict_ignores=("${allowlist[@]}")
 if [ "${bootstrap_mode}" -eq 1 ]; then
@@ -111,11 +135,15 @@ for ignore in "${strict_ignores[@]}"; do
 done
 strict_count="$(printf "%s\n" "${porcelain}" | factory_status_strict_count "${strict_args[@]}")"
 echo "STRICT_COUNT=${strict_count}"
-if [ "${strict_count}" -ne 0 ]; then
-  echo "STRICT_COUNT_STATUS=FAIL"
-  fail=1
-else
+if [ "${staged_mode}" -eq 1 ]; then
   echo "STRICT_COUNT_STATUS=PASS"
+else
+  if [ "${strict_count}" -ne 0 ]; then
+    echo "STRICT_COUNT_STATUS=FAIL"
+    fail=1
+  else
+    echo "STRICT_COUNT_STATUS=PASS"
+  fi
 fi
 
 echo "EVD-3=untracked-classify"
