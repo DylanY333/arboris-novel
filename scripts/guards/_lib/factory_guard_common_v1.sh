@@ -82,6 +82,35 @@ factory_status_strict_count() {
   echo "${count}"
 }
 
+factory_git_index_mode() {
+  local path="$1"
+
+  if ! command -v git >/dev/null 2>&1; then
+    echo ""
+    return 1
+  fi
+
+  local mode
+  mode="$(git ls-files -s -- "${path}" 2>/dev/null | awk '{print $1}' | head -n 1)"
+  if [ -n "${mode}" ]; then
+    echo "${mode}"
+    return 0
+  fi
+
+  echo ""
+  return 1
+}
+
+factory_mode_is_executable() {
+  local mode="$1"
+
+  if [ "${mode}" = "100755" ]; then
+    return 0
+  fi
+
+  return 1
+}
+
 factory_chmod_guards() {
   local guards=()
   local guard
