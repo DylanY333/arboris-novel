@@ -181,6 +181,20 @@ Reference mapping table (sample fields that MUST be covered in research):
 | Task spec schema fields | (from research) | Field list used in Input Contract |
 | Evidence/runner usage | (from research) | Evidence Command Pack requirements |
 
+## Generation Policy Reference (Append-only)
+
+TaskCard renderer MUST explicitly acknowledge and reference the TaskCard
+generation policy v2. This reference is REQUIRED and MUST remain append-only.
+
+Canonical policy path (v2):
+- docs/mswea/contracts/taskcard_renderer_generation_policy_v2.md
+
+Required blocks and gates (tokens MUST appear):
+- PM_BACKLOG_SIGNAL_BLOCK
+- TASKMAP_RECONCILIATION
+- ./scripts/guards/mswea_taskmap_reconciliation_v1_run_all.sh
+- docs/mswea/evidence/taskmap_reconciliation_v1.json
+
 ## No-Paste Enforcement (v1)
 
 If Codex asks the user to paste any file or stdout output, the TaskCard MUST
@@ -194,4 +208,3 @@ Rules:
 - Machine-readable trigger for FACTORY-100 fix-job emitter:
   - reason_code == CODEX_PASTE_REQUEST_FORBIDDEN
   - fail_class == NO_PASTE_VIOLATION
-
