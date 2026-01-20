@@ -55,3 +55,5 @@ artifacts/**
 !artifacts/task_done/*.done
 .tmp_factory_*
 artifacts/tmp/
+
+.local_tools/
