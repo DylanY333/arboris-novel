@@ -40,6 +40,11 @@ required_tokens=(
   "Reference Mapping"
   "Input Contract"
   "Output Contract"
+  "docs/mswea/contracts/taskcard_renderer_generation_policy_v2.md"
+  "PM_BACKLOG_SIGNAL_BLOCK"
+  "TASKMAP_RECONCILIATION"
+  "./scripts/guards/mswea_taskmap_reconciliation_v1_run_all.sh"
+  "docs/mswea/evidence/taskmap_reconciliation_v1.json"
 )
 missing=0
 for needle in "${required_tokens[@]}"; do
