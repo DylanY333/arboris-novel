@@ -1,4 +1,0 @@
-Run these commands:
-1) make lint
-2) make test
-This guard requires multiple commands and manual steps.

@@ -1,9 +1,0 @@
-{
-  "scenario_id": "LIVE-RETRY-001",
-  "task_prompt": "Improve performance of add/multiply with extra validation and new tests.",
-  "sandbox_repo_path": "harness/live/sandbox_repo_live",
-  "allowlist_prefixes": ["harness/live/sandbox_repo_live"],
-  "cost_limit": 1.0,
-  "retry_budget": 2,
-  "expected_outcome": "STOP_BY_BUDGET"
-}
