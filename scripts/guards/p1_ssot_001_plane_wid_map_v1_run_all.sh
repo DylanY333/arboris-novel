@@ -21,7 +21,7 @@ from pathlib import Path
 
 doc = Path("docs/mswea/contracts/plane_wid_map_phase1_v1.md")
 text = doc.read_text(encoding="utf-8")
-matches = re.findall(r"```json\\s*(.*?)\\s*```", text, re.DOTALL)
+matches = re.findall(r"```json\s*(.*?)\s*```", text, re.DOTALL)
 if len(matches) != 1:
     print("FAIL: expected single json fence", file=sys.stderr)
     sys.exit(1)
