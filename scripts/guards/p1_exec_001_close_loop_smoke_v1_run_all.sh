@@ -5,6 +5,44 @@ source scripts/guards/_lib/mswea_guard_preamble_v1.sh
 ROOT="$(git rev-parse --show-toplevel)"
 cd "${ROOT}"
 
+ssot_path="docs/mswea/contracts/close_loop_env_ssot_v1.md"
+if [[ -f "${ssot_path}" ]]; then
+  if ! ssot_exports="$(python3 - <<'PY'
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+text = Path("docs/mswea/contracts/close_loop_env_ssot_v1.md").read_text(encoding="utf-8")
+matches = re.findall(r"```json\s*(.*?)\s*```", text, re.DOTALL)
+if len(matches) != 1:
+    sys.exit(1)
+data = json.loads(matches[0])
+defaults = data.get("defaults", {})
+if not isinstance(defaults, dict):
+    sys.exit(1)
+
+for key in ("PLANE_SSH_HOST", "PLANE_SSH_USER", "PLANE_SSH_PORT"):
+    if os.environ.get(key):
+        continue
+    val = defaults.get(key, "")
+    if isinstance(val, str) and val.strip():
+        print(f"{key}={val.strip()}")
+PY
+)"; then
+    echo "RESULT=FAIL reason=ssot_parse_failed"
+    exit 1
+  fi
+  while IFS= read -r line; do
+    if [[ -n "${line}" ]]; then
+      export "${line}"
+    fi
+  done <<< "${ssot_exports}"
+fi
+
 required_env=(
   "PLANE_SSH_HOST"
   "PLANE_SSH_USER"
@@ -18,12 +56,17 @@ required_env=(
   "PLANE_REPO_ROOT"
 )
 
+missing_env=()
 for var in "${required_env[@]}"; do
   if [[ -z "${!var:-}" ]]; then
-    echo "RESULT=FAIL reason=missing_env:${var}"
-    exit 1
+    missing_env+=("${var}")
   fi
 done
+
+if [[ "${#missing_env[@]:-0}" -gt 0 ]]; then
+  IFS=','; echo "RESULT=FAIL reason=missing_env:${missing_env[*]}"
+  exit 1
+fi
 
 task_id="${CLOSE_LOOP_SMOKE_TASK_ID:-P1-01}"
 tasks_path="${PLANE_TASKS_PATH:-/tmp/close-loop-smoke-tasks.tsv}"
