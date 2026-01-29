@@ -30,6 +30,11 @@
     "factory_root/receipts/**",
     "factory_root/dashboards/**"
   ],
+  "scratch_allowlist": [
+    "/tmp/close-loop-output/**",
+    "/tmp/close-loop-evidence/**",
+    "/tmp/close-loop-smoke-evidence/**"
+  ],
   "system_allowlist": [
     "~/Library/LaunchAgents/**"
   ],
@@ -48,7 +53,8 @@
     "Novel system writes are disallowed in Phase 1.",
     "MAC_B runner surface is write-protected from MAC_A.",
     "Token/secret material must never be written into the repo or artifacts.",
-    "Any path not matching repo_allowlist, factory_runtime_allowlist, or system_allowlist fails closed."
+    "Any path not matching repo_allowlist, factory_runtime_allowlist, scratch_allowlist, or system_allowlist fails closed.",
+    "Scratch allowlist is limited to close-loop artifacts under /tmp/close-loop-*."
   ]
 }
 ```

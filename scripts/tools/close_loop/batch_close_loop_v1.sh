@@ -6,6 +6,105 @@ cd "${ROOT}"
 
 export SYSTEM_ROLE="MAC_A_FACTORY"
 
+ssot_path="docs/mswea/contracts/close_loop_env_ssot_v1.md"
+if [[ -f "${ssot_path}" ]]; then
+  if ssot_exports="$(python3 - <<'PY'
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+text = Path("docs/mswea/contracts/close_loop_env_ssot_v1.md").read_text(encoding="utf-8")
+matches = re.findall(r"```json\s*(.*?)\s*```", text, re.DOTALL)
+if len(matches) != 1:
+    sys.exit(1)
+data = json.loads(matches[0])
+defaults = data.get("defaults", {})
+if not isinstance(defaults, dict):
+    sys.exit(1)
+
+for key in (
+    "PLANE_SSH_HOST",
+    "PLANE_SSH_USER",
+    "PLANE_SSH_PORT",
+    "PLANE_WORKSPACE_SLUG",
+    "PLANE_PROJECT",
+    "PLANE_BASE_MAC_B_ONLY",
+    "MAC_B_WRAPPER_PATH",
+    "PLANE_REPO_ROOT",
+):
+    if os.environ.get(key):
+        continue
+    val = defaults.get(key, "")
+    if isinstance(val, str) and val.strip():
+        print(f"{key}={val.strip()}")
+PY
+)"; then
+    while IFS= read -r line; do
+      [[ -n "${line}" ]] && export "${line}"
+    done <<< "${ssot_exports}"
+  fi
+fi
+
+if [[ -z "${PLANE_BASE:-}" && -n "${PLANE_BASE_MAC_B_ONLY:-}" ]]; then
+  export PLANE_BASE="${PLANE_BASE_MAC_B_ONLY}"
+fi
+
+if [[ -z "${PLANE_STATE_UUID_INITIAL:-}" || -z "${PLANE_STATE_UUID_FINAL:-}" || -z "${PLANE_STATE_UUID_BLOCKED:-}" ]]; then
+  if state_exports="$(python3 - <<'PY'
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+def read_json_fence(path: str) -> dict:
+    text = Path(path).read_text(encoding="utf-8")
+    matches = re.findall(r"```json\s*(.*?)\s*```", text, re.DOTALL)
+    if len(matches) != 1:
+        raise ValueError("expected single json fence")
+    return json.loads(matches[0])
+
+project = os.environ.get("PLANE_PROJECT", "").strip()
+if not project:
+    sys.exit(1)
+
+rules_doc = read_json_fence("docs/mswea/contracts/close_loop_env_ssot_v1.md")
+rules = rules_doc.get("rules", {})
+map_path = rules.get("PLANE_STATE_UUID_MAP_PATH", "").strip()
+if not map_path:
+    sys.exit(1)
+
+state_map = read_json_fence(map_path)
+project_map = state_map.get(project)
+if not isinstance(project_map, dict):
+    sys.exit(1)
+
+key_map = {
+    "PLANE_STATE_UUID_INITIAL": "Idea/Input",
+    "PLANE_STATE_UUID_FINAL": "Done/Sealed",
+    "PLANE_STATE_UUID_BLOCKED": "Blocked",
+}
+
+for env_key, map_key in key_map.items():
+    if os.environ.get(env_key):
+        continue
+    val = project_map.get(map_key, "")
+    if isinstance(val, str) and val.strip():
+        print(f"{env_key}={val.strip()}")
+PY
+)"; then
+    while IFS= read -r line; do
+      [[ -n "${line}" ]] && export "${line}"
+    done <<< "${state_exports}"
+  fi
+fi
+
 required_env=(
   "PLANE_TASKS_PATH"
   "PLANE_SSH_HOST"
@@ -93,7 +192,7 @@ while IFS=$'\t' read -r task_id project domain action _rest; do
   if ! wid="$(wid_lookup "${task_id}")"; then
     wid=""
   fi
-  if [[ -z "${wid}" || ! "${wid}" =~ ^P[0-9]+- ]]; then
+  if [[ -z "${wid}" ]]; then
     wid="${CLOSE_LOOP_MATCH_TOKEN_OVERRIDE:-${task_id}}"
   fi
 

@@ -7,16 +7,16 @@ close-loop operations.
 ```json
 {
   "wid_map": [
-    { "task_id": "P1-01", "wid": "2c9a9c4d-4f3b-4c7c-8a4a-6a1e8c2b1f01" },
-    { "task_id": "P1-02", "wid": "3f1f6a20-7b82-4b59-9b2c-9c2d6e0d1a02" },
-    { "task_id": "P1-03", "wid": "5a3c2b1d-1c5f-4d3a-8e4b-2b9a7d0f1b03" },
-    { "task_id": "P1-04", "wid": "6b7d9e10-2a3b-4f1c-9d2e-3a4b5c6d7e04" },
-    { "task_id": "P1-05", "wid": "7c1d2e3f-4a5b-4c6d-8e9f-1a2b3c4d5e05" },
-    { "task_id": "P1-06", "wid": "8d2e3f4a-5b6c-4d7e-9f1a-2b3c4d5e6f06" },
-    { "task_id": "P1-07", "wid": "9e3f4a5b-6c7d-4e8f-a1b2-3c4d5e6f7a07" },
-    { "task_id": "P1-08", "wid": "a1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c08" },
-    { "task_id": "P1-09", "wid": "b2c3d4e5-6f7a-4b8c-9d0e-1f2a3b4c5d09" },
-    { "task_id": "P1-10", "wid": "c3d4e5f6-7a8b-4c9d-8e0f-1a2b3c4d5e10" }
+    { "task_id": "P1-01", "wid": "9438285e-8439-4bad-8ced-8a0a7e157b8a" },
+    { "task_id": "P1-02", "wid": "cae82ed1-ddf6-451e-952a-bee9967dd6dd" },
+    { "task_id": "P1-03", "wid": "a11a2279-c11c-421e-9c23-889bb311891a" },
+    { "task_id": "P1-04", "wid": "81482a3d-e8b6-454c-a5d7-86be98d08172" },
+    { "task_id": "P1-05", "wid": "1f18837f-53fd-4342-8515-d0036f8ac433" },
+    { "task_id": "P1-06", "wid": "930fa8db-c1da-4b82-96b6-32fcdffa5528" },
+    { "task_id": "P1-07", "wid": "cbde8716-5ba4-43d7-84c2-52d417bec5ac" },
+    { "task_id": "P1-08", "wid": "9300eee6-880d-4f48-a45d-d3a01ae62c5f" },
+    { "task_id": "P1-09", "wid": "8abbab67-01b9-4f18-a31e-96d8d4b51b29" },
+    { "task_id": "P1-10", "wid": "12bdcd2d-01b2-4d9c-b17d-a9e33996398c" }
   ]
 }
 ```

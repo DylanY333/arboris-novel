@@ -141,6 +141,7 @@ fi
 task_id="${CLOSE_LOOP_SMOKE_TASK_ID:-P1-01}"
 tasks_path="${PLANE_TASKS_PATH:-/tmp/close-loop-smoke-tasks.tsv}"
 local_evidence_root="${CLOSE_LOOP_LOCAL_EVIDENCE_ROOT:-/tmp/close-loop-smoke-evidence}"
+remote_output_root="${CLOSE_LOOP_REMOTE_OUTPUT_ROOT:-/tmp/close-loop-output}"
 
 if [[ -z "${PLANE_TASKS_PATH:-}" ]]; then
   cat > "${tasks_path}" <<EOF
@@ -149,12 +150,31 @@ ${task_id}	${PLANE_PROJECT}	${PLANE_WORKSPACE_SLUG}	execute
 EOF
 fi
 
+paths_file="$(mktemp /tmp/close-loop-allowlist.XXXXXX)"
+cat > "${paths_file}" <<EOF
+${remote_output_root}/${task_id}/status.json
+${remote_output_root}/${task_id}/handoff.json
+${remote_output_root}/${task_id}/idempotency_report.json
+${remote_output_root}/${task_id}/drift_report.json
+${local_evidence_root}/${task_id}/status.json
+${local_evidence_root}/${task_id}/handoff.json
+${local_evidence_root}/${task_id}/idempotency_report.json
+${local_evidence_root}/${task_id}/drift_report.json
+EOF
+
+if ! bash scripts/guards/mswea_global_write_allowlist_guard_v1_run_all.sh "${paths_file}"; then
+  echo "RESULT=FAIL reason=write_allowlist_guard_failed"
+  exit 1
+fi
+rm -f "${paths_file}"
+
 stdout_path="/tmp/close-loop-smoke-stdout.txt"
 : > "${stdout_path}"
 
 PLANE_TASKS_PATH="${tasks_path}" \
 CLOSE_LOOP_MAX_TASKS=1 \
 CLOSE_LOOP_LOCAL_EVIDENCE_ROOT="${local_evidence_root}" \
+CLOSE_LOOP_REMOTE_OUTPUT_ROOT="${remote_output_root}" \
 bash scripts/tools/close_loop/batch_close_loop_v1.sh | tee "${stdout_path}"
 
 rg -q "CLOSE_LOOP_START" "${stdout_path}" || { echo "RESULT=FAIL reason=missing_close_loop_start"; exit 1; }

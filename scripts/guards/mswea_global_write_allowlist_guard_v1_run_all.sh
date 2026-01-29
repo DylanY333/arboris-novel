@@ -29,6 +29,12 @@ system_allowlist_patterns=(
   "$HOME/Library/LaunchAgents/**"
 )
 
+scratch_allowlist_patterns=(
+  "/tmp/close-loop-output/**"
+  "/tmp/close-loop-evidence/**"
+  "/tmp/close-loop-smoke-evidence/**"
+)
+
 blocked_patterns=(
   "**/novel_system/**"
   "**/Novel/**"
@@ -108,6 +114,10 @@ is_blocked() {
 path_domain() {
   local path="$1"
   if [[ "$path" == /* ]]; then
+    if [[ "$path" == /tmp/close-loop-* ]]; then
+      echo "scratch"
+      return
+    fi
     if [[ "$path" == "$HOME/Library/LaunchAgents/"* ]]; then
       echo "system"
       return
@@ -151,6 +161,11 @@ while IFS= read -r raw_path; do
     factory)
       if ! is_match "$normalized" "${factory_allowlist_patterns[@]}"; then
         fail "factory_not_allowed:${raw_path}"
+      fi
+      ;;
+    scratch)
+      if ! is_match "$normalized" "${scratch_allowlist_patterns[@]}"; then
+        fail "scratch_not_allowed:${raw_path}"
       fi
       ;;
     system)
