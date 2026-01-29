@@ -202,14 +202,26 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
             raise RuntimeError("project_not_found")
 
         items = _list_all("GET", f"{api}/workspaces/{ws}/projects/{pid}/work-items/", args.api_key)
+        tokens_to_try = [args.match_token]
+        if task_id and task_id not in tokens_to_try:
+            tokens_to_try.append(task_id)
+
         wid = None
-        for it in items:
-            nm = str(it.get("name", "") or "")
-            if args.match_token in nm:
-                wid = str(it.get("id"))
+        chosen_token = None
+        for token in tokens_to_try:
+            for it in items:
+                wid_candidate = str(it.get("id"))
+                nm = str(it.get("name", "") or "")
+                if token == wid_candidate or token in nm:
+                    wid = wid_candidate
+                    chosen_token = token
+                    break
+            if wid:
                 break
         if not wid:
             raise RuntimeError("work_item_not_found")
+        if chosen_token:
+            print(f"MATCH_TOKEN_USED={chosen_token}")
 
         patch_url = f"{api}/workspaces/{ws}/projects/{pid}/work-items/{wid}/"
     except Exception as exc:
