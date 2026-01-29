@@ -18,6 +18,7 @@ required_env=(
   "PLANE_STATE_UUID_FINAL"
   "PLANE_STATE_UUID_BLOCKED"
   "PLANE_REPO_ROOT"
+  "MAC_B_WRAPPER_PATH"
 )
 
 for var in "${required_env[@]}"; do
@@ -45,7 +46,7 @@ from pathlib import Path
 task_id = sys.argv[1]
 doc = Path("docs/mswea/contracts/plane_wid_map_phase1_v1.md")
 text = doc.read_text(encoding="utf-8")
-matches = re.findall(r"```json\\s*(.*?)\\s*```", text, re.DOTALL)
+matches = re.findall(r"```json\s*(.*?)\s*```", text, re.DOTALL)
 if len(matches) != 1:
     print("ERROR=wid_map_json_fence", file=sys.stderr)
     sys.exit(2)
@@ -64,6 +65,8 @@ remote_output_root="${CLOSE_LOOP_REMOTE_OUTPUT_ROOT:-/tmp/close-loop-output}"
 local_evidence_root="${CLOSE_LOOP_LOCAL_EVIDENCE_ROOT:-/tmp/close-loop-evidence}"
 max_tasks="${CLOSE_LOOP_MAX_TASKS:-0}"
 executed_count=0
+
+mac_b_wrapper_path="${MAC_B_WRAPPER_PATH/\$HOME/${HOME}}"
 
 while IFS=$'\t' read -r task_id project domain action _rest; do
   task_id="${task_id%$'\r'}"
@@ -86,10 +89,12 @@ while IFS=$'\t' read -r task_id project domain action _rest; do
     break
   fi
 
-  wid="$(wid_lookup "${task_id}")"
-  if [[ -z "${wid}" ]]; then
-    echo "RESULT=FAIL reason=wid_lookup_failed:${task_id}"
-    exit 1
+  wid=""
+  if ! wid="$(wid_lookup "${task_id}")"; then
+    wid=""
+  fi
+  if [[ -z "${wid}" || ! "${wid}" =~ ^P[0-9]+- ]]; then
+    wid="${CLOSE_LOOP_MATCH_TOKEN_OVERRIDE:-${task_id}}"
   fi
 
   executed_count=$((executed_count + 1))
@@ -109,10 +114,11 @@ PLANE_STATE_UUID_FINAL='${PLANE_STATE_UUID_FINAL}' \
 PLANE_STATE_UUID_BLOCKED='${PLANE_STATE_UUID_BLOCKED}' \
 PLANE_MATCH_TOKEN='${wid}' \
 PLANE_OUTPUT_DIR='${remote_output_dir}' \
-PLANE_REPO_ROOT='${PLANE_REPO_ROOT}' \
 PLANE_REGISTRY_PATH='${PLANE_REGISTRY_PATH:-}' \
 PLANE_TOKEN_PATH='${PLANE_TOKEN_PATH:-}' \
-bash '${PLANE_REPO_ROOT}/scripts/tools/close_loop/mac_b_writeback_wrapper_v1.sh'"
+PLANE_REPO_ROOT='${PLANE_REPO_ROOT}' \
+MAC_B_WRAPPER_PATH='${MAC_B_WRAPPER_PATH}' \
+bash '${mac_b_wrapper_path}'"
 
   emit_cmd=(
     scripts/tools/emit_sealed_payload_v1.sh
