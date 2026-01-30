@@ -3,7 +3,7 @@
 - **Owner:** MAC_A_FACTORY  
 - **Phase:** Wave 2 (PHASE=2 only)  
 - **Purpose:** Single source of truth for how the Factory orchestrator may dispatch work to Codex CLI. Codex CLI is a _builder/executor only_ and MUST NOT decide scope. This document also serves as the canonical kill-switch flag.
-- **KillSwitch:** OFF  <!-- set to ON to halt all dispatch; see §4 -->
+- **KillSwitch:** ON  <!-- set to ON to halt all dispatch; see §4 -->
 
 ---
 
