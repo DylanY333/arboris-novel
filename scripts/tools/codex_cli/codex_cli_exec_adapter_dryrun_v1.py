@@ -114,7 +114,6 @@ def build_codex_command(job_path: Path) -> List[str]:
         extra_tokens = [token for token in extra_tokens if token != "--dry-run"]
         cmd.append("--")
         cmd.append("--dry-run")
-        cmd.append(str(job_path))
         if extra_tokens:
             cmd.extend(extra_tokens)
         return cmd
