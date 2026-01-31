@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""
+Codex CLI Execution Adapter v1 (dry-run only).
+
+- Input: job JSON (W2-02 output) path.
+- Behavior: validate job contract, respect Wave2 dispatch policy KillSwitch,
+  invoke Codex CLI in dry-run mode, and emit an evidence pack compatible with
+  Wave 1 close-loop expectations.
+- Output: deterministic evidence files under the requested out dir even on
+  failure.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shlex
+import shutil
+import subprocess
+from datetime import datetime
+from pathlib import Path
+from typing import Dict, List, Tuple
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+DISPATCH_POLICY_PATH = (
+    REPO_ROOT / "docs" / "mswea" / "contracts" / "wave2_codex_cli_dispatch_policy_ssot_v1.md"
+)
+EXPECTED_GATE_COMMANDS = {
+    "G0": "bash scripts/dev/wave2_gates.sh g0",
+    "G1": "bash scripts/dev/wave2_gates.sh g1",
+    "G2": "bash scripts/dev/wave2_gates.sh g2",
+    "G3": "bash scripts/dev/wave2_gates.sh g3",
+}
+EXPECTED_GATE_ORDER = ["G0", "G1", "G2", "G3"]
+
+
+class AdapterError(Exception):
+    """Raised when adapter preconditions fail before invoking Codex CLI."""
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Codex CLI dry-run adapter")
+    parser.add_argument(
+        "--job-path",
+        required=True,
+        type=Path,
+        help="Path to job JSON (e.g. data/codex_jobs/<TASK_ID>.job.json)",
+    )
+    parser.add_argument(
+        "--out-dir",
+        required=False,
+        type=Path,
+        help="Output directory for evidence pack (default: artifacts/codex_dryrun/<task>/<ts>)",
+    )
+    parser.add_argument(
+        "--timestamp",
+        required=False,
+        help="Optional UTC timestamp override (YYYYmmdd_HHMMSS).",
+    )
+    return parser.parse_args()
+
+
+def read_json(path: Path) -> Dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise AdapterError(f"invalid_job_json: {exc}") from exc
+
+
+def validate_job(job: Dict) -> None:
+    gates = job.get("gates_v1")
+    if not isinstance(gates, dict):
+        raise AdapterError("missing_gates_v1")
+
+    commands = gates.get("commands")
+    if not isinstance(commands, dict):
+        raise AdapterError("missing_gate_commands")
+    mismatched = [g for g, expected in EXPECTED_GATE_COMMANDS.items() if commands.get(g) != expected]
+    if mismatched:
+        raise AdapterError(f"gates_command_mismatch:{','.join(mismatched)}")
+
+    order = gates.get("order")
+    if order != EXPECTED_GATE_ORDER:
+        raise AdapterError("gate_order_invalid")
+
+    scope = job.get("scope_lock")
+    if not isinstance(scope, dict):
+        raise AdapterError("missing_scope_lock")
+    for key in ("allowed_paths", "forbidden_paths", "expected_outputs"):
+        value = scope.get(key)
+        if not isinstance(value, list):
+            raise AdapterError(f"scope_lock_missing_{key}")
+
+
+def load_kill_switch() -> str:
+    if not DISPATCH_POLICY_PATH.is_file():
+        raise AdapterError("dispatch_policy_missing")
+    text = DISPATCH_POLICY_PATH.read_text(encoding="utf-8")
+    match = re.search(r"KillSwitch:\s*(ON|OFF)", text, re.IGNORECASE)
+    if not match:
+        raise AdapterError("dispatch_policy_killswitch_missing")
+    return match.group(1).upper()
+
+
+def build_codex_command(job_path: Path) -> List[str]:
+    base = os.environ.get("CODEX_CLI_CMD", "codex")
+    extra = os.environ.get("CODEX_CLI_ARGS", "--dry-run")
+    job_flag = os.environ.get("CODEX_CLI_JOB_FLAG", "--job")
+
+    cmd = shlex.split(base)
+    cmd.append(job_flag)
+    cmd.append(str(job_path))
+    cmd.extend(shlex.split(extra))
+    return cmd
+
+
+def ensure_codex_cli_available(command: List[str]) -> None:
+    binary = command[0]
+    if shutil.which(binary) is None:
+        raise AdapterError("missing_codex_cli")
+
+
+def run_command(command: List[str]) -> Tuple[int, str, str]:
+    proc = subprocess.run(
+        command,
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return proc.returncode, proc.stdout, proc.stderr
+
+
+def write_evidence(out_dir: Path, stdout: str, stderr: str, exit_code: int, job_path: Path, result: Dict) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "exec.stdout.txt").write_text(stdout, encoding="utf-8")
+    (out_dir / "exec.stderr.txt").write_text(stderr, encoding="utf-8")
+    (out_dir / "exec.exitcode.txt").write_text(str(exit_code), encoding="utf-8")
+    if job_path.is_file():
+        shutil.copy(job_path, out_dir / "job.json")
+    else:
+        stub = {"error": "missing_job_file", "expected_path": str(job_path)}
+        (out_dir / "job.json").write_text(json.dumps(stub, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (out_dir / "result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def current_timestamp(ts_override: str | None) -> str:
+    if ts_override:
+        return ts_override
+    return datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+
+
+def main() -> int:
+    args = parse_args()
+    job_missing = not args.job_path.is_file()
+    job: Dict = {}
+    task_id = args.job_path.stem
+    if not job_missing:
+        job = read_json(args.job_path)
+        task_id = job.get("task_id", task_id)
+
+    timestamp = current_timestamp(args.timestamp)
+    default_out = REPO_ROOT / "artifacts" / "codex_dryrun" / task_id / timestamp
+    out_dir = args.out_dir or default_out
+
+    status = "FAIL"
+    reason = "unknown"
+    cli_exit_code = -1
+    cli_stdout = ""
+    cli_stderr = ""
+    command_used: List[str] = []
+
+    try:
+        if job_missing:
+            raise AdapterError("missing_job_file")
+
+        validate_job(job)
+        kill_switch = load_kill_switch()
+
+        command_used = build_codex_command(args.job_path)
+        ensure_codex_cli_available(command_used)
+        cli_exit_code, cli_stdout, cli_stderr = run_command(command_used)
+
+        if cli_exit_code == 0:
+            status = "PASS"
+            reason = "ok" if kill_switch == "OFF" else "ok_killswitch_on_dryrun"
+        else:
+            reason = "codex_cli_failed"
+    except AdapterError as exc:
+        reason = str(exc)
+        if reason == "missing_codex_cli":
+            cli_exit_code = 127
+        elif reason == "missing_job_file":
+            cli_exit_code = 2
+        else:
+            cli_exit_code = 1
+    except Exception as exc:  # pragma: no cover
+        reason = f"unexpected_error:{exc}"
+    finally:
+        result = {
+            "task_id": task_id,
+            "status": status,
+            "reason": reason,
+            "kill_switch": locals().get("kill_switch", "UNKNOWN"),
+            "job_path": str(args.job_path),
+            "out_dir": str(out_dir),
+            "command": command_used,
+            "exec_exit_code": cli_exit_code,
+            "timestamp": timestamp,
+        }
+        try:
+            write_evidence(out_dir, cli_stdout, cli_stderr, cli_exit_code, args.job_path, result)
+        except Exception as exc:  # pragma: no cover
+            print(f"RESULT=FAIL reason=evidence_write_error:{exc}")
+            return 1
+
+    print(f"EVIDENCE_DIR={out_dir}")
+    if status == "PASS":
+        print("RESULT=PASS")
+        return 0
+    print(f"RESULT=FAIL reason={reason}")
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
