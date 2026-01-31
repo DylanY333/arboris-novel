@@ -109,11 +109,21 @@ def build_codex_command(job_path: Path) -> List[str]:
     job_flag = os.environ.get("CODEX_CLI_JOB_FLAG", "")
 
     cmd = shlex.split(base)
+    extra_tokens = shlex.split(extra) if extra else []
+    if len(cmd) >= 2 and cmd[0] == "codex" and cmd[1] == "exec" and "--dry-run" in extra_tokens:
+        extra_tokens = [token for token in extra_tokens if token != "--dry-run"]
+        cmd.append("--")
+        cmd.append("--dry-run")
+        cmd.append(str(job_path))
+        if extra_tokens:
+            cmd.extend(extra_tokens)
+        return cmd
+
     if job_flag:
         cmd.append(job_flag)
     cmd.append(str(job_path))
-    if extra:
-        cmd.extend(shlex.split(extra))
+    if extra_tokens:
+        cmd.extend(extra_tokens)
     return cmd
 
 
