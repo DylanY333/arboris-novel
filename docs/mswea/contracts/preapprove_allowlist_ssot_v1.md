@@ -1,4 +1,7 @@
 # Command-level Pre-Approve Allowlist SSOT v1
+> This SSOT defines command-level pre-approval for Codex auto-execution.
+> Any action not explicitly allowed here MUST require human approval.
+> Enforced by w2_preapprove_allowlist_v1_run_all.sh (fail-closed).
 
 Policy is fail-closed: any command or path not explicitly allowed is denied.
 
