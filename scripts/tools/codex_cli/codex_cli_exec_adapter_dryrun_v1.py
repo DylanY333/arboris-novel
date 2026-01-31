@@ -106,7 +106,7 @@ def load_kill_switch() -> str:
 def build_codex_command(job_path: Path) -> List[str]:
     base = os.environ.get("CODEX_CLI_CMD", "codex exec")
     extra = os.environ.get("CODEX_CLI_ARGS", "--dry-run")
-    job_flag = os.environ.get("CODEX_CLI_JOB_FLAG", "--job")
+    job_flag = os.environ.get("CODEX_CLI_JOB_FLAG", "")
 
     cmd = shlex.split(base)
     if job_flag:
