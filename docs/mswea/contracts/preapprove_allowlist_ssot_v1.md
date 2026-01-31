@@ -30,8 +30,17 @@ Policy is fail-closed: any command or path not explicitly allowed is denied.
 - git add <allowed_path>
 - git commit -m "<message>"
 
+### Wave2 Dry-run allowances
+- codex exec --dry-run ...
+- bash scripts/dev/wave2_gates.sh g0
+- bash scripts/dev/wave2_gates.sh g1
+- bash scripts/dev/wave2_gates.sh g2
+- bash scripts/dev/wave2_gates.sh g3
+- bash scripts/dev/wave2_gates.sh all
+
 ## Explicitly forbidden commands
 - rm -rf
 - curl / wget
 - ssh / scp
 - sudo
+- any codex invocation that is not dry-run (deny `codex` unless it contains `exec --dry-run`)

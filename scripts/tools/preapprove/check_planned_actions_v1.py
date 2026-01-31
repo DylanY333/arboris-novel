@@ -145,11 +145,20 @@ def check_command(line: str, allowed_patterns: List[str], forbidden_patterns: Li
     if command == "bash" and len(tokens) >= 2:
         path = tokens[1]
         if not path.startswith("scripts/guards/") or not path.endswith(".sh"):
+            if path == "scripts/dev/wave2_gates.sh" and len(tokens) >= 3:
+                gate = tokens[2]
+                if gate in {"g0", "g1", "g2", "g3", "all"}:
+                    return True, "allow"
             return False, "unsupported_bash_target"
         target = str((repo_root / path).resolve())
         if not is_allowed_path(path, allowed, forbidden) and not is_allowed_path(target, allowed, forbidden):
             return False, f"path_not_allowed:{path}"
         return True, "allow"
+
+    if command == "codex":
+        if len(tokens) >= 2 and tokens[1] == "exec" and "--dry-run" in tokens:
+            return True, "allow"
+        return False, "forbidden_command:codex_not_dry_run"
 
     if command == "python3" and len(tokens) >= 2:
         path = tokens[1]
