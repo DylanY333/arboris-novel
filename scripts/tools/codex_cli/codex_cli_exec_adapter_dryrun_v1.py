@@ -109,9 +109,11 @@ def build_codex_command(job_path: Path) -> List[str]:
     job_flag = os.environ.get("CODEX_CLI_JOB_FLAG", "--job")
 
     cmd = shlex.split(base)
-    cmd.append(job_flag)
+    if job_flag:
+        cmd.append(job_flag)
     cmd.append(str(job_path))
-    cmd.extend(shlex.split(extra))
+    if extra:
+        cmd.extend(shlex.split(extra))
     return cmd
 
 
