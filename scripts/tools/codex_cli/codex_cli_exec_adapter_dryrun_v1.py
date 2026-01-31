@@ -104,7 +104,7 @@ def load_kill_switch() -> str:
 
 
 def build_codex_command(job_path: Path) -> List[str]:
-    base = os.environ.get("CODEX_CLI_CMD", "codex")
+    base = os.environ.get("CODEX_CLI_CMD", "codex exec")
     extra = os.environ.get("CODEX_CLI_ARGS", "--dry-run")
     job_flag = os.environ.get("CODEX_CLI_JOB_FLAG", "--job")
 
@@ -115,6 +115,68 @@ def build_codex_command(job_path: Path) -> List[str]:
     if extra:
         cmd.extend(shlex.split(extra))
     return cmd
+
+
+def build_planned_actions(
+    job_path: Path,
+    evidence_dir: Path,
+    codex_cmd_list: List[str],
+    gates_v1: Dict,
+) -> List[str]:
+    commands = gates_v1.get("commands", {})
+    order = gates_v1.get("order", [])
+    planned: List[str] = []
+
+    planned.append(shlex.join(codex_cmd_list))
+    for gate in order:
+        cmd = commands.get(gate)
+        if cmd:
+            planned.append(cmd)
+
+    try:
+        rel_dir = evidence_dir.relative_to(REPO_ROOT)
+    except ValueError:
+        rel_dir = evidence_dir
+
+    write_files = [
+        "planned_actions.txt",
+        "preapprove.stdout.txt",
+        "preapprove.stderr.txt",
+        "preapprove.exitcode.txt",
+        "exec.stdout.txt",
+        "exec.stderr.txt",
+        "exec.exitcode.txt",
+        "result.json",
+        "job.json",
+    ]
+    for name in write_files:
+        target = rel_dir / name
+        planned.append(f"cat > {target.as_posix()}")
+
+    return planned
+
+
+def write_planned_actions(path: Path, actions: List[str]) -> None:
+    path.write_text("\n".join(actions) + "\n", encoding="utf-8")
+
+
+def run_preapprove(planned_path: Path) -> Tuple[int, str, str]:
+    checker = REPO_ROOT / "scripts" / "tools" / "preapprove" / "check_planned_actions_v1.py"
+    ssot = REPO_ROOT / "docs" / "mswea" / "contracts" / "preapprove_allowlist_ssot_v1.md"
+    proc = subprocess.run(
+        ["python3", str(checker), "--ssot", str(ssot), "--planned", str(planned_path)],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return proc.returncode, proc.stdout, proc.stderr
+
+
+def write_preapprove_evidence(out_dir: Path, stdout: str, stderr: str, exit_code: int) -> None:
+    (out_dir / "preapprove.stdout.txt").write_text(stdout, encoding="utf-8")
+    (out_dir / "preapprove.stderr.txt").write_text(stderr, encoding="utf-8")
+    (out_dir / "preapprove.exitcode.txt").write_text(str(exit_code), encoding="utf-8")
 
 
 def ensure_codex_cli_available(command: List[str]) -> None:
@@ -172,6 +234,10 @@ def main() -> int:
     cli_stdout = ""
     cli_stderr = ""
     command_used: List[str] = []
+    preapprove_exit_code = -1
+    preapprove_stdout = ""
+    preapprove_stderr = ""
+    planned_actions_path = out_dir / "planned_actions.txt"
 
     try:
         if job_missing:
@@ -181,6 +247,19 @@ def main() -> int:
         kill_switch = load_kill_switch()
 
         command_used = build_codex_command(args.job_path)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        planned_actions = build_planned_actions(
+            args.job_path,
+            out_dir,
+            command_used,
+            job.get("gates_v1", {}),
+        )
+        write_planned_actions(planned_actions_path, planned_actions)
+        preapprove_exit_code, preapprove_stdout, preapprove_stderr = run_preapprove(planned_actions_path)
+        write_preapprove_evidence(out_dir, preapprove_stdout, preapprove_stderr, preapprove_exit_code)
+        if preapprove_exit_code != 0 or "RESULT=FAIL" in preapprove_stdout:
+            raise AdapterError("preapprove_denied")
+
         ensure_codex_cli_available(command_used)
         cli_exit_code, cli_stdout, cli_stderr = run_command(command_used)
 
@@ -212,6 +291,8 @@ def main() -> int:
             "timestamp": timestamp,
         }
         try:
+            if out_dir.is_dir() and preapprove_exit_code == -1:
+                write_preapprove_evidence(out_dir, preapprove_stdout, preapprove_stderr, preapprove_exit_code)
             write_evidence(out_dir, cli_stdout, cli_stderr, cli_exit_code, args.job_path, result)
         except Exception as exc:  # pragma: no cover
             print(f"RESULT=FAIL reason=evidence_write_error:{exc}")
