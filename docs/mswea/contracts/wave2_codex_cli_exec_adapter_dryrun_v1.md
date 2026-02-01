@@ -20,15 +20,17 @@ Provide a deterministic adapter that executes Codex CLI in dry-run mode using Wa
 - If Codex CLI binary is missing, mark `status=FAIL` with `reason=missing_codex_cli` deterministically; do not attempt installation.
 - Validations failing (job missing, gates mismatch, scope lock missing) MUST short-circuit execution and surface a deterministic `reason` string.
 - Adapter MUST render a deterministic `job_prompt.txt` from the job contract (task_id, role, scope_lock, gates_v1).
-- Invocation MUST run from repo root using `codex exec "<job_prompt>"` (or `codex exec --dry-run "<job_prompt>"` when supported) and MUST be recorded in planned actions via `@job_prompt.txt`.
+- When `W2_DRYRUN_MODE=offline` (or `--offline`), adapter MUST NOT invoke any external CLI and MUST generate proposal artifacts instead.
+- Planned actions MUST reflect offline mode via `python3 ...codex_cli_exec_adapter_dryrun_v1.py --offline`.
 
 ## Evidence Pack (MUST)
 - Output directory: provided `--out-dir` or default `artifacts/codex_dryrun/<task_id>/<timestamp>/`.
 - Always materialize (even on failure):
   - `exec.stdout.txt`, `exec.stderr.txt`, `exec.exitcode.txt`
   - `job_prompt.txt`
+  - `proposed_diff.patch`, `analysis.txt`, `confidence.json` (offline mode)
   - `job.json` (copy; stub with `error=missing_job_file` when input absent)
-  - `result.json` containing `task_id`, `status` (PASS/FAIL), `reason`, `kill_switch`, `job_path`, `codex_prompt_path`, `out_dir`, `command`, `exec_exit_code`, `timestamp`
+  - `result.json` containing `task_id`, `status` (PASS/FAIL), `reason`, `kill_switch`, `job_path`, `codex_prompt_path`, `mode`, `executor`, `writes_repo`, `network_used`, `out_dir`, `command`, `exec_exit_code`, `timestamp`
 - Stdout MUST include `EVIDENCE_DIR=<out-dir>` and `RESULT=PASS` or `RESULT=FAIL reason=<...>`.
 
 ## Guard Expectations

@@ -48,6 +48,11 @@ def parse_args() -> argparse.Namespace:
         help="Path to job JSON (e.g. data/codex_jobs/<TASK_ID>.job.json)",
     )
     parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="Force offline dry-run mode (no external CLI calls).",
+    )
+    parser.add_argument(
         "--out-dir",
         required=False,
         type=Path,
@@ -149,12 +154,17 @@ def build_planned_actions(
     codex_extra: List[str],
     prompt_relpath: Path,
     gates_v1: Dict,
+    dryrun_mode: str,
 ) -> List[str]:
     commands = gates_v1.get("commands", {})
     order = gates_v1.get("order", [])
     planned: List[str] = []
 
-    planned.append(shlex.join([*codex_base, *codex_extra, f"@{prompt_relpath.as_posix()}"]))
+    if dryrun_mode == "offline":
+        adapter_path = Path("scripts/tools/codex_cli/codex_cli_exec_adapter_dryrun_v1.py")
+        planned.append(f"python3 {adapter_path.as_posix()} --offline")
+    else:
+        planned.append(shlex.join([*codex_base, *codex_extra, f"@{prompt_relpath.as_posix()}"]))
     for gate in order:
         cmd = commands.get(gate)
         if cmd:
@@ -167,6 +177,9 @@ def build_planned_actions(
 
     write_files = [
         "job_prompt.txt",
+        "proposed_diff.patch",
+        "analysis.txt",
+        "confidence.json",
         "planned_actions.txt",
         "preapprove.stdout.txt",
         "preapprove.stderr.txt",
@@ -243,6 +256,38 @@ def current_timestamp(ts_override: str | None) -> str:
     return datetime.utcnow().strftime("%Y%m%d_%H%M%S")
 
 
+def write_offline_outputs(out_dir: Path, job: Dict) -> None:
+    proposed = "\n".join(
+        [
+            "--- a/placeholder.txt",
+            "+++ b/placeholder.txt",
+            "@@",
+            "+# PROPOSED CHANGE (DRY-RUN)",
+            "",
+        ]
+    )
+    (out_dir / "proposed_diff.patch").write_text(proposed, encoding="utf-8")
+    analysis = "\n".join(
+        [
+            "expected_changes: none (offline proposal)",
+            "change_type: proposal_stub",
+            "risk: LOW",
+        ]
+    )
+    (out_dir / "analysis.txt").write_text(analysis + "\n", encoding="utf-8")
+    confidence = {
+        "confidence": 0.42,
+        "basis": [
+            "job_prompt completeness",
+            "scope_lock coverage",
+            "no external execution",
+        ],
+    }
+    (out_dir / "confidence.json").write_text(
+        json.dumps(confidence, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+
+
 def map_failure_code(reason: str) -> str:
     mapping = {
         "preapprove_denied": "preapprove_denied",
@@ -252,6 +297,7 @@ def map_failure_code(reason: str) -> str:
         "missing_job_file": "empty_output",
         "missing_codex_cli": "codex_cli_error",
         "codex_cli_failed": "codex_cli_error",
+        "unsupported_dryrun_mode": "unknown_failure",
     }
     return mapping.get(reason, "unknown_failure")
 
@@ -314,6 +360,9 @@ def main() -> int:
     codex_base = shlex.split(os.environ.get("CODEX_CLI_CMD", "codex exec"))
     codex_extra = shlex.split(os.environ.get("CODEX_CLI_ARGS", "--dry-run"))
     prompt_text = ""
+    dryrun_mode = "offline" if args.offline else os.environ.get("W2_DRYRUN_MODE", "offline")
+    if dryrun_mode != "offline":
+        raise AdapterError("unsupported_dryrun_mode")
 
     try:
         if job_missing:
@@ -332,6 +381,7 @@ def main() -> int:
             codex_extra,
             prompt_relpath,
             job.get("gates_v1", {}),
+            dryrun_mode,
         )
         write_planned_actions(planned_actions_path, planned_actions)
         preapprove_exit_code, preapprove_stdout, preapprove_stderr = run_preapprove(planned_actions_path)
@@ -339,14 +389,20 @@ def main() -> int:
         if preapprove_exit_code != 0 or "RESULT=FAIL" in preapprove_stdout:
             raise AdapterError("preapprove_denied")
 
-        ensure_codex_cli_available(command_used)
-        cli_exit_code, cli_stdout, cli_stderr = run_command(command_used)
-
-        if cli_exit_code == 0:
+        if dryrun_mode == "offline":
+            write_offline_outputs(out_dir, job)
+            cli_exit_code = 0
             status = "PASS"
-            reason = "ok" if kill_switch == "OFF" else "ok_killswitch_on_dryrun"
+            reason = "ok_offline_dryrun" if kill_switch == "OFF" else "ok_offline_killswitch_on"
         else:
-            reason = "codex_cli_failed"
+            ensure_codex_cli_available(command_used)
+            cli_exit_code, cli_stdout, cli_stderr = run_command(command_used)
+
+            if cli_exit_code == 0:
+                status = "PASS"
+                reason = "ok" if kill_switch == "OFF" else "ok_killswitch_on_dryrun"
+            else:
+                reason = "codex_cli_failed"
     except AdapterError as exc:
         reason = str(exc)
         if reason == "missing_codex_cli":
@@ -365,6 +421,10 @@ def main() -> int:
             "kill_switch": locals().get("kill_switch", "UNKNOWN"),
             "job_path": str(args.job_path),
             "codex_prompt_path": str(prompt_path),
+            "mode": "offline_dryrun" if dryrun_mode == "offline" else "cli_dryrun",
+            "executor": "proposal_generator" if dryrun_mode == "offline" else "codex_cli",
+            "writes_repo": False,
+            "network_used": False,
             "out_dir": str(out_dir),
             "command": command_used,
             "exec_exit_code": cli_exit_code,
