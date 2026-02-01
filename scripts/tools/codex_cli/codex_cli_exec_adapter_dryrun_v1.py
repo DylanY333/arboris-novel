@@ -103,40 +103,58 @@ def load_kill_switch() -> str:
     return match.group(1).upper()
 
 
-def build_codex_command(job_path: Path) -> List[str]:
+def render_job_prompt(job: Dict, task_id: str) -> str:
+    scope_lock = job.get("scope_lock", {})
+    gates_v1 = job.get("gates_v1", {})
+    gates_cmds = gates_v1.get("commands", {})
+    gates_order = gates_v1.get("order", [])
+
+    lines = [
+        f"task_id: {task_id}",
+        "role: codex_builder",
+        "scope_lock:",
+        json.dumps(
+            {
+                "allowed_paths": scope_lock.get("allowed_paths", []),
+                "forbidden_paths": scope_lock.get("forbidden_paths", []),
+                "expected_outputs": scope_lock.get("expected_outputs", []),
+            },
+            sort_keys=True,
+        ),
+        "gates_v1:",
+    ]
+    for gate in gates_order:
+        cmd = gates_cmds.get(gate)
+        if cmd:
+            lines.append(f"{gate}: {cmd}")
+    lines.append("dry_run: Do not apply changes. Output proposed diff only.")
+    return "\n".join(lines) + "\n"
+
+
+def build_codex_command(prompt_text: str) -> List[str]:
     base = os.environ.get("CODEX_CLI_CMD", "codex exec")
     extra = os.environ.get("CODEX_CLI_ARGS", "--dry-run")
-    job_flag = os.environ.get("CODEX_CLI_JOB_FLAG", "")
 
     cmd = shlex.split(base)
     extra_tokens = shlex.split(extra) if extra else []
-    if len(cmd) >= 2 and cmd[0] == "codex" and cmd[1] == "exec" and "--dry-run" in extra_tokens:
-        extra_tokens = [token for token in extra_tokens if token != "--dry-run"]
-        cmd.append("--")
-        cmd.append("--dry-run")
-        if extra_tokens:
-            cmd.extend(extra_tokens)
-        return cmd
-
-    if job_flag:
-        cmd.append(job_flag)
-    cmd.append(str(job_path))
     if extra_tokens:
         cmd.extend(extra_tokens)
+    cmd.append(prompt_text)
     return cmd
 
 
 def build_planned_actions(
-    job_path: Path,
     evidence_dir: Path,
-    codex_cmd_list: List[str],
+    codex_base: List[str],
+    codex_extra: List[str],
+    prompt_relpath: Path,
     gates_v1: Dict,
 ) -> List[str]:
     commands = gates_v1.get("commands", {})
     order = gates_v1.get("order", [])
     planned: List[str] = []
 
-    planned.append(shlex.join(codex_cmd_list))
+    planned.append(shlex.join([*codex_base, *codex_extra, f"@{prompt_relpath.as_posix()}"]))
     for gate in order:
         cmd = commands.get(gate)
         if cmd:
@@ -148,6 +166,7 @@ def build_planned_actions(
         rel_dir = evidence_dir
 
     write_files = [
+        "job_prompt.txt",
         "planned_actions.txt",
         "preapprove.stdout.txt",
         "preapprove.stderr.txt",
@@ -290,6 +309,11 @@ def main() -> int:
     preapprove_stdout = ""
     preapprove_stderr = ""
     planned_actions_path = out_dir / "planned_actions.txt"
+    prompt_path = out_dir / "job_prompt.txt"
+    prompt_relpath = prompt_path.relative_to(REPO_ROOT)
+    codex_base = shlex.split(os.environ.get("CODEX_CLI_CMD", "codex exec"))
+    codex_extra = shlex.split(os.environ.get("CODEX_CLI_ARGS", "--dry-run"))
+    prompt_text = ""
 
     try:
         if job_missing:
@@ -298,12 +322,15 @@ def main() -> int:
         validate_job(job)
         kill_switch = load_kill_switch()
 
-        command_used = build_codex_command(args.job_path)
+        prompt_text = render_job_prompt(job, task_id)
+        prompt_path.write_text(prompt_text, encoding="utf-8")
+        command_used = build_codex_command(prompt_text)
         out_dir.mkdir(parents=True, exist_ok=True)
         planned_actions = build_planned_actions(
-            args.job_path,
             out_dir,
-            command_used,
+            codex_base,
+            codex_extra,
+            prompt_relpath,
             job.get("gates_v1", {}),
         )
         write_planned_actions(planned_actions_path, planned_actions)
@@ -337,6 +364,7 @@ def main() -> int:
             "reason": reason,
             "kill_switch": locals().get("kill_switch", "UNKNOWN"),
             "job_path": str(args.job_path),
+            "codex_prompt_path": str(prompt_path),
             "out_dir": str(out_dir),
             "command": command_used,
             "exec_exit_code": cli_exit_code,
