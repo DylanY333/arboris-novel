@@ -56,6 +56,7 @@ if ! echo "${status_off}" | rg -q "ROLLBACK=(ON|OFF)"; then
   fail "missing_rollback"
 fi
 
+cleanup
 check_clean || fail "dirty_repo_after_run"
 
 echo "${status_out}"
