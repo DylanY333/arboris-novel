@@ -7,6 +7,13 @@
 
 ---
 
+```json
+{
+  "killswitch": "ON",
+  "rollback": "OFF"
+}
+```
+
 ## 1. Dispatch Preconditions (all MUST be true before dispatch)
 1. **Phase lock:** `PHASE=2`.
 2. **Job contract validity:** A Job Contract exists and passes the W2-01 schema validation.
