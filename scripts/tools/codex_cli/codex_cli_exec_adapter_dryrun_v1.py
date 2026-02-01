@@ -224,6 +224,49 @@ def current_timestamp(ts_override: str | None) -> str:
     return datetime.utcnow().strftime("%Y%m%d_%H%M%S")
 
 
+def map_failure_code(reason: str) -> str:
+    mapping = {
+        "preapprove_denied": "preapprove_denied",
+        "scope_lock_missing_allowed_paths": "scope_violation",
+        "scope_lock_missing_forbidden_paths": "scope_violation",
+        "scope_lock_missing_expected_outputs": "scope_violation",
+        "missing_job_file": "empty_output",
+        "missing_codex_cli": "codex_cli_error",
+        "codex_cli_failed": "codex_cli_error",
+    }
+    return mapping.get(reason, "unknown_failure")
+
+
+def emit_failure_receipt(
+    evidence_dir: Path,
+    task_id: str,
+    failure_code: str,
+    gate: str,
+    reason: str,
+) -> None:
+    emitter = REPO_ROOT / "scripts" / "tools" / "failure_receipts" / "w2_failure_receipt_emitter_v1.py"
+    subprocess.run(
+        [
+            "python3",
+            str(emitter),
+            "--evidence-dir",
+            str(evidence_dir),
+            "--task-id",
+            task_id,
+            "--failure-code",
+            failure_code,
+            "--gate",
+            gate,
+            "--reason",
+            reason,
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
 def main() -> int:
     args = parse_args()
     job_missing = not args.job_path.is_file()
@@ -306,6 +349,10 @@ def main() -> int:
         except Exception as exc:  # pragma: no cover
             print(f"RESULT=FAIL reason=evidence_write_error:{exc}")
             return 1
+
+        if status != "PASS":
+            failure_code = map_failure_code(reason)
+            emit_failure_receipt(out_dir, task_id, failure_code, "UNKNOWN", reason)
 
     print(f"EVIDENCE_DIR={out_dir}")
     if status == "PASS":
