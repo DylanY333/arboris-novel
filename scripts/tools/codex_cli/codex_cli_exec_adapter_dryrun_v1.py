@@ -322,10 +322,10 @@ def main() -> int:
         validate_job(job)
         kill_switch = load_kill_switch()
 
+        out_dir.mkdir(parents=True, exist_ok=True)
         prompt_text = render_job_prompt(job, task_id)
         prompt_path.write_text(prompt_text, encoding="utf-8")
         command_used = build_codex_command(prompt_text)
-        out_dir.mkdir(parents=True, exist_ok=True)
         planned_actions = build_planned_actions(
             out_dir,
             codex_base,
