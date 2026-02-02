@@ -2,10 +2,38 @@
 # Deliver taskmap JSON from MAC_A to MAC_B inbox with remote sha verification.
 set -euo pipefail
 
-MAC_B_HOST="100.113.180.76"
-MAC_B_USER="dylanyeh"
-MAC_B_PORT="22"
-MAC_B_INBOX="~/plane_import/inbox"
+SSOT_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)/docs/mswea/contracts/plane_pipeline_endpoints_ssot_v1.md"
+
+read_ssot() {
+  python3 - "${SSOT_PATH}" <<'PY'
+import json
+import re
+import sys
+from pathlib import Path
+
+ssot = Path(sys.argv[1])
+text = ssot.read_text(encoding="utf-8")
+match = re.search(r"```json\\n(.*?)\\n```", text, re.DOTALL)
+if not match:
+    raise SystemExit("missing_json_fence")
+data = json.loads(match.group(1))
+keys = [
+    "mac_b_ssh_host",
+    "mac_b_ssh_user",
+    "mac_b_ssh_port",
+    "mac_b_inbox_dir",
+]
+missing = [k for k in keys if k not in data]
+if missing:
+    raise SystemExit(f"missing_keys:{','.join(missing)}")
+print(f"MAC_B_HOST={data['mac_b_ssh_host']}")
+print(f"MAC_B_USER={data['mac_b_ssh_user']}")
+print(f"MAC_B_PORT={data['mac_b_ssh_port']}")
+print(f"MAC_B_INBOX={data['mac_b_inbox_dir']}")
+PY
+}
+
+eval "$(read_ssot)"
 
 fail() {
   echo "RESULT=FAIL reason=$1"
@@ -30,7 +58,7 @@ base_name="$(basename "${SRC_PATH}" .json)"
 ts="$(date -u +%Y%m%d_%H%M%S)"
 remote_file="${base_name}.${ts}.json"
 remote_path="${MAC_B_INBOX}/${remote_file}"
-remote_path_ssh="${HOME}/plane_import/inbox/${remote_file}"
+remote_path_ssh="${MAC_B_INBOX}/${remote_file}"
 
 scp -P "${MAC_B_PORT}" "${SRC_PATH}" "${MAC_B_USER}@${MAC_B_HOST}:${remote_path}" >/dev/null
 
