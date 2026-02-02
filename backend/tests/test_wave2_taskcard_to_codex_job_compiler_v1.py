@@ -61,32 +61,36 @@ def test_write_jobs_sorts_by_task_id(tmp_path):
     assert payload["task_id"] == "W2-01"
 
 
-def test_get_taskmap_path_prefers_home(monkeypatch, tmp_path):
+def test_select_taskmap_prefers_latest_home(monkeypatch, tmp_path):
     c = load_compiler()
     home = tmp_path / "home"
     plane_dir = home / "plane_import"
     plane_dir.mkdir(parents=True)
-    home_map = plane_dir / "wave2_taskmap_v1.json"
-    home_map.write_text('{"tasks": []}')
+    v1_map = plane_dir / "wave2_taskmap_v1.json"
+    v1_map.write_text('{"tasks": [{"task_id": "W2-01"}]}')
+    v3_map = plane_dir / "wave2_taskmap_v3.json"
+    v3_map.write_text('{"tasks": [{"task_id": "W2-11"}]}')
 
     fallback_root = tmp_path / "repo"
     fallback_root.mkdir()
     (fallback_root / "wave2_taskmap_v1.json").write_text('{"tasks": ["noop"]}')
 
     monkeypatch.setenv("HOME", str(home))
-    chosen = c.get_taskmap_path(fallback_root)
-    assert chosen == home_map
+    chosen_path, tasks = c.select_taskmap(fallback_root)
+    assert chosen_path == v3_map
+    assert tasks[0]["task_id"] == "W2-11"
 
 
-def test_get_taskmap_path_falls_back_when_home_missing(monkeypatch, tmp_path):
+def test_select_taskmap_falls_back_when_home_missing(monkeypatch, tmp_path):
     c = load_compiler()
     home = tmp_path / "home2"
     monkeypatch.setenv("HOME", str(home))
 
     fallback_root = tmp_path / "repo2"
     fallback_root.mkdir()
-    fallback_map = fallback_root / "wave2_taskmap_v1.json"
+    fallback_map = fallback_root / "wave2_taskmap_v2.json"
     fallback_map.write_text('{"tasks": []}')
 
-    chosen = c.get_taskmap_path(fallback_root)
-    assert chosen == fallback_map
+    chosen_path, tasks = c.select_taskmap(fallback_root)
+    assert chosen_path == fallback_map
+    assert tasks == []

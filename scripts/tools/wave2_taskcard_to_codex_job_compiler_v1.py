@@ -2,10 +2,10 @@
 """
 Deterministic Wave2 TaskCard → Codex job compiler.
 
-Reads the Wave2 TaskMap JSON from the user's Plane import directory
-(`~/plane_import/wave2_taskmap_v1.json`), falling back to the repo root
-`wave2_taskmap_v1.json` when the home copy is absent. For each task, the
-compiler writes a Codex job JSON into `data/codex_jobs/<TASK_ID>.job.json`.
+Reads the Wave2 TaskMap JSON from the user's Plane import directory,
+preferring the latest known taskmap, then falling back to the repo root.
+For each task, the compiler writes a Codex job JSON into
+`data/codex_jobs/<TASK_ID>.job.json`.
 
 Constraints (from TaskCard W2-02):
 - No Plane API usage; purely local compilation.
@@ -59,26 +59,47 @@ def repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
-def get_taskmap_path(root: Path) -> Path:
+TASKMAP_CANDIDATES = [
+    ("wave2_taskmap_v4_status_sync.json", True),
+    ("wave2_taskmap_v3.json", False),
+    ("wave2_taskmap_v2.json", False),
+    ("wave2_taskmap_v1.json", False),
+]
+
+
+def select_taskmap(root: Path) -> tuple[Path, List[Dict]]:
     """
     Decide which task map to use.
 
     Priority:
-    1) ~/plane_import/wave2_taskmap_v1.json
-    2) <repo>/wave2_taskmap_v1.json
+    1) ~/plane_import/wave2_taskmap_v4_status_sync.json (if contains tasks)
+    2) ~/plane_import/wave2_taskmap_v3.json
+    3) ~/plane_import/wave2_taskmap_v2.json
+    4) ~/plane_import/wave2_taskmap_v1.json
+    5) <repo>/wave2_taskmap_v4_status_sync.json (if contains tasks)
+    6) <repo>/wave2_taskmap_v3.json
+    7) <repo>/wave2_taskmap_v2.json
+    8) <repo>/wave2_taskmap_v1.json
 
     Raises FileNotFoundError if neither exists.
     """
 
-    home_path = Path(os.path.expanduser("~/plane_import/wave2_taskmap_v1.json"))
-    fallback_path = root / "wave2_taskmap_v1.json"
-
-    if home_path.exists():
-        return home_path
-    if fallback_path.exists():
-        return fallback_path
+    for base in (Path(os.path.expanduser("~/plane_import")), root):
+        for filename, require_tasks in TASKMAP_CANDIDATES:
+            candidate = base / filename
+            if not candidate.exists():
+                continue
+            try:
+                tasks = load_tasks(candidate)
+            except ValueError:
+                if require_tasks:
+                    continue
+                raise
+            if require_tasks and not tasks:
+                continue
+            return candidate, tasks
     raise FileNotFoundError(
-        "Missing wave2_taskmap_v1.json in both ~/plane_import and repo root"
+        "Missing wave2_taskmap_v*.json in both ~/plane_import and repo root"
     )
 
 
@@ -139,10 +160,10 @@ def write_jobs(tasks: List[Dict], output_dir: Path) -> int:
 
 def main() -> None:
     root = repo_root()
-    taskmap_path = get_taskmap_path(root)
-    print(f"Using task map: {taskmap_path}")
+    taskmap_path, tasks = select_taskmap(root)
+    print(f"USING_TASKMAP={taskmap_path}")
+    print(f"TASKS_FOUND={len(tasks)}")
 
-    tasks = load_tasks(taskmap_path)
     jobs_written = write_jobs(tasks, root / "data" / "codex_jobs")
 
     print(f"JOBS_WRITTEN={jobs_written}")
