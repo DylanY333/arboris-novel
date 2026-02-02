@@ -1,3 +1,0 @@
-Command output:
-... stdout truncated due to pager ...
-Use --no-pager to capture full output.
