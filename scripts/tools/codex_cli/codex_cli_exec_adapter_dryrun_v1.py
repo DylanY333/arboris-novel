@@ -356,7 +356,12 @@ def main() -> int:
     preapprove_stderr = ""
     planned_actions_path = out_dir / "planned_actions.txt"
     prompt_path = out_dir / "job_prompt.txt"
-    prompt_relpath = prompt_path.relative_to(REPO_ROOT)
+    repo_root_resolved = REPO_ROOT.resolve()
+    prompt_resolved = prompt_path.resolve()
+    try:
+        prompt_relpath = prompt_resolved.relative_to(repo_root_resolved)
+    except ValueError:
+        prompt_relpath = prompt_resolved
     codex_base = shlex.split(os.environ.get("CODEX_CLI_CMD", "codex exec"))
     codex_extra = shlex.split(os.environ.get("CODEX_CLI_ARGS", "--dry-run"))
     prompt_text = ""
