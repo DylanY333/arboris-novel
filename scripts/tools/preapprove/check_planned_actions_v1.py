@@ -177,6 +177,39 @@ def check_command(line: str, allowed_patterns: List[str], forbidden_patterns: Li
             if not is_allowed_path(path, allowed, forbidden) and not is_allowed_path(target, allowed, forbidden):
                 return False, f"path_not_allowed:{path}"
             return True, "allow"
+        if sub == "diff" and len(tokens) == 2:
+            return True, "allow"
+        if sub == "rev-parse" and len(tokens) == 3 and tokens[2] == "--show-toplevel":
+            return True, "allow"
+        if sub == "status" and len(tokens) == 3 and tokens[2] == "--porcelain":
+            return True, "allow"
+        if sub == "worktree" and len(tokens) >= 3:
+            action = tokens[2]
+            if action == "prune" and len(tokens) == 3:
+                return True, "allow"
+            if action == "add":
+                if len(tokens) == 6 and tokens[3] == "--detach" and tokens[5] == "HEAD":
+                    path = tokens[4]
+                elif len(tokens) == 5 and tokens[4] == "HEAD":
+                    path = tokens[3]
+                else:
+                    return False, "unsupported_git_worktree_add"
+                target = str((repo_root / path).resolve()) if not Path(path).is_absolute() else path
+                if not is_allowed_path(path, allowed, forbidden) and not is_allowed_path(target, allowed, forbidden):
+                    return False, f"path_not_allowed:{path}"
+                return True, "allow"
+            if action == "remove":
+                if len(tokens) == 5 and tokens[3] == "--force":
+                    path = tokens[4]
+                elif len(tokens) == 4:
+                    path = tokens[3]
+                else:
+                    return False, "unsupported_git_worktree_remove"
+                target = str((repo_root / path).resolve()) if not Path(path).is_absolute() else path
+                if not is_allowed_path(path, allowed, forbidden) and not is_allowed_path(target, allowed, forbidden):
+                    return False, f"path_not_allowed:{path}"
+                return True, "allow"
+            return False, "unsupported_git_worktree_command"
         if sub == "commit" and len(tokens) >= 4 and tokens[2] == "-m":
             return True, "allow"
         return False, "unsupported_git_command"
