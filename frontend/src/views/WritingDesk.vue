@@ -1,19 +1,43 @@
 <template>
   <div class="p-6 space-y-4">
     <!-- 頁面標題與全局狀態 -->
-    <div class="flex items-center justify-between">
+    <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h1 class="text-2xl font-bold text-gray-800">Writing Desk｜一站式寫作工作台</h1>
+        <h1 class="text-2xl font-bold text-gray-800">Writing Desk｜作者優先工作台</h1>
         <p class="text-sm text-gray-500">
-          集成 StoryEngine（大綱/章節/Debug）與 RAG Hybrid 搜尋，快速取得上下文與 rag_snippets。
+          主編輯區優先，StoryEngine／RAG／Lisa 保持可達但降噪；Focus Mode 可切換沉浸寫作。
         </p>
       </div>
-      <div class="text-sm text-gray-500" v-if="loading">載入中...</div>
-      <div class="text-sm text-red-500" v-if="error">{{ error }}</div>
+      <div class="flex items-center gap-2">
+        <button
+          class="px-3 py-2 rounded-md text-sm border"
+          :class="focusMode ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-gray-300 bg-white text-gray-700'"
+          @click="toggleFocusMode"
+        >
+          {{ focusMode ? '退出 Focus Mode' : '進入 Focus Mode' }}
+        </button>
+        <button
+          v-if="focusMode"
+          class="px-3 py-2 rounded-md text-sm border border-gray-300 bg-white text-gray-700"
+          @click="focusToolPanelVisible = !focusToolPanelVisible"
+        >
+          {{ focusToolPanelVisible ? '隱藏工具面板' : '顯示工具面板' }}
+        </button>
+        <button
+          v-if="focusMode"
+          class="px-3 py-2 rounded-md text-sm border border-gray-300 bg-white text-gray-700"
+          @click="focusResultPanelVisible = !focusResultPanelVisible"
+        >
+          {{ focusResultPanelVisible ? '隱藏結果面板' : '顯示結果面板' }}
+        </button>
+      </div>
+      <div class="w-full text-sm text-gray-500" v-if="loading">載入中...</div>
+      <div class="w-full text-sm text-red-500" v-if="error">{{ error }}</div>
     </div>
 
     <!-- RAG 概況卡片 -->
     <RAGOverviewCard
+      v-if="!focusMode"
       title="RAG 知識庫概況"
       description="了解已導入的文件數與 chunks，並快速前往管理/搜尋工具。"
       :documents="ragAdminStore.corpus.length"
@@ -32,10 +56,53 @@
       </div>
     </RAGOverviewCard>
 
-    <!-- 中段：左 StoryEngine ／ 右 RAG 快查 -->
-    <div class="grid md:grid-cols-2 gap-4">
-      <!-- 左欄：StoryEngine + 草稿編輯 -->
+    <!-- 中段：作者主編輯區 + 次要工具側欄 -->
+    <div class="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(340px,1fr)]">
+      <!-- 左欄：主編輯區（作者優先） -->
       <div class="space-y-4">
+        <div class="bg-white border border-gray-200 rounded-lg shadow p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-md font-semibold text-gray-800">章節編輯器（主工作區）</h3>
+            <button
+              class="px-2 py-1 text-xs border border-indigo-200 text-indigo-700 rounded-md bg-white hover:bg-indigo-50"
+              @click="useDraftForPolishAndGenerate"
+            >
+              用草稿潤色生成章節
+            </button>
+          </div>
+          <textarea
+            v-model="chapterDraft"
+            class="w-full border rounded px-3 py-2 text-sm"
+            :rows="editorRows"
+            placeholder="在這裡編輯你的章節草稿..."
+          ></textarea>
+          <p class="text-xs text-gray-500">Focus Mode 會放大主編輯區並預設隱藏次要工具。</p>
+        </div>
+
+        <div v-show="focusMode && showResultPanels" class="bg-white border border-gray-200 rounded-lg shadow p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs text-gray-600">
+            <h3 class="text-md font-semibold text-gray-800">章節結果</h3>
+            <div class="flex items-center gap-2">
+              <button
+                class="px-2 py-1 text-xs border border-gray-300 rounded-md bg-white hover:bg-gray-50 text-gray-700"
+                @click="loadChapterToEditor"
+              >
+                載入到章節編輯器
+              </button>
+              <button
+                class="px-2 py-1 text-xs border border-indigo-200 rounded-md bg-white hover:bg-indigo-50 text-indigo-700"
+                @click="overrideChapterResultWithDraft"
+              >
+                用草稿覆蓋章節結果
+              </button>
+            </div>
+          </div>
+          <pre class="text-sm text-gray-800 whitespace-pre-wrap">{{ displayedChapterText }}</pre>
+        </div>
+      </div>
+
+      <!-- 右欄：次要工具（可收斂） -->
+      <div v-show="showToolPanels" class="space-y-4">
         <div class="bg-white border border-gray-200 rounded-lg shadow p-4 space-y-3">
           <h2 class="text-lg font-semibold text-gray-800">StoryEngine 控制區</h2>
 
@@ -106,25 +173,6 @@
             </button>
           </div>
         </div>
-
-        <div class="bg-white border border-gray-200 rounded-lg shadow p-4 space-y-2">
-          <div class="flex items-center justify-between">
-            <h3 class="text-md font-semibold text-gray-800">章節編輯器（草稿）</h3>
-            <button
-              class="px-2 py-1 text-xs border border-indigo-200 text-indigo-700 rounded-md bg-white hover:bg-indigo-50"
-              @click="useDraftForPolishAndGenerate"
-            >
-              用草稿潤色生成章節
-            </button>
-          </div>
-          <textarea
-            v-model="chapterDraft"
-            class="w-full border rounded px-3 py-2 text-sm"
-            rows="8"
-            placeholder="在這裡編輯你的章節草稿..."
-          ></textarea>
-        </div>
-      </div>
 
       <!-- RAG 快速查詢區 -->
       <div class="bg-white border border-gray-200 rounded-lg shadow p-4 space-y-3">
@@ -276,10 +324,13 @@
         </div>
         <p v-else class="text-sm text-gray-400">尚未有搜尋結果</p>
       </div>
+
+      <WDOpenClawAssistantPanel :project-id="form.project_id" />
+    </div>
     </div>
 
     <!-- 底部結果區：大綱 / 章節 / RAG 片段 -->
-    <div class="grid md:grid-cols-3 gap-4">
+    <div v-show="showResultPanels" class="grid md:grid-cols-3 gap-4">
       <!-- 大綱結果 -->
       <div class="bg-white border border-gray-200 rounded-lg shadow p-4 space-y-2">
         <h3 class="text-md font-semibold text-gray-800">大綱結果</h3>
@@ -390,6 +441,7 @@ import { useRagAdminStore } from '@/stores/ragAdminStore'
 import type { RagHit } from '@/stores/rag'
 import RAGOverviewCard from '@/components/RAGOverviewCard.vue'
 import EvaluatorPreviewPanel from '@/components/EvaluatorPreviewPanel.vue'
+import WDOpenClawAssistantPanel from '@/components/writing-desk/WDOpenClawAssistantPanel.vue'
 
 const FORM_STORAGE_KEY = 'writing_desk_form_v1'
 
@@ -479,6 +531,20 @@ const tagsFilter = ref('')
 const expandedHitMap = ref<Record<string, boolean>>({})
 const ragTotalPages = computed(() => ragStore.totalPages)
 const ragCanNextPage = computed(() => ragStore.canLoadNext)
+const focusMode = ref(false)
+const focusToolPanelVisible = ref(false)
+const focusResultPanelVisible = ref(false)
+const editorRows = computed(() => (focusMode.value ? 24 : 14))
+const showToolPanels = computed(() => !focusMode.value || focusToolPanelVisible.value)
+const showResultPanels = computed(() => !focusMode.value || focusResultPanelVisible.value)
+
+const toggleFocusMode = () => {
+  focusMode.value = !focusMode.value
+  if (!focusMode.value) {
+    focusToolPanelVisible.value = false
+    focusResultPanelVisible.value = false
+  }
+}
 
 const pretty = (obj: any) => {
   try {
