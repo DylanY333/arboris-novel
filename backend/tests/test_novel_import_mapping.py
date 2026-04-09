@@ -91,6 +91,15 @@ async def test_import_service_calls_mapping_engine_after_completion(monkeypatch)
     service.mapping_engine = mapping_engine
     service.orchestrator = orchestrator
     service.extraction_service = orchestrator  # not used directly
+    async def fake_novel_decomp_runtime_chain(*, record):
+        return {
+            "status": "completed",
+            "invariant_id": "NS-DATA-INGEST-INVARIANT-001",
+            "canonical_ingest_path": "backend/app/services/rag/ingest_pipeline.py::run_ingest_pipeline",
+            "documents_prepared": 1,
+            "ingest_report": {"total_documents": 1, "total_chunks": 1, "success": True},
+        }
+    service._run_novel_decomp_runtime_chain = fake_novel_decomp_runtime_chain
 
     # patch locks/progress reporter for simplicity
     from app.services import novel_import_service as module
@@ -101,6 +110,7 @@ async def test_import_service_calls_mapping_engine_after_completion(monkeypatch)
     assert mapping_engine.called is True
     assert mapping_engine.args == {"import_id": 1, "project_id": "p1"}
     assert "mapping" in record.extraction_result
+    assert "novel_decomp" in record.extraction_result
 
 
 class _DummyProgressReporter:

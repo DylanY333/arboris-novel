@@ -113,6 +113,15 @@
             >
               檢視結果
             </button>
+            <button
+              v-if="record.extraction_status === 'pending'"
+              :data-testid="`manual-trigger-${record.id}`"
+              class="text-indigo-600 hover:underline disabled:opacity-50"
+              :disabled="manualTriggering[record.id]"
+              @click="handleManualTrigger(record.id)"
+            >
+              {{ manualTriggering[record.id] ? '拆解中…' : '手動拆解' }}
+            </button>
             <span v-if="record.project_id">· 已關聯專案 {{ record.project_id }}</span>
             <button
               class="text-indigo-500 hover:underline"
@@ -219,14 +228,53 @@
         <h2 class="text-lg font-semibold text-slate-800">最新拆解結果</h2>
         <button
           class="text-sm text-slate-400 hover:text-slate-600"
-          @click="importStore.latestRecord && importStore.refreshRecord(importStore.latestRecord.id)"
-          :disabled="!importStore.latestRecord"
+          @click="latestDisplayRecord && importStore.refreshRecord(latestDisplayRecord.id)"
+          :disabled="!latestDisplayRecord"
         >
           重新整理
         </button>
       </div>
 
       <div v-if="latestResult" class="space-y-4">
+        <div
+          v-if="latestRuntimeChainFailure"
+          data-testid="runtime-chain-failure"
+          class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"
+        >
+          <p class="font-semibold">runtime chain proof 缺失</p>
+          <p class="mt-1 text-xs text-rose-600">{{ latestRuntimeChainFailure }}</p>
+        </div>
+        <section
+          v-if="latestNovelDecomp"
+          data-testid="runtime-chain-panel"
+          class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3"
+        >
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <p class="text-xs uppercase tracking-wide text-slate-400">Runtime Chain</p>
+              <p class="text-sm font-semibold text-slate-800">{{ latestNovelDecomp.status }}</p>
+            </div>
+            <span class="text-xs text-slate-500">{{ latestNovelDecomp.invariant_id }}</span>
+          </div>
+          <dl class="grid md:grid-cols-2 gap-3 text-sm text-slate-600">
+            <div>
+              <dt class="text-xs uppercase tracking-wide text-slate-400">Canonical Ingest Path</dt>
+              <dd class="break-all text-slate-700">{{ latestNovelDecomp.canonical_ingest_path }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs uppercase tracking-wide text-slate-400">Documents Prepared</dt>
+              <dd class="text-slate-700">{{ latestNovelDecomp.documents_prepared }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs uppercase tracking-wide text-slate-400">Ingest Documents</dt>
+              <dd class="text-slate-700">{{ latestNovelDecomp.ingest_report.total_documents }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs uppercase tracking-wide text-slate-400">Ingest Chunks</dt>
+              <dd class="text-slate-700">{{ latestNovelDecomp.ingest_report.total_chunks }}</dd>
+            </div>
+          </dl>
+        </section>
         <div v-if="mappingSummary" class="grid sm:grid-cols-2 gap-3 text-sm">
           <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
             <p class="text-xs uppercase tracking-wide text-slate-400">映射完成</p>
@@ -295,14 +343,14 @@
         <div class="flex items-center gap-3">
           <button
             class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm disabled:opacity-50 disabled:cursor-not-allowed"
-            :disabled="isSavingResources || (!selectedCharacters.length && !selectedWorldSettings.length)"
+            :disabled="isSavingResources || (!selectedCharacters.length && !selectedWorldSettings.length) || !!latestRuntimeChainFailure"
             @click="saveSelections"
           >
             {{ isSavingResources ? '保存中...' : '保存到資源庫' }}
           </button>
           <button
             class="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm disabled:opacity-50"
-            :disabled="directAddLoading || !latestResult"
+            :disabled="directAddLoading || !latestResult || !!latestRuntimeChainFailure"
             @click="openSelectorWithCurrentSelection"
           >
             {{ directAddLoading ? '準備加入中...' : '直接加入專案' }}
@@ -348,7 +396,7 @@ import { useRouter } from 'vue-router'
 import { useNovelImportStore } from '@/stores/novelImport'
 import { useResourceLibraryStore } from '@/stores/resourceLibrary'
 import ResourceSelector from '@/components/library/ResourceSelector.vue'
-import type { ExtractionOptions, NovelImportRecord } from '@/api/import'
+import { isNovelDecompRuntimePayload, type ExtractionOptions, type NovelImportRecord } from '@/api/import'
 import type { ResourceType } from '@/api/resourceLibrary'
 
 const importStore = useNovelImportStore()
@@ -380,6 +428,7 @@ const selectorPreset = ref<{ type: ResourceType; ids: number[] } | null>(null)
 const pollingTimer = ref<number | null>(null)
 const planExpanded = ref<Record<number, boolean>>({})
 const clearingPartial = ref<Record<number, boolean>>({})
+const manualTriggering = ref<Record<number, boolean>>({})
 const dimensionLabels: Record<string, string> = {
   characters: '角色',
   world_settings: '世界觀',
@@ -420,7 +469,22 @@ const statusColor = (status: string) => {
   }
 }
 
-const latestResult = computed(() => importStore.latestRecord?.extraction_result)
+const latestDisplayRecord = computed(() => importStore.latestRecord ?? importStore.records[0] ?? null)
+const latestResult = computed(() => latestDisplayRecord.value?.extraction_result)
+const latestNovelDecomp = computed(() => {
+  const candidate = latestResult.value?.novel_decomp
+  return isNovelDecompRuntimePayload(candidate) ? candidate : null
+})
+const latestRuntimeChainFailure = computed(() => {
+  const latestRecord = latestDisplayRecord.value
+  if (!latestRecord || latestRecord.extraction_status !== 'completed') {
+    return null
+  }
+  if (latestNovelDecomp.value) {
+    return null
+  }
+  return 'completed，但 extraction_result.novel_decomp 缺失或格式不合法。'
+})
 const mappingSummary = computed(() => latestResult.value?.mapping)
 const latestCustom = computed<Record<string, any>>(() => latestResult.value?.custom || {})
 const processingRecord = computed(() => importStore.records.find((record) => record.extraction_status === 'processing') ?? null)
@@ -487,6 +551,22 @@ const handleUpload = async () => {
   selectedFile.value = null
   if (result.extraction_status === 'processing') {
     startPolling()
+  }
+}
+
+const handleManualTrigger = async (recordId: number) => {
+  if (manualTriggering.value[recordId]) return
+  try {
+    manualTriggering.value[recordId] = true
+    const result = await importStore.triggerExtraction(recordId, normalizeOptions())
+    if (result.extraction_status === 'processing') {
+      startPolling()
+    }
+  } catch (error) {
+    console.error('手動拆解失敗', error)
+    saveMessage.value = error instanceof Error ? error.message : '手動拆解失敗'
+  } finally {
+    manualTriggering.value[recordId] = false
   }
 }
 
@@ -628,7 +708,7 @@ const jumpToPlotGraph = () => {
 watch(
   () => mappingSummary.value?.project_id,
   (projectId) => {
-    if (projectId && importStore.latestRecord?.extraction_status === 'completed') {
+    if (projectId && latestDisplayRecord.value?.extraction_status === 'completed') {
       router.push({ path: '/relations', query: { projectId } })
     }
   },

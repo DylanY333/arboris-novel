@@ -1,0 +1,427 @@
+{
+  "schema": "novel_system_module_registry_v1",
+  "status": "PHASE1_BOUNDARY_FREEZE",
+  "source_repo": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced",
+  "index_substrate": {
+    "default_profile": "runtime-core",
+    "repo_name": "arboris-novel-v1.1.0-enhanced-runtime-core-mirror",
+    "probe_report": "docs/ssot/gitnexus_runtime_core_probe_report_v1.json"
+  },
+  "dependency_direction": {
+    "upstream_modules": "Modules this module consumes or depends on directly.",
+    "downstream_modules": "Modules or surfaces that directly consume this module."
+  },
+  "bounded_contexts": [
+    {
+      "context_id": "data_knowledge",
+      "name": "Data & Knowledge",
+      "purpose": "Worldbook, character, RAG, vector, normalization, and import flows."
+    },
+    {
+      "context_id": "composition_engine",
+      "name": "Composition Engine",
+      "purpose": "Orchestration, story generation, prompt assembly, evaluation handoff, and revision logic."
+    },
+    {
+      "context_id": "author_experience",
+      "name": "Author Experience",
+      "purpose": "WritingDesk, OpenClaw assistant, and dashboard-facing author workflows."
+    },
+    {
+      "context_id": "governance_release_truth",
+      "name": "Governance & Release Truth",
+      "purpose": "Review packets, truth reports, rollout boards, cutover, and task registry contracts."
+    },
+    {
+      "context_id": "platform_runtime",
+      "name": "Platform & Runtime",
+      "purpose": "LLM/config/auth/token/provider/runtime operations and shared infra."
+    }
+  ],
+  "modules": [
+    {
+      "module_id": "ns.orchestrator",
+      "display_name": "Orchestrator",
+      "legacy_module_map_refs": [
+        "docs/module_maps/module3_orchestrator_canonical_paths_v1.md",
+        "docs/module_maps/module3_orchestrator_reconciliation_v1.md"
+      ],
+      "bounded_context": "composition_engine",
+      "purpose": "Top-level chapter execution orchestration across planning, context assembly, writer execution, evaluation, council, and graph update stages.",
+      "owner_paths": [
+        "backend/app/api/routers/orchestrator.py",
+        "backend/app/services/orchestrator_service.py"
+      ],
+      "runtime_paths": [
+        "backend/app/api/routers/orchestrator.py",
+        "backend/app/services/orchestrator_service.py",
+        "backend/app/services/rag/asr_validator_v1.py",
+        "backend/app/services/rag/query_planner_service.py",
+        "backend/app/services/rag/material_grouping_service.py",
+        "backend/app/services/rag/orchestrator_trace_builder.py",
+        "backend/app/services/rag/orchestrator_v3_service.py",
+        "frontend/src/api/orchestrator.ts",
+        "frontend/src/stores/orchestrator.ts"
+      ],
+      "public_contracts": [
+        "openspec/specs/rag/orchestrator_v3_spec.md",
+        "backend/app/schemas/resource_plan.py",
+        "backend/app/api/routers/orchestrator.py"
+      ],
+      "prompt_assets": [
+        {
+          "asset_id": "runtime.prompt.writing",
+          "kind": "runtime_prompt_blueprint",
+          "source_path": "backend/prompts/writing.md",
+          "resolved_via": "backend/app/services/prompt_service.py",
+          "consumed_from": "backend/app/services/orchestrator_service.py"
+        }
+      ],
+      "process_entrypoints": [
+        {
+          "flow_id": "orchestrator.run_chapter",
+          "frontend_entrypoints": [
+            "frontend/src/api/orchestrator.ts:OrchestratorAPI.run",
+            "frontend/src/stores/orchestrator.ts:useOrchestratorStore.run"
+          ],
+          "api_entrypoints": [
+            "backend/app/api/routers/orchestrator.py:run_orchestrator"
+          ],
+          "service_entrypoints": [
+            "backend/app/services/orchestrator_service.py:OrchestratorService.run_chapter"
+          ],
+          "prompt_entrypoints": [
+            "backend/prompts/writing.md"
+          ]
+        }
+      ],
+      "ui_surfaces": [
+        "backend/app/api/routers/orchestrator.py",
+        "frontend/src/api/orchestrator.ts",
+        "frontend/src/stores/orchestrator.ts"
+      ],
+      "tests": [
+        "backend/tests/services/test_author_orchestrator_v2.py",
+        "backend/tests/services/test_author_orchestrator_v3.py",
+        "backend/tests/services/rag/test_asr_validator_v1.py",
+        "backend/tests/services/rag/test_query_planner_service.py",
+        "backend/tests/services/rag/test_orchestrator_trace_builder.py",
+        "backend/tests/test_material_grouping_service.py",
+        "backend/tests/test_orchestrator_service.py"
+      ],
+      "upstream_modules": [
+        "ns.prompt_engine"
+      ],
+      "downstream_modules": [
+        "ns.author_experience"
+      ],
+      "known_gaps": []
+    },
+    {
+      "module_id": "ns.story_engine",
+      "display_name": "StoryEngine",
+      "legacy_module_map_refs": [
+        "docs/module_maps/module4_storyengine_canonical_paths_v1.md",
+        "docs/module_maps/module4_storyengine_reconciliation_v1.md"
+      ],
+      "bounded_context": "composition_engine",
+      "purpose": "Generate outlines and chapters by combining worldbook context, RAG snippets, payload assembly, and internal prompt composition.",
+      "owner_paths": [
+        "backend/app/api/routers/story_engine.py",
+        "backend/app/api/routers/story_debug.py",
+        "backend/app/services/story_engine_service.py",
+        "backend/app/services/story_engine/"
+      ],
+      "runtime_paths": [
+        "backend/app/api/routers/story_engine.py",
+        "backend/app/api/routers/story_debug.py",
+        "backend/app/services/story_engine_service.py",
+        "backend/app/services/story_engine/context_inspector_service.py",
+        "backend/app/services/story_engine/context_merge_service.py",
+        "backend/app/services/story_engine/payload_builder.py",
+        "backend/app/services/story_engine/prompt_orchestrator.py",
+        "backend/app/services/story_engine/story_auto_rag_service.py",
+        "backend/app/services/story_rag_service.py"
+      ],
+      "public_contracts": [
+        "openspec/specs/story_engine/storyengine_glue_spec.md",
+        "openspec/specs/system/story_engine_debug_glue_spec.md",
+        "backend/app/schemas/story_engine.py"
+      ],
+      "prompt_assets": [
+        {
+          "asset_id": "internal.story_engine.prompt_assembly",
+          "kind": "internal_prompt_assembly",
+          "source_paths": [
+            "backend/app/services/story_engine_service.py",
+            "backend/app/services/story_engine/prompt_orchestrator.py"
+          ]
+        }
+      ],
+      "ui_surfaces": [
+        "backend/app/api/routers/story_engine.py",
+        "backend/app/api/routers/story_debug.py"
+      ],
+      "tests": [
+        "backend/tests/test_story_debug_glue.py",
+        "backend/tests/story_engine/test_context_merge_service.py",
+        "backend/tests/story_engine/test_payload_builder.py",
+        "backend/tests/story_engine/test_story_auto_rag_service.py",
+        "backend/tests/story_engine/test_story_engine_service_pipeline.py"
+      ],
+      "upstream_modules": [
+        "ns.worldbook"
+      ],
+      "downstream_modules": [
+        "ns.author_experience"
+      ],
+      "known_gaps": []
+    },
+    {
+      "module_id": "ns.prompt_engine",
+      "display_name": "PromptEngine",
+      "legacy_module_map_refs": [
+        "docs/module_maps/module6_promptengine_canonical_paths_v1.md",
+        "docs/module_maps/module6_promptengine_reconciliation_v1.md"
+      ],
+      "bounded_context": "composition_engine",
+      "purpose": "Own canonical runtime prompts, prompt module CRUD, hotcore prompt blocks, and prompt snapshot generation.",
+      "owner_paths": [
+        "backend/app/api/routers/prompt_engine.py",
+        "backend/app/services/prompt_service.py",
+        "backend/app/services/prompt_engine/",
+        "backend/app/data/prompt_blueprints.py",
+        "backend/prompts/",
+        "knowledge_hot_core/"
+      ],
+      "runtime_paths": [
+        "backend/app/api/routers/prompt_engine.py",
+        "backend/app/services/prompt_service.py",
+        "backend/app/services/prompt_engine/prompt_orchestrator_hotcore_v1.py",
+        "backend/app/services/prompt_engine/full_loop_v1.py",
+        "backend/app/services/prompt_engine/e2e_full_loop_v1.py",
+        "backend/app/services/prompt_engine/e2e_render_snapshot_v1.py",
+        "backend/app/services/prompt_engine/snapshot_index_writer_v1.py",
+        "backend/app/data/prompt_blueprints.py",
+        "backend/prompts/",
+        "knowledge_hot_core/",
+        "frontend/src/stores/promptModules.ts"
+      ],
+      "public_contracts": [
+        "openspec/specs/prompt_engine/prompt_orchestration_spec.md",
+        "openspec/specs/prompt_engine/pe_e2e_dependencies_v1.md",
+        "backend/app/schemas/prompt_module.py"
+      ],
+      "prompt_assets": [
+        {
+          "asset_id": "runtime.prompt.default_blueprints",
+          "kind": "runtime_prompt_blueprint_set",
+          "source_index": "backend/app/data/prompt_blueprints.py",
+          "runtime_root": "backend/prompts/"
+        },
+        {
+          "asset_id": "runtime.prompt.hotcore",
+          "kind": "runtime_prompt_block_library",
+          "source_index": "knowledge_hot_core/knowledge_index.json",
+          "runtime_root": "knowledge_hot_core/"
+        },
+        {
+          "asset_id": "reference.prompt.library.220",
+          "kind": "reference_library",
+          "source_root": "backend/prompts/220个/"
+        }
+      ],
+      "ui_surfaces": [
+        "backend/app/api/routers/prompt_engine.py",
+        "frontend/src/stores/promptModules.ts"
+      ],
+      "tests": [
+        "backend/tests/test_prompt_service.py",
+        "backend/tests/prompt_engine/test_prompt_orchestrator_hotcore_v1.py",
+        "backend/tests/prompt_engine/test_snapshot_index_writer_v1.py",
+        "backend/tests/prompt_engine/test_full_loop_v1.py",
+        "backend/tests/prompt_engine/test_e2e_render_snapshot_v1.py",
+        "backend/tests/prompt_engine/test_e2e_full_loop_v1.py"
+      ],
+      "upstream_modules": [],
+      "downstream_modules": [
+        "ns.orchestrator",
+        "ns.author_experience"
+      ],
+      "known_gaps": []
+    },
+    {
+      "module_id": "ns.worldbook",
+      "display_name": "Worldbook",
+      "legacy_module_map_refs": [
+        "docs/module_maps/module8_worldbook_reconciliation_v1.md"
+      ],
+      "bounded_context": "data_knowledge",
+      "purpose": "Manage worldbook entities and provide world/context payloads into story generation flows.",
+      "owner_paths": [
+        "backend/app/api/routers/worldbook.py",
+        "backend/app/api/routers/worldbook_engine.py",
+        "backend/app/services/worldbook_service.py",
+        "backend/app/repositories/worldbook_repository.py"
+      ],
+      "runtime_paths": [
+        "backend/app/api/routers/worldbook.py",
+        "backend/app/api/routers/worldbook_engine.py",
+        "backend/app/services/worldbook_service.py",
+        "backend/app/repositories/worldbook_repository.py",
+        "frontend/src/stores/worldbook.ts",
+        "frontend/src/components/novel-detail/WorldSettingSection.vue"
+      ],
+      "public_contracts": [
+        "openspec/specs/worldbook/worldbook_entity_v2_spec.md",
+        "openspec/specs/worldbook/worldbook_editor_v1_spec.md",
+        "openspec/specs/worldbook/worldbook_rag_integration_spec.md",
+        "backend/app/schemas/worldbook.py",
+        "backend/app/schemas/worldbook_entity.py"
+      ],
+      "prompt_assets": [],
+      "ui_surfaces": [
+        "backend/app/api/routers/worldbook.py",
+        "backend/app/api/routers/worldbook_engine.py",
+        "frontend/src/stores/worldbook.ts",
+        "frontend/src/components/novel-detail/WorldSettingSection.vue"
+      ],
+      "tests": [
+        "backend/tests/test_worldbook_consistency_checker.py",
+        "backend/tests/test_worldbook_service.py"
+      ],
+      "upstream_modules": [],
+      "downstream_modules": [
+        "ns.story_engine"
+      ],
+      "known_gaps": [
+        "WorldbookService.get_context now groups repository-backed entities, but NovelMemory/RAG enrichment remains intentionally empty.",
+        "Worldbook entity context now exposes a typed response with entity-linked-first retrieval provenance, but the retrieval itself is still runtime-composed from entity metadata and query terms rather than a snapshot-stable entity-link contract."
+      ]
+    },
+    {
+      "module_id": "ns.author_experience",
+      "display_name": "Author Experience",
+      "legacy_module_map_refs": [
+        "docs/module_maps/module12_writingdesk_consume_snapshot_paths_v1.md",
+        "docs/module_maps/module12_writingdesk_reconciliation_v1.md"
+      ],
+      "bounded_context": "author_experience",
+      "purpose": "Expose author-facing WritingDesk and OpenClaw assistant surfaces that consume prompt snapshots, prompt blocks, and guarded tool plans.",
+      "owner_paths": [
+        "backend/app/services/writingdesk/",
+        "backend/app/api/writingdesk_snapshot_api_v1.py",
+        "backend/app/services/openclaw_assistant_service.py",
+        "backend/app/api/routers/openclaw_assistant.py",
+        "frontend/src/api/writingdeskSnapshots.ts",
+        "frontend/src/api/openclawAssistant.ts",
+        "frontend/src/stores/novel.ts",
+        "frontend/src/views/WritingDesk.vue",
+        "frontend/src/components/writing-desk/WDOpenClawAssistantPanel.vue"
+      ],
+      "runtime_paths": [
+        "backend/app/services/writingdesk/minimal_view_v1.py",
+        "backend/app/services/writingdesk/consume_snapshot_v1.py",
+        "backend/app/services/writingdesk/consume_snapshot_api_v1.py",
+        "backend/app/services/writingdesk/snapshot_viewmodel_v1.py",
+        "backend/app/services/writingdesk/prompt_blocks_inspect_v1.py",
+        "backend/app/api/writingdesk_snapshot_api_v1.py",
+        "backend/app/services/openclaw_assistant_service.py",
+        "backend/app/api/routers/openclaw_assistant.py",
+        "frontend/src/api/writingdeskSnapshots.ts",
+        "frontend/src/api/openclawAssistant.ts",
+        "frontend/src/stores/novel.ts",
+        "frontend/src/views/WritingDesk.vue",
+        "frontend/src/components/writing-desk/WDOpenClawAssistantPanel.vue"
+      ],
+      "public_contracts": [
+        "docs/contract/openclaw_assistant_request_v1.json",
+        "docs/contract/openclaw_assistant_response_v1.json",
+        "docs/contract/writingdesk_consume_snapshot_contract_v1.md"
+      ],
+      "prompt_assets": [
+        {
+          "asset_id": "runtime.prompt.hotcore",
+          "kind": "runtime_prompt_block_library",
+          "source_index": "knowledge_hot_core/knowledge_index.json",
+          "consumed_from": "backend/app/services/openclaw_assistant_service.py"
+        },
+        {
+          "asset_id": "runtime.prompt.snapshot_blocks",
+          "kind": "runtime_snapshot_prompt_blocks",
+          "source_path": "backend/app/services/writingdesk/prompt_blocks_inspect_v1.py"
+        }
+      ],
+      "process_entrypoints": [
+        {
+          "flow_id": "author_experience.openclaw_assistant_plan",
+          "frontend_entrypoints": [
+            "frontend/src/views/WritingDesk.vue",
+            "frontend/src/components/writing-desk/WDOpenClawAssistantPanel.vue:runAssistant",
+            "frontend/src/api/openclawAssistant.ts:buildOpenClawAssistantPlan"
+          ],
+          "api_entrypoints": [
+            "backend/app/api/routers/openclaw_assistant.py:build_assistant_plan"
+          ],
+          "service_entrypoints": [
+            "backend/app/services/openclaw_assistant_service.py:OpenClawAssistantService.build_response"
+          ],
+          "prompt_entrypoints": [
+            "knowledge_hot_core/",
+            "backend/app/services/writingdesk/prompt_blocks_inspect_v1.py"
+          ]
+        },
+        {
+          "flow_id": "author_experience.writingdesk.snapshot_read",
+          "frontend_entrypoints": [
+            "frontend/src/views/WritingDesk.vue",
+            "frontend/src/api/writingdeskSnapshots.ts:WritingDeskSnapshotsAPI.getIndex",
+            "frontend/src/api/writingdeskSnapshots.ts:WritingDeskSnapshotsAPI.getSnapshot"
+          ],
+          "api_entrypoints": [
+            "backend/app/api/writingdesk_snapshot_api_v1.py:get_snapshot_index",
+            "backend/app/api/writingdesk_snapshot_api_v1.py:get_snapshot"
+          ],
+          "service_entrypoints": [
+            "backend/app/services/prompt_engine/snapshot_index_writer_v1.py:INDEX_RELATIVE_PATH",
+            "backend/app/validators/p4_author_visible_gate_v1.py:apply_p4_author_visible_gates_v1"
+          ],
+          "prompt_entrypoints": [
+            "backend/app/services/writingdesk/prompt_blocks_inspect_v1.py"
+          ]
+        }
+      ],
+      "ui_surfaces": [
+        "backend/app/api/writingdesk_snapshot_api_v1.py",
+        "backend/app/api/routers/openclaw_assistant.py",
+        "frontend/src/api/writingdeskSnapshots.ts",
+        "frontend/src/api/openclawAssistant.ts",
+        "frontend/src/stores/novel.ts",
+        "frontend/src/views/WritingDesk.vue",
+        "frontend/src/components/writing-desk/WDOpenClawAssistantPanel.vue"
+      ],
+      "tests": [
+        "backend/tests/writingdesk/test_minimal_view_v1.py",
+        "backend/tests/writingdesk/test_consume_snapshot_v1.py",
+        "backend/tests/writingdesk/test_consume_snapshot_api_v1.py",
+        "backend/tests/writingdesk/test_prompt_blocks_inspect_v1.py",
+        "backend/tests/writingdesk/test_snapshot_viewmodel_v1.py",
+        "backend/tests/writingdesk/test_e2e_smoke_v1.py",
+        "backend/tests/services/test_openclaw_assistant_service_v1.py",
+        "backend/tests/api/test_openclaw_assistant_api_v1.py",
+        "backend/tests/openclaw/test_assistant_gateway_api_v1.py"
+      ],
+      "upstream_modules": [
+        "ns.story_engine",
+        "ns.prompt_engine"
+      ],
+      "downstream_modules": [],
+      "known_gaps": []
+    }
+  ],
+  "global_gaps": [
+    "GitNexus MCP inside the current Codex session still reports zero indexed repos; CLI-verified runtime-core mirror is the current authoritative architecture index.",
+    "GitNexus impact output remains sparse for some symbols and should not yet be treated as architecture-grade blast-radius proof.",
+    "docs/module_maps/* remain useful inputs, but are not yet superseded by a canonical machine-readable registry in the main repo."
+  ]
+}

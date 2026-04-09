@@ -1,0 +1,337 @@
+{
+  "schema": "ns_taskmap_v2",
+  "version": "2.0.0",
+  "project": "Novel System x OpenClaw x Codex",
+  "updated_at": "2026-03-01T00:00:00Z",
+  "owners": {
+    "executive": "ceo",
+    "runner": "operator",
+    "review": "reviewer",
+    "platform": "ops"
+  },
+  "system_topology": {
+    "mac_a_factory": {
+      "host": "yezihaodeMacBook-Pro.local",
+      "role": "execution",
+      "primary_repo": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced",
+      "runner_repo": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced-runner"
+    },
+    "mac_b_plane": {
+      "host": "DylansdeMacBook-Air.local",
+      "role": "governance",
+      "job_dir": "/Users/dylanyeh/oc_jobs",
+      "plane_outbox": "/Users/dylanyeh/plane_import/handoff_outbox"
+    }
+  },
+  "execution_contract": {
+    "dispatch_script": "/Users/dylanyeh/bin/oc_dispatch_codex_job_v4.sh",
+    "required_taskcard_fields": [
+      "TaskCard",
+      "ALLOW_FILES",
+      "A|Goal",
+      "B|Constraints",
+      "C|Plan",
+      "D|Deliverables"
+    ],
+    "required_evidence": [
+      "dispatch stdout",
+      "ok log path",
+      "sha256 packet"
+    ]
+  },
+  "state_machine": {
+    "initial_state": "BACKLOG",
+    "terminal_states": [
+      "DONE",
+      "CANCELLED"
+    ],
+    "states": [
+      {
+        "name": "BACKLOG",
+        "description": "Candidate task, not yet auto-runnable"
+      },
+      {
+        "name": "READY",
+        "description": "Has acceptance criteria, ALLOW_FILES, and owner"
+      },
+      {
+        "name": "DISPATCHED",
+        "description": "TaskCard pushed to MAC_A and execution started"
+      },
+      {
+        "name": "VERIFYING",
+        "description": "Guards/tests/evidence validation running"
+      },
+      {
+        "name": "BLOCKED",
+        "description": "Awaiting dependency, credentials, or manual decision"
+      },
+      {
+        "name": "DONE",
+        "description": "Acceptance criteria met and Plane synced"
+      },
+      {
+        "name": "CANCELLED",
+        "description": "Task intentionally dropped by governance decision"
+      }
+    ],
+    "transitions": [
+      "BACKLOG -> READY",
+      "READY -> DISPATCHED",
+      "DISPATCHED -> VERIFYING",
+      "VERIFYING -> DONE",
+      "VERIFYING -> BLOCKED",
+      "BLOCKED -> READY",
+      "READY -> CANCELLED",
+      "BLOCKED -> CANCELLED"
+    ]
+  },
+  "automation_loop": {
+    "mode": "operator_only_autonomous",
+    "selection_order": [
+      "priority ascending",
+      "dependency satisfied first",
+      "oldest ready_at first"
+    ],
+    "eligibility_rules": [
+      "state must be READY",
+      "auto_run must be true",
+      "dependencies all DONE",
+      "allow_files must be non-empty"
+    ],
+    "dispatch_steps": [
+      "render taskcard",
+      "preflight target exists",
+      "preflight repo clean",
+      "run codex job on MAC_A",
+      "reviewer guard no untracked",
+      "reviewer guard allowlist only",
+      "emit evidence packet",
+      "sync status to Plane"
+    ],
+    "retry_policy": {
+      "max_attempts": 3,
+      "backoff_seconds": [
+        60,
+        300,
+        900
+      ],
+      "on_exhausted": "move_to_BLOCKED_and_emit_failure_packet"
+    }
+  },
+  "plane_sync": {
+    "enabled": true,
+    "source_of_truth": "taskmap_local_json",
+    "writeback_tool": "/Users/dylanyeh/mswea_runner_surface/plane_tools/plane_import_taskmap_v1.py",
+    "status_mapping": {
+      "BACKLOG": "Idea / Input",
+      "READY": "Todo",
+      "DISPATCHED": "In Progress",
+      "VERIFYING": "In Review",
+      "BLOCKED": "Blocked",
+      "DONE": "Done",
+      "CANCELLED": "Canceled"
+    },
+    "idempotency_key": "task_id"
+  },
+  "epics": [
+    {
+      "id": "EP-00",
+      "title": "Execution Backbone",
+      "status": "DONE",
+      "tasks": [
+        {
+          "id": "T-0001",
+          "title": "MAC_B Gateway + MAC_A Node connectivity",
+          "state": "DONE",
+          "priority": "P0",
+          "auto_run": false,
+          "owner_agent": "ops",
+          "dependencies": []
+        },
+        {
+          "id": "T-0002",
+          "title": "Codex invoke safe path normalization",
+          "state": "DONE",
+          "priority": "P0",
+          "auto_run": false,
+          "owner_agent": "operator",
+          "dependencies": []
+        }
+      ]
+    },
+    {
+      "id": "EP-01",
+      "title": "Governed Dispatch Pipeline",
+      "status": "IN_PROGRESS",
+      "tasks": [
+        {
+          "id": "T-0101",
+          "title": "Dispatch v4.3 productized with evidence fallback",
+          "state": "READY",
+          "priority": "P0",
+          "auto_run": true,
+          "owner_agent": "operator",
+          "dependencies": [
+            "T-0001",
+            "T-0002"
+          ],
+          "allow_files": [
+            "docs/prd/openclaw/PRD_v1.md",
+            "docs/taskmaps/taskmap_openclaw_novel_system_v1.json",
+            "docs/taskmaps/taskmap_openclaw_novel_system_v2.json",
+            "docs/taskmaps/taskmap_openclaw_novel_system_v2.md"
+          ]
+        },
+        {
+          "id": "T-0102",
+          "title": "Reviewer guard strictness validation",
+          "state": "READY",
+          "priority": "P0",
+          "auto_run": true,
+          "owner_agent": "reviewer",
+          "dependencies": [
+            "T-0101"
+          ],
+          "allow_files": [
+            "bin/oc_dispatch_codex_job_v4.sh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EP-02",
+      "title": "Plane Closed Loop",
+      "status": "PLANNED",
+      "tasks": [
+        {
+          "id": "T-0201",
+          "title": "Plane endpoint contract and auth lock",
+          "state": "READY",
+          "priority": "P0",
+          "auto_run": true,
+          "owner_agent": "ops",
+          "dependencies": [
+            "T-0102"
+          ],
+          "allow_files": [
+            "mswea_runner_surface/plane_tools/plane_import_taskmap_v1.py",
+            "plane_import/*.json"
+          ]
+        },
+        {
+          "id": "T-0202",
+          "title": "Auto pull READY tasks from Plane to local queue",
+          "state": "BACKLOG",
+          "priority": "P1",
+          "auto_run": true,
+          "owner_agent": "operator",
+          "dependencies": [
+            "T-0201"
+          ],
+          "allow_files": [
+            "plane_import/**/*.json",
+            "bin/*.sh"
+          ]
+        },
+        {
+          "id": "T-0203",
+          "title": "Queue runner: dispatch -> verify -> writeback",
+          "state": "BACKLOG",
+          "priority": "P1",
+          "auto_run": true,
+          "owner_agent": "operator",
+          "dependencies": [
+            "T-0202"
+          ],
+          "allow_files": [
+            "bin/*.sh",
+            "oc_jobs/**/*",
+            "plane_import/handoff_outbox/*.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EP-03",
+      "title": "Novel Knowledge Ingest",
+      "status": "PLANNED",
+      "tasks": [
+        {
+          "id": "T-0301",
+          "title": "Define MAC_A inbox/outbox contract",
+          "state": "BACKLOG",
+          "priority": "P2",
+          "auto_run": false,
+          "owner_agent": "ops",
+          "dependencies": [
+            "T-0203"
+          ]
+        },
+        {
+          "id": "T-0302",
+          "title": "Best-effort media/article extraction",
+          "state": "BACKLOG",
+          "priority": "P2",
+          "auto_run": false,
+          "owner_agent": "operator",
+          "dependencies": [
+            "T-0301"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EP-04",
+      "title": "Autonomous Iteration Governance",
+      "status": "PLANNED",
+      "tasks": [
+        {
+          "id": "T-0401",
+          "title": "TaskCard auto-issuer for READY tasks",
+          "state": "BACKLOG",
+          "priority": "P0",
+          "auto_run": true,
+          "owner_agent": "operator",
+          "dependencies": [
+            "T-0203"
+          ],
+          "allow_files": [
+            "oc_jobs/*.taskcard.md",
+            "bin/*.sh"
+          ]
+        },
+        {
+          "id": "T-0402",
+          "title": "Post-run validator gates (test/lint/contract)",
+          "state": "BACKLOG",
+          "priority": "P0",
+          "auto_run": true,
+          "owner_agent": "reviewer",
+          "dependencies": [
+            "T-0401"
+          ],
+          "allow_files": [
+            "scripts/guards/*.sh",
+            "docs/contract/**/*.md"
+          ]
+        },
+        {
+          "id": "T-0403",
+          "title": "Continuous loop scheduler with pause switch",
+          "state": "BACKLOG",
+          "priority": "P0",
+          "auto_run": true,
+          "owner_agent": "ops",
+          "dependencies": [
+            "T-0402"
+          ],
+          "allow_files": [
+            ".codex/automations/**",
+            "bin/*.sh"
+          ]
+        }
+      ]
+    }
+  ]
+}

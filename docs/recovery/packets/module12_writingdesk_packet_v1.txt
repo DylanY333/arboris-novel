@@ -1,0 +1,29 @@
+1:# 🧱 External Memory Reconciliation — Module 12 (WritingDesk) v1
+20:# 🧱 Module 12 — WritingDesk Layer（作者工作流 / 頂層 UX）
+32:NS-UX-001    WritingDesk Workspace Spec v1                 (Backlog)
+42:NS-UX-001-Impl WritingDesk Workspace Implementation v1     (Backlog)
+51:# - 定義：在 StoryEngineView / WritingDesk，每個 OutlineNode / Chapter：
+56:NS-UX-002    Scene Workspace Spec v1                       (Backlog)
+63:NS-UX-002-Impl Scene Workspace Implementation v1           (Backlog)
+78:NS-WF-004        Evaluator Preview Flow Spec               (Done)
+79:NS-WF-004-Impl   Evaluator Preview UI/Backend Integration  (Backlog)
+80:NS-UX-003        Assist Panel Spec（Template/RAG/Eval/Revision） (Backlog)
+91:NS-UX-003-Impl   Assist Panel Implementation v1            (Backlog)
+101:NS-SE-006       Story Debug Panel v2                       (Doing)
+104:NS-SE-008-Impl  StoryEngine Debug Glue Implementation      (Backlog)
+107:NS-UX-004       WritingDesk Debug View Spec                (Backlog)
+108:NS-UX-004-Impl  WritingDesk Debug View Implementation      (Backlog)
+111:# 🔑 WritingDesk Layer 優先建議順序（v5）
+115:1. NS-UX-002         Scene Workspace Spec v1
+116:2. NS-UX-002-Impl    Scene Workspace Implementation v1
+117:3. NS-UX-003         Assist Panel Spec
+118:4. NS-UX-003-Impl    Assist Panel Implementation v1
+119:5. NS-WF-004-Impl    Evaluator Preview UI/Backend Integration
+122:6. NS-UX-001         WritingDesk Workspace Spec v1
+123:7. NS-UX-001-Impl    Workspace Implementation v1
+127:9. NS-UX-004         WritingDesk Debug View Spec
+128:10. NS-UX-004-Impl   WritingDesk Debug View Implementation
+130:# 完成上述，WritingDesk Layer 將具備：
+161:### Recent commits (WritingDesk/Workflow/StoryEngine keywords)
+175:### Recent commits (WritingDesk/Workflow/StoryEngine keywords)
+177:1:938520d (HEAD -> main) docs(module_maps): add Module 12 WritingDesk reconciliation v1 + snapshot appender

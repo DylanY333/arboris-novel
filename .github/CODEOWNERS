@@ -1,0 +1,5 @@
+# Governance-facing ownership baseline
+/.github/workflows/* @DylanY333
+/AGENTS.md @DylanY333
+/code_review.md @DylanY333
+/docs/tech-debt-tracker.md @DylanY333

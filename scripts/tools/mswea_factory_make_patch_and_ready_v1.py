@@ -10,6 +10,10 @@ from pathlib import Path
 from typing import Iterable, List, Optional
 
 
+def _default_git_station_root() -> str:
+    return str(Path.home() / "Dev" / "GitStation" / "arboris-novel-gitstation")
+
+
 def _ensure_factory_root(factory_root: str) -> Optional[Path]:
     if not factory_root or factory_root.strip() == "" or factory_root.strip() == "/":
         return None
@@ -63,7 +67,10 @@ def parse_args(argv: Optional[Iterable[str]] = None) -> argparse.Namespace:
     parser.add_argument("--factory-root", required=True)
     parser.add_argument("--commit-message", required=True)
     parser.add_argument("--repo", default="arboris-novel-v1.1.0-enhanced")
-    parser.add_argument("--git-station-root", default="/Users/dylanyeh/Dev/GitStation/arboris-novel-gitstation")
+    parser.add_argument(
+        "--git-station-root",
+        default=os.environ.get("GIT_STATION_ROOT", _default_git_station_root()),
+    )
     parser.add_argument("--source-branch", default="task/next")
     parser.add_argument("--merge-chain", default="ci/finalized,main")
     parser.add_argument("--tag-name")

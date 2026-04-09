@@ -1,0 +1,23 @@
+23:NS-SYS-900         Multi-Chat Protocol v1                       (Done)
+29:NS-SYS-900-v2      Multi-Chat Protocol v2                       (Backlog)
+49:NS-SYS-910         Task Artifact Schema Spec v1                 (Backlog)
+60:NS-SYS-910-Tool    Task Artifact Auto-Parser Tool               (Backlog / Optional)
+70:# - DBQA（NS-QA-DB-001-C）已建立跨 DB 的 CI Matrix
+74:NS-SYS-911         Task-to-CI Mapping Spec v1                  (Backlog)
+76:#     NS-RAG-* → pytest backend/tests/test_rag_*
+77:#     NS-SE-* → pytest backend/tests/story_engine/*
+78:#     NS-QA-DB-* → run dbqa.yml
+79:#     NS-PE-* → run prompt tests
+83:NS-SYS-911-Impl    Task-to-CI Mapping Engine                   (Backlog)
+94:# - System Soul Spec（NS-SYS-905 equivalent）
+100:NS-SYS-920         System Soul & Roadmap Consistency Checker Spec  (Backlog)
+108:NS-SYS-920-Impl    Consistency Checker CLI Tool                 (Backlog / Optional)
+126:1. NS-SYS-910      Task Artifact Schema Spec v1
+127:2. NS-SYS-911      Task-to-CI Mapping Spec v1
+130:3. NS-SYS-920      System Soul & Roadmap Consistency Checker Spec
+133:4. NS-SYS-900-v2   Multi-Chat Protocol v2（加入你現有的 Reviewer/PM Flow）
+134:5. NS-SYS-910-Tool Task Artifact Auto-Parser Tool
+135:6. NS-SYS-911-Impl CI Mapping Engine
+136:7. NS-SYS-920-Impl Soul Consistency Checker CLI
+148:### Tags (NS-SYS related)
+198:### Tags (NS-SYS related)

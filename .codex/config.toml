@@ -1,0 +1,10 @@
+# Project-level Codex config for the canonical Novel System product lane
+# This repo is the only product-truth development root for Novel System.
+
+model = "gpt-5.4"
+model_reasoning_effort = "xhigh"
+review_model = "gpt-5.4"
+web_search = "cached"
+
+# Ensure auth is readable in non-interactive contexts by using file store.
+cli_auth_credentials_store = "file"

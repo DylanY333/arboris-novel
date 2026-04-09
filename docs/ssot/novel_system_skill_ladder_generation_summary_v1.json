@@ -1,0 +1,38 @@
+{
+  "schema": "novel_system_skill_ladder_generation_summary_v1",
+  "generated_at_utc": "2026-03-17T13:03:47Z",
+  "change_id": "establish-novel-system-review-skills",
+  "repo_outputs": [
+    "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced-maca-shadow/docs/ssot/novel_system_skill_report_contract_v1.json",
+    "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced-maca-shadow/docs/ssot/novel_system_skill_mode_contract_v1.json",
+    "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced-maca-shadow/docs/ssot/novel_system_skill_catalog_v1.json",
+    "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced-maca-shadow/docs/arch/novel_system_skill_usage_matrix_v1.md",
+    "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced-maca-shadow/openspec/changes/establish-novel-system-review-skills/proposal.md",
+    "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced-maca-shadow/openspec/changes/establish-novel-system-review-skills/design.md",
+    "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced-maca-shadow/openspec/changes/establish-novel-system-review-skills/tasks.md",
+    "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced-maca-shadow/openspec/changes/establish-novel-system-review-skills/specs/skill_ladder/spec.md"
+  ],
+  "skill_count": 12,
+  "skill_ids": [
+    "novel-system-repo-truth-scanner",
+    "novel-system-prompt-reality-checker",
+    "novel-system-docker-truth-auditor",
+    "novel-system-module-reverse-index-fixer",
+    "novel-system-pipeline-link-verifier",
+    "novel-system-taskmap-consistency-checker",
+    "novel-system-legacy-dependency-detector",
+    "novel-system-prompt-usage-tracer",
+    "novel-system-narrative-quality-evaluator",
+    "novel-system-story-pipeline-simulator",
+    "novel-system-context-drift-detector",
+    "novel-system-multi-agent-audit"
+  ],
+  "mainline_truth_refs": [
+    "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced-maca-shadow/docs/arch/novel_system_full_landscape_blueprint_v1.md",
+    "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced-maca-shadow/docs/ssot/novel_system_capability_landscape_v1.json",
+    "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced-maca-shadow/docs/arch/novel_system_architecture_atlas_v1.md",
+    "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced-maca-shadow/docs/ssot/novel_system_module_code_prompt_map_v1.json",
+    "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced-maca-shadow/docs/taskmaps/novel_system_expanded_taskmap_v1.json",
+    "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced-maca-shadow/docs/ssot/novel_system_runtime_docker_truth_v1.json"
+  ]
+}

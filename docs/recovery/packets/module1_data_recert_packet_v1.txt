@@ -1,0 +1,47 @@
+29:NS-RAG-001  EmbeddingService v2                         (Done)
+30:NS-RAG-002  VectorStoreService v2                       (Done)
+31:NS-RAG-003  RagEngineService v2                         (Done)
+32:NS-RAG-004  IngestPipeline v2                           (Done)
+33:NS-RAG-010  Multi-project Partition                     (Done)
+36:NS-RAG-011  Search Debug v2                             (Done)
+37:NS-RAG-012  Trace Debug v3（core schema/engine）        (Ready)
+38:NS-RAG-012-B Search Trace Debug v3（Rank Surface + UI） (Done)
+39:NS-RAG-012-C Ranking Surface Analyzer Spec              (Done)
+40:NS-RAG-012-D Ranking Surface Analyzer Implementation    (Done)
+44:# - NS-RAG-012 仍是 Ready，後續可視需要補上更完整 trace/Explain 行為。
+50:NS-INGEST-001 Novel Decomposition Pipeline Spec v1      (Backlog)
+55:NS-INGEST-002 Novel Decomp Engine v1 Implementation     (Backlog)
+59:NS-INGEST-003 Decomp → RAG Ingest Adapter               (Backlog)
+60:# - 把 NS-INGEST-002 的 JSON 輸出轉成 NS-RAG-004 IngestPipeline v2 可吃的格式
+61:# - 對接 Pattern Layer（NS-RAG-040/043/044）
+63:NS-INGEST-004 Novel Decomp QA Suite v1                  (Backlog)
+72:NS-WB-001   Worldbook Entity v2 Spec                    (Done)
+73:NS-WB-002   Worldbook Patch Flow Spec v2                (Done)
+74:NS-WB-003   Worldbook × RAG Integration Spec            (Done)
+75:NS-WB-004   Worldbook Editor v1 Spec                    (Done)
+77:NS-WB-003-Impl Worldbook × RAG Integration Impl         (Done)
+82:NS-WB-010   World Knowledge Normalization Spec v1       (Backlog)
+86:NS-WB-010-Impl World Knowledge Normalization Engine     (Backlog)
+90:NS-WB-011   Universe Pack Format Spec                   (Backlog)
+93:NS-WB-011-Impl Universe Pack Loader                     (Backlog)
+96:NS-CHAR-005 RAG ingest 角色資訊強化                     (Backlog)
+104:NS-QA-DB-001   DB Config + Init QA Harness v1           (Done)
+105:NS-QA-DB-001-A Smoke Test /api/health                   (Done)
+106:NS-QA-DB-001-B Admin Credential Edge Cases Tests        (Done)
+107:NS-QA-DB-001-C CI Matrix（sqlite-only + mysql-mocked）  (Done)
+108:NS-QA-DB-001-D Full Pipeline Integration Spec           (Done)
+110:NS-QA-DB-002   DB Drift Detector Spec                   (Backlog)
+111:NS-QA-DB-003   Multi-DB Health Matrix Spec             (Backlog)
+116:# 1. NS-INGEST-001  Novel Decomposition Pipeline Spec v1
+117:# 2. NS-INGEST-002  Novel Decomp Engine v1 Impl
+118:# 3. NS-INGEST-003  Decomp→RAG Adapter
+119:# 4. NS-INGEST-004  Decomp QA Suite
+120:# 5. NS-WB-010      World Knowledge Normalization Spec
+121:# 6. NS-WB-010-Impl World Knowledge Normalization Engine
+130:# 1. NS-INGEST-001  Spec
+131:# 2. NS-INGEST-002  Impl
+132:# 3. NS-INGEST-003  Adapter
+133:# 4. NS-INGEST-004  QA Suite
+134:# 5. NS-WB-010      Spec
+135:# 6. NS-WB-010-Impl Impl
+141:Status: PARTIALLY RECONCILED (until tag+guard evidence exists on main)

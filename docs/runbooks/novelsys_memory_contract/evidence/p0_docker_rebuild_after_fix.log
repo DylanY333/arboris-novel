@@ -1,0 +1,82 @@
+MODE=docker_mysql
+COMPOSE_FILE=deploy/docker-compose.yml
+BUILD_MODE=force_rebuild
+#1 [internal] load local bake definitions
+#1 reading from stdin 561B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 3.25kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:20-slim
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/python:3.11-slim
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 1.43kB done
+#5 DONE 0.0s
+
+#6 [frontend-builder 1/7] FROM docker.io/library/node:20-slim@sha256:d8a35d586fad3af7abb6fdb9ba972388395405f4d462da9e4a4ddcde67b5e0fb
+#6 resolve docker.io/library/node:20-slim@sha256:d8a35d586fad3af7abb6fdb9ba972388395405f4d462da9e4a4ddcde67b5e0fb done
+#6 DONE 0.0s
+
+#7 [stage-1  1/16] FROM docker.io/library/python:3.11-slim@sha256:4057d02a202f69bfbfe10f65300519f612eb00fc595b8499f77d3cfe5b1b9fd4
+#7 resolve docker.io/library/python:3.11-slim@sha256:4057d02a202f69bfbfe10f65300519f612eb00fc595b8499f77d3cfe5b1b9fd4 done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 187.48kB 0.1s done
+#8 DONE 0.1s
+
+#9 [frontend-builder 3/7] RUN npm config set registry https://registry.npmjs.org
+#9 CACHED
+
+#10 [frontend-builder 2/7] WORKDIR /frontend
+#10 CACHED
+
+#11 [stage-1  9/16] COPY knowledge_hot_core/ ./knowledge_hot_core/
+#11 CACHED
+
+#12 [stage-1  5/16] RUN pip config set global.index-url https://pypi.org/simple
+#12 CACHED
+
+#13 [stage-1  2/16] RUN sed -i "s/deb.debian.org/deb.debian.org/g" /etc/apt/sources.list.d/debian.sources &&     sed -i "s|security.debian.org/debian-security|security.debian.org/debian-security|g" /etc/apt/sources.list.d/debian.sources
+#13 CACHED
+
+#14 [stage-1  3/16] WORKDIR /app
+#14 CACHED
+
+#15 [stage-1  4/16] RUN apt-get update && apt-get install -y --no-install-recommends     gcc     default-libmysqlclient-dev     pkg-config     nginx     supervisor     curl     && rm -rf /var/lib/apt/lists/*
+#15 CACHED
+
+#16 [stage-1  6/16] COPY backend/requirements.txt .
+#16 CACHED
+
+#17 [stage-1  7/16] RUN pip install --no-cache-dir -r requirements.txt
+#17 CACHED
+
+#18 [stage-1  8/16] COPY backend/ ./
+#18 CACHED
+
+#19 [frontend-builder 4/7] COPY frontend/package*.json ./
+#19 CACHED
+
+#20 [stage-1 10/16] RUN rm -rf /app/storage && mkdir -p /app/storage
+#20 CACHED
+
+#21 [frontend-builder 5/7] RUN npm ci --no-audit --no-fund --fetch-retries=2 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=10000     && test -x node_modules/.bin/run-p     && test -x node_modules/.bin/vite     && test -x node_modules/.bin/vue-tsc
+#21 60.75 npm error Exit handler never called!
+#21 60.75 npm error This is an error with npm itself. Please report this error at:
+#21 60.75 npm error   <https://github.com/npm/cli/issues>
+#21 60.75 npm error A complete log of this run can be found in: /root/.npm/_logs/2026-04-09T09_33_19_035Z-debug-0.log
+#21 ERROR: process "/bin/sh -c npm ci --no-audit --no-fund --fetch-retries=2 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=10000     && test -x node_modules/.bin/run-p     && test -x node_modules/.bin/vite     && test -x node_modules/.bin/vue-tsc" did not complete successfully: exit code: 1
+------
+ > [frontend-builder 5/7] RUN npm ci --no-audit --no-fund --fetch-retries=2 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=10000     && test -x node_modules/.bin/run-p     && test -x node_modules/.bin/vite     && test -x node_modules/.bin/vue-tsc:
+60.75 npm error Exit handler never called!
+60.75 npm error This is an error with npm itself. Please report this error at:
+60.75 npm error   <https://github.com/npm/cli/issues>
+60.75 npm error A complete log of this run can be found in: /root/.npm/_logs/2026-04-09T09_33_19_035Z-debug-0.log
+------

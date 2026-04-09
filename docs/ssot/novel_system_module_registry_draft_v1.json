@@ -1,0 +1,524 @@
+{
+  "schema": "novel_system_module_registry_draft_v1",
+  "version": "1.0.0-draft",
+  "captured_on": "2026-03-15",
+  "source_repo": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced",
+  "notes": [
+    "Phase 0 draft registry; ownership and dependency edges are frozen for navigation, not yet enforced in code.",
+    "Runner-era docs/module_maps are historical inputs and are not standalone SSOT.",
+    "Missing prompt overlay refs are recorded as unresolved runtime references."
+  ],
+  "bounded_contexts": [
+    {
+      "bounded_context": "Data & Knowledge",
+      "purpose": "Own ingest, rag, worldbook, character context, vector retrieval, and normalization flows."
+    },
+    {
+      "bounded_context": "Composition Engine",
+      "purpose": "Own orchestration, story generation, prompt composition, evaluator coupling, and revision logic."
+    },
+    {
+      "bounded_context": "Author Experience",
+      "purpose": "Own WritingDesk, debug views, dashboard-facing author workflows, and OpenClaw assistant surfaces."
+    },
+    {
+      "bounded_context": "Governance & Release Truth",
+      "purpose": "Own registries, review packets, truth reports, rollout boards, cutover inputs, and architecture governance artifacts."
+    },
+    {
+      "bounded_context": "Platform & Runtime",
+      "purpose": "Own llm/provider/auth/token/runtime services and shared operational infrastructure."
+    }
+  ],
+  "modules": [
+    {
+      "module_id": "DK-RAG",
+      "bounded_context": "Data & Knowledge",
+      "purpose": "Own author scene retrieval, material grouping, rag hit shaping, and query planning.",
+      "runtime_paths": [
+        "backend/app/services/rag/asr_validator_v1.py",
+        "backend/app/services/rag/query_planner_service.py",
+        "backend/app/services/rag/material_grouping_service.py",
+        "backend/app/services/rag/orchestrator_trace_builder.py",
+        "backend/app/services/rag/orchestrator_v3_service.py"
+      ],
+      "prompt_assets": [],
+      "contracts": [
+        "openspec/specs/rag/author_scene_request_spec.md",
+        "openspec/specs/rag/material_grouping_spec.md",
+        "openspec/specs/rag/orchestrator_query_planner_spec.md",
+        "openspec/specs/rag/orchestrator_trace_explain_spec.md",
+        "openspec/specs/rag/orchestrator_v3_spec.md"
+      ],
+      "ui_surfaces": [
+        "frontend/src/views/rag/AuthorRagOrchestrator.vue",
+        "frontend/src/views/RAGDebugView.vue",
+        "frontend/src/views/rag/RAGDebugPanelV3.vue"
+      ],
+      "tests": [
+        "backend/tests/services/test_author_orchestrator_v2.py",
+        "backend/tests/services/test_author_orchestrator_v3.py",
+        "backend/tests/services/rag/test_orchestrator_trace_builder.py"
+      ],
+      "owners": [
+        "backend/app/services/rag",
+        "backend/app/api/routers/rag_author.py",
+        "backend/app/api/routers/rag_debug.py",
+        "backend/app/api/routers/rag_engine.py"
+      ],
+      "upstream_modules": [
+        "DK-WORLDBOOK",
+        "DK-CHARACTER",
+        "CE-PROMPT_ENGINE"
+      ],
+      "downstream_modules": [
+        "CE-STORY_ENGINE",
+        "AX-WRITINGDESK"
+      ]
+    },
+    {
+      "module_id": "DK-WORLDBOOK",
+      "bounded_context": "Data & Knowledge",
+      "purpose": "Own world knowledge normalization, universe pack loading, and worldbook consistency.",
+      "runtime_paths": [
+        "backend/app/services/worldbook/world_knowledge_normalizer.py",
+        "backend/app/services/worldbook/universe_pack_loader.py",
+        "backend/app/services/worldbook/worldbook_consistency_checker.py",
+        "backend/app/services/worldbook_service.py"
+      ],
+      "prompt_assets": [
+        "backend/prompts/world_extraction.md"
+      ],
+      "contracts": [
+        "openspec/specs/worldbook/worldbook_entity_v2_spec.md",
+        "openspec/specs/worldbook/worldbook_rag_integration_spec.md",
+        "openspec/specs/system/world_knowledge_normalization_spec.md",
+        "openspec/specs/worldbook/universe_pack_format_spec.md"
+      ],
+      "ui_surfaces": [
+        "frontend/src/views/WorldbookManagerView.vue"
+      ],
+      "tests": [
+        "tests/worldbook"
+      ],
+      "owners": [
+        "backend/app/services/worldbook",
+        "backend/app/api/routers/worldbook.py",
+        "backend/app/api/routers/worldbook_engine.py"
+      ],
+      "upstream_modules": [
+        "PR-LLM_RUNTIME"
+      ],
+      "downstream_modules": [
+        "DK-RAG",
+        "CE-STORY_ENGINE",
+        "AX-WRITINGDESK"
+      ]
+    },
+    {
+      "module_id": "DK-INGEST",
+      "bounded_context": "Data & Knowledge",
+      "purpose": "Own novel decomposition, decomp-to-rag adapter, and ingest pipeline conversion.",
+      "runtime_paths": [
+        "backend/app/services/ingest/novel_decomp_engine.py",
+        "backend/app/services/ingest/decomp_to_rag_adapter.py",
+        "backend/app/services/ingest_pipeline.py",
+        "backend/app/services/chapter_ingest_service.py"
+      ],
+      "prompt_assets": [
+        "backend/prompts/extraction.md",
+        "backend/prompts/character_extraction.md"
+      ],
+      "contracts": [
+        "openspec/specs/system/novel_decomposition_pipeline_spec.md",
+        "openspec/specs/ingest/ingest_engine_pattern_contract_spec.md"
+      ],
+      "ui_surfaces": [
+        "frontend/src/views/NovelImport.vue",
+        "frontend/src/views/RAGIngestionView.vue"
+      ],
+      "tests": [
+        "tests/ingest",
+        "backend/tests/services/ingest/test_decomp_to_rag_adapter.py"
+      ],
+      "owners": [
+        "backend/app/services/ingest",
+        "backend/app/services/ingest_pipeline.py",
+        "backend/app/api/routers/import_and_extraction.py"
+      ],
+      "upstream_modules": [
+        "PR-LLM_RUNTIME"
+      ],
+      "downstream_modules": [
+        "DK-RAG",
+        "DK-WORLDBOOK"
+      ]
+    },
+    {
+      "module_id": "CE-ORCHESTRATOR",
+      "bounded_context": "Composition Engine",
+      "purpose": "Own scene-intent orchestration and material package assembly for StoryEngine.",
+      "runtime_paths": [
+        "backend/app/services/orchestrator_service.py",
+        "backend/app/services/rag/orchestrator_v3_service.py",
+        "backend/app/services/rag/orchestrator_trace_builder.py"
+      ],
+      "prompt_assets": [],
+      "contracts": [
+        "openspec/specs/rag/orchestrator_v3_spec.md",
+        "openspec/specs/rag/orchestrator_query_planner_spec.md",
+        "openspec/specs/workflow/author_scenario_flow_spec.md"
+      ],
+      "ui_surfaces": [
+        "frontend/src/views/rag/AuthorRagOrchestrator.vue"
+      ],
+      "tests": [
+        "backend/tests/test_orchestrator_service.py",
+        "backend/tests/services/test_author_orchestrator_v3.py"
+      ],
+      "owners": [
+        "backend/app/services/orchestrator_service.py",
+        "backend/app/api/routers/orchestrator.py",
+        "backend/app/api/routers/rag_author.py"
+      ],
+      "upstream_modules": [
+        "DK-RAG",
+        "DK-WORLDBOOK"
+      ],
+      "downstream_modules": [
+        "CE-STORY_ENGINE",
+        "CE-PROMPT_ENGINE"
+      ]
+    },
+    {
+      "module_id": "CE-STORY_ENGINE",
+      "bounded_context": "Composition Engine",
+      "purpose": "Own StoryEngine payload assembly, merged context, prompt orchestration handoff, and auto-rag execution.",
+      "runtime_paths": [
+        "backend/app/services/story_engine/payload_builder.py",
+        "backend/app/services/story_engine/context_merge_service.py",
+        "backend/app/services/story_engine/prompt_orchestrator.py",
+        "backend/app/services/story_engine/story_auto_rag_service.py",
+        "backend/app/services/story_engine/context_inspector_service.py",
+        "backend/app/services/story_engine/story_debug_glue.py",
+        "backend/app/services/story_engine_service.py"
+      ],
+      "prompt_assets": [
+        "backend/prompts/writing.md",
+        "backend/prompts/evaluation.md"
+      ],
+      "contracts": [
+        "openspec/specs/story_engine/storyengine_glue_spec.md",
+        "openspec/specs/story_engine/payload_versioning_spec.md",
+        "openspec/specs/story_engine/payload_caching_reuse_spec.md",
+        "openspec/specs/workflow/evaluator_preview_spec.md"
+      ],
+      "ui_surfaces": [
+        "frontend/src/views/StoryEngineView.vue",
+        "frontend/src/views/story/ContextInspectorView.vue",
+        "frontend/src/views/storyEngine/StoryDebugView.vue"
+      ],
+      "tests": [
+        "backend/tests/story_engine",
+        "backend/tests/services/story_engine/test_prompt_orchestrator.py"
+      ],
+      "owners": [
+        "backend/app/services/story_engine",
+        "backend/app/api/routers/story_engine.py",
+        "backend/app/api/routers/story_debug.py"
+      ],
+      "upstream_modules": [
+        "CE-ORCHESTRATOR",
+        "DK-WORLDBOOK",
+        "DK-RAG",
+        "CE-EVALUATOR"
+      ],
+      "downstream_modules": [
+        "AX-WRITINGDESK",
+        "GRT-RELEASE_TRUTH"
+      ]
+    },
+    {
+      "module_id": "CE-PROMPT_ENGINE",
+      "bounded_context": "Composition Engine",
+      "purpose": "Own prompt family orchestration, prompt loop helpers, and prompt block rendering logic.",
+      "runtime_paths": [
+        "backend/app/services/prompt_engine/full_loop_v1.py",
+        "backend/app/services/prompt_engine/prompt_orchestrator_hotcore_v1.py",
+        "backend/app/services/prompt_engine/e2e_full_loop_v1.py",
+        "backend/app/services/prompt_engine/e2e_render_snapshot_v1.py",
+        "backend/app/services/prompt_engine_service.py"
+      ],
+      "prompt_assets": [
+        "backend/prompts/concept.md",
+        "backend/prompts/screenwriting.md",
+        "backend/prompts/outline.md",
+        "backend/prompts/writing.md",
+        "backend/prompts/evaluation.md",
+        "backend/prompts/extraction.md"
+      ],
+      "contracts": [
+        "openspec/specs/prompt_engine/prompt_orchestration_spec.md",
+        "openspec/specs/system/writing_knowledge_library_spec.md"
+      ],
+      "ui_surfaces": [
+        "frontend/src/views/PromptLibraryView.vue"
+      ],
+      "tests": [
+        "backend/tests/services/story_engine/test_prompt_orchestrator.py",
+        "scripts/ci/test_task_to_ci_resolver_v1.py"
+      ],
+      "owners": [
+        "backend/app/services/prompt_engine",
+        "backend/app/api/routers/prompt_engine.py",
+        "frontend/src/api/admin.ts"
+      ],
+      "upstream_modules": [
+        "CE-ORCHESTRATOR",
+        "DK-WORLDBOOK"
+      ],
+      "downstream_modules": [
+        "CE-STORY_ENGINE",
+        "AX-WRITINGDESK",
+        "GRT-TASK_REGISTRY"
+      ],
+      "gaps": [
+        "task_registry/novel_engine_registry_v1.json references prompt_overlays/*.json that are not present in the canonical repo baseline."
+      ]
+    },
+    {
+      "module_id": "CE-EVALUATOR",
+      "bounded_context": "Composition Engine",
+      "purpose": "Own scene and revision evaluation signals consumed by StoryEngine and author UX.",
+      "runtime_paths": [
+        "backend/app/services/evaluation_service.py",
+        "backend/app/services/scene_evaluator_service.py",
+        "backend/app/services/evaluator/scene_evaluator_v1.py",
+        "backend/app/services/evaluator/scene_quality_predictor_v1.py",
+        "backend/app/services/evaluator/rag_setting_evaluator_v1.py"
+      ],
+      "prompt_assets": [
+        "backend/prompts/evaluation.md"
+      ],
+      "contracts": [
+        "openspec/specs/eval/evaluator_v1_spec.md",
+        "openspec/specs/eval/scene_evaluator_spec.md",
+        "openspec/specs/eval/revision_advisor_spec.md"
+      ],
+      "ui_surfaces": [
+        "frontend/src/components/EvaluatorPreviewPanel.vue",
+        "frontend/src/components/writing-desk/WDEvaluationDetailModal.vue",
+        "frontend/src/views/WritingReportView.vue"
+      ],
+      "tests": [
+        "backend/tests/services",
+        "backend/tests/test_ns_rollout_15k_qa_v1.py"
+      ],
+      "owners": [
+        "backend/app/services/evaluator",
+        "backend/app/services/evaluation_service.py"
+      ],
+      "upstream_modules": [
+        "CE-STORY_ENGINE",
+        "CE-ORCHESTRATOR"
+      ],
+      "downstream_modules": [
+        "AX-WRITINGDESK",
+        "GRT-RELEASE_TRUTH"
+      ]
+    },
+    {
+      "module_id": "AX-WRITINGDESK",
+      "bounded_context": "Author Experience",
+      "purpose": "Own the author workspace, scenario flow, chapter workspace, and entry routes into generation and evaluation.",
+      "runtime_paths": [
+        "frontend/src/views/WritingDesk.vue",
+        "frontend/src/components/writing-desk/WDWorkspace.vue",
+        "frontend/src/components/writing-desk/WDSidebar.vue",
+        "frontend/src/components/writing-desk/WDHeader.vue",
+        "frontend/src/api/storyEngine.ts",
+        "frontend/src/api/orchestrator.ts",
+        "frontend/src/api/story.ts"
+      ],
+      "prompt_assets": [],
+      "contracts": [
+        "docs/module_maps/module12_writingdesk_reconciliation_v1.md",
+        "openspec/specs/workflow/author_scenario_flow_spec.md",
+        "openspec/specs/workflow/evaluator_preview_spec.md"
+      ],
+      "ui_surfaces": [
+        "frontend/src/views/WritingDesk.vue",
+        "frontend/src/views/NovelWorkspace.vue",
+        "frontend/src/views/WorkspaceEntry.vue"
+      ],
+      "tests": [
+        "frontend/tests/unit/dashboardJourneyControl.spec.ts"
+      ],
+      "owners": [
+        "frontend/src/views/WritingDesk.vue",
+        "frontend/src/components/writing-desk",
+        "backend/app/api/writingdesk_snapshot_api_v1.py"
+      ],
+      "upstream_modules": [
+        "CE-ORCHESTRATOR",
+        "CE-STORY_ENGINE",
+        "CE-EVALUATOR"
+      ],
+      "downstream_modules": [
+        "AX-OPENCLAW",
+        "GRT-RELEASE_TRUTH"
+      ]
+    },
+    {
+      "module_id": "AX-OPENCLAW",
+      "bounded_context": "Author Experience",
+      "purpose": "Own OpenClaw/Lisa assistant surfaces exposed inside author workflows and main dashboard.",
+      "runtime_paths": [
+        "backend/app/services/openclaw_assistant_service.py",
+        "backend/app/api/routers/openclaw_assistant.py",
+        "frontend/src/api/openclawAssistant.ts",
+        "frontend/src/components/writing-desk/WDOpenClawAssistantPanel.vue",
+        "frontend/src/views/MainDashboardView.vue"
+      ],
+      "prompt_assets": [
+        "artifacts/qa/openclaw_prompt_governance_v2/openclaw_prompt_governance_review_packet_v2.json"
+      ],
+      "contracts": [
+        "docs/contract/openclaw_assistant_request_v1.json",
+        "docs/contract/openclaw_assistant_response_v1.json",
+        "artifacts/qa/openclaw_prompt_governance_v2/openclaw_prompt_governance_review_packet_v2.json"
+      ],
+      "ui_surfaces": [
+        "frontend/src/components/writing-desk/WDOpenClawAssistantPanel.vue",
+        "frontend/src/views/MainDashboardView.vue"
+      ],
+      "tests": [
+        "backend/tests/services/test_openclaw_assistant_service_v1.py",
+        "frontend/tests/unit/openclawAssistantPanel.spec.ts"
+      ],
+      "owners": [
+        "backend/app/services/openclaw_assistant_service.py",
+        "backend/app/api/routers/openclaw_assistant.py",
+        "frontend/src/components/writing-desk/WDOpenClawAssistantPanel.vue"
+      ],
+      "upstream_modules": [
+        "AX-WRITINGDESK",
+        "CE-PROMPT_ENGINE",
+        "GRT-RELEASE_TRUTH"
+      ],
+      "downstream_modules": [
+        "GRT-RELEASE_TRUTH"
+      ]
+    },
+    {
+      "module_id": "GRT-TASK_REGISTRY",
+      "bounded_context": "Governance & Release Truth",
+      "purpose": "Own engine and voice registries, overall task maps, and task-to-runtime contract declarations.",
+      "runtime_paths": [
+        "task_registry/novel_engine_registry_v1.json",
+        "task_registry/voice_registry_v1.json",
+        "task_registry/overall_task_map_v2.json",
+        "task_registry/task_map_v1.json",
+        "task_registry/tasks_index.json"
+      ],
+      "prompt_assets": [
+        "task_registry/novel_engine_registry_v1.json"
+      ],
+      "contracts": [
+        "docs/contract/novel_engine_registry_v1.md",
+        "docs/contract/voice_registry_v1.md"
+      ],
+      "ui_surfaces": [],
+      "tests": [
+        "backend/tests/test_vnext_engine_registry_v1.py"
+      ],
+      "owners": [
+        "task_registry"
+      ],
+      "upstream_modules": [],
+      "downstream_modules": [
+        "CE-PROMPT_ENGINE",
+        "CE-STORY_ENGINE",
+        "GRT-RELEASE_TRUTH"
+      ]
+    },
+    {
+      "module_id": "GRT-RELEASE_TRUTH",
+      "bounded_context": "Governance & Release Truth",
+      "purpose": "Own external review packets, truth reports, rollout/cutover packets, and narrative UX truth artifacts.",
+      "runtime_paths": [
+        "artifacts/e2e_longform_mission_v5",
+        "artifacts/e2e_longform_mission_v5_corrective_rollout_v2",
+        "artifacts/qa/narrative_ux_corrective_rollout_v1",
+        "artifacts/qa/openclaw_prompt_governance_v2"
+      ],
+      "prompt_assets": [
+        "artifacts/e2e_longform_mission_v5/prompts/all_prompts_used_manifest_v1.json",
+        "artifacts/qa/openclaw_prompt_governance_v2/openclaw_prompt_governance_review_packet_v2.json"
+      ],
+      "contracts": [
+        "docs/arch/ns_combined_corrective_wave_v2.md",
+        "docs/qa/ns_combined_corrective_wave_v2_test_matrix.md"
+      ],
+      "ui_surfaces": [
+        "artifacts/qa/full_ui_allbuttons_v1/ui_human_packet_v5.json",
+        "artifacts/qa/openclaw_lisa_allbuttons_v1/ui_human_packet_v5.json"
+      ],
+      "tests": [
+        "backend/tests/test_chatgpt_review_packet_v1.py",
+        "backend/tests/test_openclaw_prompt_governance_v2.py"
+      ],
+      "owners": [
+        "artifacts/e2e_longform_mission_v5",
+        "artifacts/e2e_longform_mission_v5_corrective_rollout_v2",
+        "artifacts/qa"
+      ],
+      "upstream_modules": [
+        "GRT-TASK_REGISTRY",
+        "AX-OPENCLAW",
+        "CE-STORY_ENGINE",
+        "CE-EVALUATOR"
+      ],
+      "downstream_modules": []
+    },
+    {
+      "module_id": "PR-LLM_RUNTIME",
+      "bounded_context": "Platform & Runtime",
+      "purpose": "Own provider configuration, llm runtime, token metering, and system-level platform services.",
+      "runtime_paths": [
+        "backend/app/services/llm_service.py",
+        "backend/app/services/llm_config_service.py",
+        "backend/app/services/model_council_service.py",
+        "backend/app/services/token_meter_service.py",
+        "backend/app/api/routers/llm_config.py",
+        "backend/app/api/routers/token_meter.py",
+        "backend/app/api/routers/council.py"
+      ],
+      "prompt_assets": [],
+      "contracts": [
+        "backend/app/schemas/llm_config.py",
+        "backend/app/schemas/token_meter.py"
+      ],
+      "ui_surfaces": [
+        "frontend/src/views/TokenDashboard.vue",
+        "frontend/src/views/CouncilPanel.vue",
+        "frontend/src/components/LLMSettings.vue"
+      ],
+      "tests": [
+        "backend/tests"
+      ],
+      "owners": [
+        "backend/app/services/llm_service.py",
+        "backend/app/services/token_meter_service.py",
+        "backend/app/services/model_council_service.py"
+      ],
+      "upstream_modules": [],
+      "downstream_modules": [
+        "DK-INGEST",
+        "DK-WORLDBOOK",
+        "CE-PROMPT_ENGINE",
+        "CE-STORY_ENGINE"
+      ]
+    }
+  ]
+}

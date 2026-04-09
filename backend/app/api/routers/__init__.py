@@ -4,6 +4,7 @@ from . import (
     admin,
     auth,
     batch_jobs,
+    dbqa,
     chat_assistant,
     creative,
     council,
@@ -35,6 +36,7 @@ from . import (
     characters,
     character,
     story_debug,
+    openclaw_assistant,
 )
 
 api_router = APIRouter()
@@ -51,6 +53,7 @@ api_router.include_router(story_graph.router)
 api_router.include_router(import_and_extraction.router)
 api_router.include_router(materials.router)
 api_router.include_router(batch_jobs.router)
+api_router.include_router(dbqa.router)
 api_router.include_router(token_meter.router)
 api_router.include_router(chat_assistant.router)
 api_router.include_router(council.router)
@@ -73,3 +76,4 @@ api_router.include_router(character_citaf.router)
 api_router.include_router(characters.router)
 api_router.include_router(character.router)
 api_router.include_router(story_debug.router)
+api_router.include_router(openclaw_assistant.router)

@@ -1,0 +1,37 @@
+30:NS-CHAR-001   CharacterProfile v2                         (Done)
+34:NS-CHAR-006   角色故事訊號（protagonist/antagonist flags） (Done)
+39:NS-CHAR-010   Character Profile Versioning/Merge Spec     (Backlog)
+41:# - 與 Worldbook Entity v2（NS-WB-001）對齊（歷史人物 / NPC）
+48:NS-CHAR-002   CITAF Analyzer v2                          (Done)
+52:NS-CHAR-007   Character Patch Flow Glue（CITAF→SE）      (Spec Done)
+54:# - 對 StoryEngine Glue（NS-SYS-903）提供角色維度的 glue 規範
+56:# CITAF → Template Mapping（新 Spec）
+57:NS-CHAR-008   CITAF → Template Mapping Spec              (Backlog)
+61:# CITAF → Evaluator Signals（新 Spec）
+62:NS-CHAR-009   CITAF → Evaluator Signal Mapping Spec      (Backlog)
+71:NS-CHAR-003   Character Patch Flow v2 Implementation     (Doing)
+75:NS-CHAR-007   Character Patch → StoryEngine Glue          (Spec Done / Impl TBD)
+79:NS-CHAR-005   RAG ingest 角色資訊加強                     (Backlog)
+84:NS-WB-002     Worldbook Patch Flow Spec                  (Done)
+92:NS-CHAR-004       Character Center UI Fixes Spec          (Done)
+96:NS-CHAR-004-Impl  Character Center UI Fixes Implementation (Backlog)
+97:# - 實作 Spec 定義的修正（前端為主）
+101:NS-CHAR-D01       Character Debug View Spec               (Backlog / Optional)
+110:CS-001      Character Squad Schema Spec                   (Backlog)
+118:CS-002      Squad Builder Spec                            (Backlog)
+122:#   - Character arcs（NS-CHAR-003）
+127:CS-003      Squad → Orchestrator Integration Spec         (Backlog)
+131:# - 接到 NS-RAG-017 / NS-RAG-018 / NS-RAG-015-Impl
+134:CS-004      Squad → StoryEngine Glue Spec                 (Backlog)
+140:CS-005      Squad Evaluator Spec                          (Backlog)
+147:CS-006      Squad Debug View Spec                         (Backlog)
+155:CS-007      Squad Memory Builder Spec                     (Backlog / Optional)
+165:1. NS-CHAR-003       Character Patch Flow v2 Implementation
+166:2. NS-CHAR-005       RAG ingest 角色資訊加強（同步 Patch → RAG metadata）
+167:3. （與 StoryEngine Layer 協同）實作 NS-CHAR-007 Glue → payload_v3.character_context 更新
+170:4. NS-CHAR-008       CITAF → Template Mapping Spec
+171:5. NS-CHAR-009       CITAF → Evaluator Signals Spec
+174:6. NS-CHAR-004-Impl  Character Center UI Fixes Implementation
+175:7. CS-001            Squad Schema Spec
+176:8. CS-002            Squad Builder Spec
+186:Status: PARTIALLY RECONCILED (until tag+guard evidence exists on main)

@@ -10,10 +10,23 @@ export interface WorldbookEntity {
   tags?: string[] | null
 }
 
+export interface WorldbookEntityContextSnippet {
+  text: string
+}
+
+export interface WorldbookEntityContextProvenance {
+  strategy: 'unavailable' | 'entity_linked' | 'hint_fallback' | 'no_match' | 'error'
+  worldbook_filters_applied: boolean
+  worldbook_hints_applied: boolean
+  fallback_used: boolean
+  snippet_count: number
+}
+
 export interface WorldbookEntityContext {
   entity: WorldbookEntity | null
-  recent_notes: any[]
-  related_rag_snippets: any[]
+  recent_notes: string[]
+  related_rag_snippets: WorldbookEntityContextSnippet[]
+  retrieval_provenance: WorldbookEntityContextProvenance | null
 }
 
 export const useWorldbookStore = defineStore('worldbook', () => {
@@ -55,6 +68,7 @@ export const useWorldbookStore = defineStore('worldbook', () => {
         entity: res.data?.entity ?? null,
         recent_notes: res.data?.recent_notes ?? [],
         related_rag_snippets: res.data?.related_rag_snippets ?? [],
+        retrieval_provenance: res.data?.retrieval_provenance ?? null,
       }
       return entityContext.value
     } catch (err) {

@@ -1,0 +1,21 @@
+29:NS-QA-DB-001       DB Config + Init QA Harness v1              (Done)
+36:NS-QA-DB-001-SYNC  Config Spec ↔ Init Behavior Sync Task       (Ongoing / Process)
+37:# - 每次 DB config 行為調整時更新 Spec / 測試
+44:NS-QA-DB-001-B     Admin Credential Edge Cases Tests           (Done)
+50:# 建議補 Spec（可選）
+51:NS-QA-DB-002       Privilege & Credential Safety Spec          (Backlog / Optional)
+54:# - 作為 NS-QA-DB-001-B 的「總 Spec」
+60:NS-QA-DB-001-A      Smoke Test /api/health                     (Done)
+66:NS-QA-DB-001-A-SYNC Smoke Coverage Sync Task                   (Ongoing)
+73:NS-QA-DB-001-C     CI Matrix（sqlite-only + mysql-mocked）     (Done)
+78:NS-QA-DB-001-D     Full Pipeline Integration Spec              (Done)
+79:# - 定義 config→init→admin→boot→smoke→CI 的全鏈路 Spec
+84:NS-QA-DB-003       DB Drift Detector Spec                      (Backlog)
+91:NS-QA-DB-004       Multi-DB Health Matrix Spec                 (Backlog)
+100:1. Keep NS-QA-DB-001(-A/-B/-C/-D) 完全與 Spec 同步（SYCN 任務）
+103:# ⭐ 第二階：若需要擴展 → 新增 Spec
+104:3. NS-QA-DB-002   Privilege & Credential Safety Spec
+105:4. NS-QA-DB-003   DB Drift Detector Spec
+108:5. NS-QA-DB-004   Multi-DB Health Matrix Spec
+113:# - 明確的整合 Spec（Integration）
+121:Status: PARTIALLY RECONCILED (until tag+guard evidence exists on main)

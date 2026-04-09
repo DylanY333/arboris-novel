@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "canonical_function_registry_v2",
+  "type": "object",
+  "required": ["canonical_function_id", "source_task_id", "module_id", "primary_spec_path", "primary_impl_paths", "primary_test_paths", "primary_plane_card_id", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "canonical_function_id": {"type": "string", "minLength": 1},
+    "source_task_id": {"type": "string", "minLength": 1},
+    "module_id": {"type": "string", "minLength": 1},
+    "primary_spec_path": {"type": "string", "minLength": 1},
+    "primary_impl_paths": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+    "primary_test_paths": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+    "primary_plane_card_id": {"type": "string", "minLength": 1},
+    "status": {"type": "string", "enum": ["active", "recert_ready", "blocked", "retired"]}
+  }
+}

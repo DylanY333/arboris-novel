@@ -1,0 +1,1176 @@
+{
+  "schema": "novel_system_expanded_taskmap_v1",
+  "generated_at_utc": "2026-03-17T09:39:37Z",
+  "source_authority_graph": "docs/ssot/source_snapshots/latest_blueprint_family_graph_v13.snapshot.json",
+  "source_progress_snapshot": "docs/ssot/source_snapshots/latest_blueprint_progress_v12_snapshot_v1.snapshot.json",
+  "task_count": 66,
+  "bucket_counts": {
+    "auto_frontier_complete": 31,
+    "legacy_superseded_governance": 4,
+    "manual_policy_held_residue": 20,
+    "manual_product_iteration": 6,
+    "runtime_blocking_gaps": 5
+  },
+  "entries": [
+    {
+      "task_id": "NS-CHARACTER-SURFACING-UNBLOCKER-001",
+      "module": "ns.character",
+      "subdomain": "character_context",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-MEMORY-DOMAIN-REGISTRY-UPLIFT-001"
+      ],
+      "supersedes": [
+        "MEM-002",
+        "MEM-002-SPEC-v1",
+        "MEM-002-IMPL-v1"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-MEMORY-HOOK-LEDGER-SCOPED-001",
+      "module": "ns.character",
+      "subdomain": "author_workspace",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-MEMORY-DOMAIN-MODEL-VERIFY-REMEDIATION-001"
+      ],
+      "supersedes": [
+        "MEM-002",
+        "MEM-002-SPEC-v1",
+        "MEM-002-IMPL-v1",
+        "NS-MEM-002-PARTIAL-BLOCKER-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-DATA-INGEST-SURFACED-BOUNDARY-UPLIFT-001",
+      "module": "ns.data_ingest",
+      "subdomain": "novel_decomp",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-DATA-INGEST-VERIFY-UPLIFT-001",
+        "NS-DATA-INGEST-IMPL-CAPABLE-REWRITE-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-DATA-INGEST-VERIFY-UPLIFT-001",
+      "module": "ns.data_ingest",
+      "subdomain": "novel_decomp",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-DATA-INGEST-IMPL-CAPABLE-REWRITE-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-DBQA-VERIFY-REMEDIATION-001",
+      "module": "ns.dbqa",
+      "subdomain": "runtime_service",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-DBQA-IMPL-CAPABLE-REWRITE-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-LOOP-001-REWRITE-001",
+      "module": "ns.debug_observability",
+      "subdomain": "governance",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-LOOP-002-REWRITE-001"
+      ],
+      "supersedes": [
+        "LOOP-001",
+        "LOOP-001-SPEC-v1",
+        "LOOP-001-IMPL-v1"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "debug_surface",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-LOOP-002-REWRITE-001",
+      "module": "ns.debug_observability",
+      "subdomain": "governance",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-WORLDBOOK-SURFACING-UNBLOCKER-001"
+      ],
+      "supersedes": [
+        "LOOP-002",
+        "LOOP-002-SPEC-v1",
+        "LOOP-002-IMPL-v1"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "debug_surface",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-EVALUATOR-SURFACED-BOUNDARY-UPLIFT-001",
+      "module": "ns.evaluator",
+      "subdomain": "evaluation_surface",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-EVALUATOR-VERIFY-UPLIFT-001",
+        "NS-EVALUATOR-IMPL-CAPABLE-REWRITE-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-EVALUATOR-VERIFY-UPLIFT-001",
+      "module": "ns.evaluator",
+      "subdomain": "evaluation_surface",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-EVALUATOR-IMPL-CAPABLE-REWRITE-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-BACKBONE-PARTIAL-REGISTRY-UPLIFT-001",
+      "module": "ns.governance_multichat",
+      "subdomain": "registry_alignment",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-BACKBONE-REGISTRY-AUTHORITY-SYNC-001"
+      ],
+      "supersedes": [
+        "NS-DATA-INGEST-SURFACED-BOUNDARY-UPLIFT-001",
+        "NS-TEMPLATE-SURFACED-BOUNDARY-UPLIFT-001",
+        "NS-EVALUATOR-SURFACED-BOUNDARY-UPLIFT-001",
+        "NS-GOVERNANCE-MULTICHAT-SURFACED-BOUNDARY-UPLIFT-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-BACKBONE-REGISTRY-AUTHORITY-SYNC-001",
+      "module": "ns.governance_multichat",
+      "subdomain": "registry_alignment",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-BACKBONE-REGISTRY-CONSUMER-COMPAT-001"
+      ],
+      "supersedes": [
+        "NS-BACKBONE-PARTIAL-REGISTRY-UPLIFT-001",
+        "NS-MODULE-REGISTRY-AUTHORITY-MERGE-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-GOVERNANCE-MULTICHAT-SURFACED-BOUNDARY-UPLIFT-001",
+      "module": "ns.governance_multichat",
+      "subdomain": "registry_coordination",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-GOVERNANCE-MULTICHAT-VERIFY-UPLIFT-001",
+        "NS-GOVERNANCE-MULTICHAT-IMPL-CAPABLE-REWRITE-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-GOVERNANCE-MULTICHAT-VERIFY-UPLIFT-001",
+      "module": "ns.governance_multichat",
+      "subdomain": "registry_coordination",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-GOVERNANCE-MULTICHAT-IMPL-CAPABLE-REWRITE-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-ARCH-001-VERIFY-REMEDIATION-001",
+      "module": "ns.prompt_engine",
+      "subdomain": "governance",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-ARCH-002-VERIFY-REMEDIATION-001"
+      ],
+      "supersedes": [
+        "ARCH-001",
+        "ARCH-001-SPEC-v1",
+        "ARCH-001-IMPL-v1"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_core",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-EV-001-REWRITE-001",
+      "module": "ns.prompt_engine",
+      "subdomain": "governance",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-EV-002-REWRITE-001"
+      ],
+      "supersedes": [
+        "EV-001",
+        "EV-001-SPEC-v1",
+        "EV-001-IMPL-v1"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_core",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-EV-002-REWRITE-001",
+      "module": "ns.prompt_engine",
+      "subdomain": "governance",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-EV-003-REWRITE-001"
+      ],
+      "supersedes": [
+        "EV-002",
+        "EV-002-SPEC-v1",
+        "EV-002-IMPL-v1"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_core",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-EV-003-REWRITE-001",
+      "module": "ns.prompt_engine",
+      "subdomain": "governance",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-LOOP-001-REWRITE-001"
+      ],
+      "supersedes": [
+        "EV-003",
+        "EV-003-SPEC-v1",
+        "EV-003-IMPL-v1"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_core",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-MEM-003-REWRITE-001",
+      "module": "ns.prompt_engine",
+      "subdomain": "governance",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-EV-001-REWRITE-001"
+      ],
+      "supersedes": [
+        "MEM-003",
+        "MEM-003-SPEC-v1",
+        "MEM-003-IMPL-v1"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_core",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-TEMPLATE-SURFACED-BOUNDARY-UPLIFT-001",
+      "module": "ns.template",
+      "subdomain": "template_runtime",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-TEMPLATE-VERIFY-UPLIFT-001",
+        "NS-TEMPLATE-IMPL-CAPABLE-REWRITE-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-TEMPLATE-VERIFY-UPLIFT-001",
+      "module": "ns.template",
+      "subdomain": "template_runtime",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-TEMPLATE-IMPL-CAPABLE-REWRITE-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-MEMORY-DOMAIN-MODEL-SCOPED-REFRESH-001",
+      "module": "ns.worldbook",
+      "subdomain": "governance",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-DATA-INGEST-SURFACING-UNBLOCKER-001"
+      ],
+      "supersedes": [
+        "MEM-001",
+        "MEM-001-SPEC-v1",
+        "MEM-001-IMPL-v1",
+        "NS-MEMORY-DOMAIN-MODEL-SCOPED-001",
+        "SPEC-NS-MEMORY-DOMAIN-MODEL-SCOPED-001-SPEC-v1",
+        "IMPL-NS-MEMORY-DOMAIN-MODEL-SCOPED-001-IMPL-v1",
+        "QA-NS-MEMORY-DOMAIN-MODEL-SCOPED-001-IMPL-v1"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-MEMORY-DOMAIN-MODEL-VERIFY-REMEDIATION-001",
+      "module": "ns.worldbook",
+      "subdomain": "governance",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-MEMORY-DOMAIN-MODEL-SCOPED-REFRESH-001"
+      ],
+      "supersedes": [
+        "MEM-001",
+        "MEM-001-IMPL-v1",
+        "NS-MEMORY-DOMAIN-MODEL-SCOPED-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-MEMORY-DOMAIN-PARTIAL-BLOCKER-REASSESSMENT-001",
+      "module": "ns.worldbook",
+      "subdomain": "governance",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-MEMORY-HOOK-LEDGER-SCOPED-001",
+        "NS-MEMORY-DOMAIN-MODEL-VERIFY-REMEDIATION-001"
+      ],
+      "supersedes": [
+        "NS-MEM-001-PARTIAL-BLOCKER-001",
+        "NS-MEM-002-PARTIAL-BLOCKER-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-MEMORY-DOMAIN-REGISTRY-UPLIFT-001",
+      "module": "ns.worldbook",
+      "subdomain": "registry_alignment",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-MEMORY-DOMAIN-PARTIAL-BLOCKER-REASSESSMENT-001"
+      ],
+      "supersedes": [],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-WORLDBOOK-SURFACING-UNBLOCKER-001",
+      "module": "ns.worldbook",
+      "subdomain": "world_context",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-CHARACTER-SURFACING-UNBLOCKER-001"
+      ],
+      "supersedes": [
+        "MEM-001",
+        "MEM-001-SPEC-v1",
+        "MEM-001-IMPL-v1"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-ARCH-002-VERIFY-REMEDIATION-001",
+      "module": "ns.writingdesk",
+      "subdomain": "governance",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-OC-001-VERIFY-REMEDIATION-001"
+      ],
+      "supersedes": [
+        "ARCH-002",
+        "ARCH-002-SPEC-v1",
+        "ARCH-002-IMPL-v1"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "authoring_surface",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-OC-001-VERIFY-REMEDIATION-001",
+      "module": "ns.writingdesk",
+      "subdomain": "governance",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-OC-003-VERIFY-REMEDIATION-001"
+      ],
+      "supersedes": [
+        "OC-001",
+        "OC-001-SPEC-v1",
+        "OC-001-IMPL-v1"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "authoring_surface",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-OC-003-VERIFY-REMEDIATION-001",
+      "module": "ns.writingdesk",
+      "subdomain": "governance",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-MEM-003-REWRITE-001"
+      ],
+      "supersedes": [
+        "OC-003",
+        "OC-003-SPEC-v1",
+        "OC-003-IMPL-v1"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "authoring_surface",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-OC-ASSISTANT-CONTRACT-SCOPED-001",
+      "module": "ns.writingdesk",
+      "subdomain": "governance",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-WD-ASSISTANT-WORKSPACE-SCOPED-001"
+      ],
+      "supersedes": [
+        "OC-002",
+        "OC-002-SPEC-v1",
+        "OC-002-IMPL-v1"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "authoring_surface",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-WD-ASSISTANT-WORKSPACE-SCOPED-001",
+      "module": "ns.writingdesk",
+      "subdomain": "author_workspace",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-WD-HOOK-DASHBOARD-SCOPED-001"
+      ],
+      "supersedes": [
+        "WD-001",
+        "WD-001-SPEC-v1",
+        "WD-001-IMPL-v1"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "authoring_surface",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-WD-HOOK-DASHBOARD-SCOPED-001",
+      "module": "ns.writingdesk",
+      "subdomain": "author_workspace",
+      "track": "auto_frontier_complete",
+      "status": "planned",
+      "blocking_for": [
+        "NS-ARCH-001-VERIFY-REMEDIATION-001"
+      ],
+      "supersedes": [
+        "WD-002",
+        "WD-002-SPEC-v1",
+        "WD-002-IMPL-v1"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "authoring_surface",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-AUTHORITY-CONVERGENCE-DISPOSITION-001",
+      "module": "ns.governance_multichat",
+      "subdomain": "governance",
+      "track": "legacy_superseded_governance",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-BACKBONE-REGISTRY-CONSUMER-RECERT-001",
+        "NS-DBQA-RUNTIME-SERVICE-AUTHORING-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "blocked_by_legacy_cutover"
+    },
+    {
+      "task_id": "NS-BACKBONE-REGISTRY-CONSUMER-ALIGNMENT-001",
+      "module": "ns.governance_multichat",
+      "subdomain": "registry_alignment",
+      "track": "legacy_superseded_governance",
+      "status": "planned",
+      "blocking_for": [
+        "NS-BACKBONE-REGISTRY-CONSUMER-RECERT-001"
+      ],
+      "supersedes": [
+        "NS-BACKBONE-REGISTRY-CONSUMER-COMPAT-001",
+        "NS-BACKBONE-REGISTRY-AUTHORITY-SYNC-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "blocked_by_legacy_cutover"
+    },
+    {
+      "task_id": "NS-BACKBONE-REGISTRY-CONSUMER-COMPAT-001",
+      "module": "ns.governance_multichat",
+      "subdomain": "registry_alignment",
+      "track": "legacy_superseded_governance",
+      "status": "planned",
+      "blocking_for": [
+        "NS-BACKBONE-REGISTRY-CONSUMER-ALIGNMENT-001"
+      ],
+      "supersedes": [
+        "NS-BACKBONE-REGISTRY-AUTHORITY-SYNC-001",
+        "NS-BACKBONE-PARTIAL-REGISTRY-UPLIFT-001",
+        "NS-MODULE-REGISTRY-AUTHORITY-MERGE-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "blocked_by_legacy_cutover"
+    },
+    {
+      "task_id": "NS-BACKBONE-REGISTRY-CONSUMER-RECERT-001",
+      "module": "ns.governance_multichat",
+      "subdomain": "registry_alignment",
+      "track": "legacy_superseded_governance",
+      "status": "planned",
+      "blocking_for": [
+        "NS-AUTHORITY-CONVERGENCE-DISPOSITION-001"
+      ],
+      "supersedes": [
+        "NS-BACKBONE-REGISTRY-CONSUMER-ALIGNMENT-001",
+        "NS-BACKBONE-REGISTRY-CONSUMER-COMPAT-001",
+        "NS-BACKBONE-REGISTRY-AUTHORITY-SYNC-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "blocked_by_legacy_cutover"
+    },
+    {
+      "task_id": "NS-MEM-002-PARTIAL-BLOCKER-001",
+      "module": "ns.character",
+      "subdomain": "governance",
+      "track": "manual_policy_held_residue",
+      "status": "planned",
+      "blocking_for": [
+        "NS-ARCH-001-VERIFY-REMEDIATION-001"
+      ],
+      "supersedes": [
+        "MEM-002",
+        "MEM-002-SPEC-v1",
+        "MEM-002-IMPL-v1"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-DBQA-IMPL-CAPABLE-REWRITE-001",
+      "module": "ns.dbqa",
+      "subdomain": "runtime_service",
+      "track": "manual_policy_held_residue",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-DBQA-RUNTIME-SCOPED-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-DBQA-RUNTIME-SCOPED-001",
+      "module": "ns.dbqa",
+      "subdomain": "runtime_service",
+      "track": "manual_policy_held_residue",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-DBQA-SURFACING-UNBLOCKER-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-DBQA-RUNTIME-SERVICE-BOUNDARY-001",
+      "module": "ns.dbqa",
+      "subdomain": "runtime_service",
+      "track": "manual_policy_held_residue",
+      "status": "planned",
+      "blocking_for": [
+        "NS-DBQA-RUNTIME-SERVICE-IMPL-AUTHORIZATION-001"
+      ],
+      "supersedes": [
+        "NS-DBQA-RUNTIME-SERVICE-CORRECTIVE-001",
+        "NS-DBQA-RUNTIME-SURFACING-CORRECTIVE-001",
+        "NS-DBQA-VERIFY-REMEDIATION-001",
+        "NS-DBQA-IMPL-CAPABLE-REWRITE-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-DBQA-RUNTIME-SERVICE-CORRECTIVE-001",
+      "module": "ns.dbqa",
+      "subdomain": "runtime_service",
+      "track": "manual_policy_held_residue",
+      "status": "planned",
+      "blocking_for": [
+        "NS-DBQA-RUNTIME-SERVICE-BOUNDARY-001"
+      ],
+      "supersedes": [
+        "NS-DBQA-RUNTIME-SURFACING-CORRECTIVE-001",
+        "NS-DBQA-VERIFY-REMEDIATION-001",
+        "NS-DBQA-IMPL-CAPABLE-REWRITE-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-DBQA-RUNTIME-SERVICE-IMPL-AUTHORIZATION-001",
+      "module": "ns.dbqa",
+      "subdomain": "runtime_service",
+      "track": "manual_policy_held_residue",
+      "status": "planned",
+      "blocking_for": [
+        "NS-DBQA-RUNTIME-SERVICE-IMPLEMENTATION-REVIEW-001"
+      ],
+      "supersedes": [
+        "NS-DBQA-RUNTIME-SERVICE-BOUNDARY-001",
+        "NS-DBQA-RUNTIME-SERVICE-CORRECTIVE-001",
+        "NS-DBQA-RUNTIME-SURFACING-CORRECTIVE-001",
+        "NS-DBQA-VERIFY-REMEDIATION-001",
+        "NS-DBQA-IMPL-CAPABLE-REWRITE-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-DBQA-RUNTIME-SERVICE-IMPLEMENTATION-REVIEW-001",
+      "module": "ns.dbqa",
+      "subdomain": "runtime_service",
+      "track": "manual_policy_held_residue",
+      "status": "planned",
+      "blocking_for": [
+        "NS-DBQA-RUNTIME-SERVICE-AUTHORING-001"
+      ],
+      "supersedes": [
+        "NS-DBQA-RUNTIME-SERVICE-IMPL-AUTHORIZATION-001",
+        "NS-DBQA-RUNTIME-SERVICE-BOUNDARY-001",
+        "NS-DBQA-RUNTIME-SERVICE-CORRECTIVE-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-DBQA-RUNTIME-SURFACING-CORRECTIVE-001",
+      "module": "ns.dbqa",
+      "subdomain": "runtime_service",
+      "track": "manual_policy_held_residue",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-DBQA-VERIFY-REMEDIATION-001",
+        "NS-DBQA-IMPL-CAPABLE-REWRITE-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-DBQA-SURFACING-UNBLOCKER-001",
+      "module": "ns.dbqa",
+      "subdomain": "runtime_service",
+      "track": "manual_policy_held_residue",
+      "status": "planned",
+      "blocking_for": [
+        "NS-GOVERNANCE-MULTICHAT-SURFACING-UNBLOCKER-001"
+      ],
+      "supersedes": [
+        "ARCH-001",
+        "ARCH-002"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-EVALUATOR-IMPL-CAPABLE-REWRITE-001",
+      "module": "ns.evaluator",
+      "subdomain": "evaluation_surface",
+      "track": "manual_policy_held_residue",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-EVALUATOR-REVISION-SCOPED-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-EVALUATOR-REVISION-SCOPED-001",
+      "module": "ns.evaluator",
+      "subdomain": "evaluation_surface",
+      "track": "manual_policy_held_residue",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-EVALUATOR-SURFACING-UNBLOCKER-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-EVALUATOR-SURFACING-UNBLOCKER-001",
+      "module": "ns.evaluator",
+      "subdomain": "evaluation_surface",
+      "track": "manual_policy_held_residue",
+      "status": "planned",
+      "blocking_for": [
+        "NS-DBQA-SURFACING-UNBLOCKER-001"
+      ],
+      "supersedes": [
+        "EV-001",
+        "EV-002",
+        "EV-003",
+        "ARCH-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-GOVERNANCE-MULTICHAT-ENTRYPOINT-SCOPED-001",
+      "module": "ns.governance_multichat",
+      "subdomain": "registry_coordination",
+      "track": "manual_policy_held_residue",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-GOVERNANCE-MULTICHAT-SURFACING-UNBLOCKER-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-GOVERNANCE-MULTICHAT-IMPL-CAPABLE-REWRITE-001",
+      "module": "ns.governance_multichat",
+      "subdomain": "registry_coordination",
+      "track": "manual_policy_held_residue",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-GOVERNANCE-MULTICHAT-ENTRYPOINT-SCOPED-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-GOVERNANCE-MULTICHAT-SURFACING-UNBLOCKER-001",
+      "module": "ns.governance_multichat",
+      "subdomain": "registry_coordination",
+      "track": "manual_policy_held_residue",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "OC-001",
+        "OC-003",
+        "ARCH-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-LEGACY-MODULE-MAPS-REWIRE-001",
+      "module": "ns.governance_multichat",
+      "subdomain": "legacy_replacement",
+      "track": "manual_policy_held_residue",
+      "status": "planned",
+      "blocking_for": [
+        "module_maps deprecation",
+        "guard cleanup"
+      ],
+      "supersedes": [
+        "docs/module_maps/*"
+      ],
+      "evidence_status": "historical_input_still_live",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-TEMPLATE-IMPL-CAPABLE-REWRITE-001",
+      "module": "ns.template",
+      "subdomain": "template_runtime",
+      "track": "manual_policy_held_residue",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-TEMPLATE-LIBRARY-SCOPED-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-TEMPLATE-LIBRARY-SCOPED-001",
+      "module": "ns.template",
+      "subdomain": "template_runtime",
+      "track": "manual_policy_held_residue",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-TEMPLATE-SURFACING-UNBLOCKER-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-TEMPLATE-SURFACING-UNBLOCKER-001",
+      "module": "ns.template",
+      "subdomain": "template_runtime",
+      "track": "manual_policy_held_residue",
+      "status": "planned",
+      "blocking_for": [
+        "NS-EVALUATOR-SURFACING-UNBLOCKER-001"
+      ],
+      "supersedes": [
+        "ARCH-001",
+        "ARCH-002"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-MEM-001-PARTIAL-BLOCKER-001",
+      "module": "ns.worldbook",
+      "subdomain": "governance",
+      "track": "manual_policy_held_residue",
+      "status": "planned",
+      "blocking_for": [
+        "NS-MEM-002-PARTIAL-BLOCKER-001"
+      ],
+      "supersedes": [
+        "MEM-001",
+        "MEM-001-SPEC-v1",
+        "MEM-001-IMPL-v1"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-DBQA-RUNTIME-SERVICE-AUTHORING-001",
+      "module": "ns.dbqa",
+      "subdomain": "runtime_service",
+      "track": "manual_product_iteration",
+      "status": "planned",
+      "blocking_for": [
+        "NS-DBQA-RUNTIME-SERVICE-MANUAL-HANDOFF-001"
+      ],
+      "supersedes": [
+        "NS-DBQA-RUNTIME-SERVICE-IMPLEMENTATION-REVIEW-001",
+        "NS-DBQA-RUNTIME-SERVICE-IMPL-AUTHORIZATION-001",
+        "NS-DBQA-RUNTIME-SERVICE-BOUNDARY-001",
+        "NS-DBQA-RUNTIME-SERVICE-CORRECTIVE-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-DBQA-RUNTIME-SERVICE-MANUAL-HANDOFF-001",
+      "module": "ns.dbqa",
+      "subdomain": "runtime_service",
+      "track": "manual_product_iteration",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-DBQA-RUNTIME-SERVICE-AUTHORING-001",
+        "NS-DBQA-RUNTIME-SERVICE-IMPLEMENTATION-REVIEW-001",
+        "NS-DBQA-RUNTIME-SERVICE-IMPL-AUTHORIZATION-001",
+        "NS-DBQA-RUNTIME-SERVICE-BOUNDARY-001",
+        "NS-DBQA-RUNTIME-SERVICE-CORRECTIVE-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-DBQA-RUNTIME-SERVICE-PRODUCT-ITERATION-002",
+      "module": "ns.dbqa",
+      "subdomain": "runtime_diagnostics",
+      "track": "manual_product_iteration",
+      "status": "complete",
+      "blocking_for": [
+        "NS-DBQA-RUNTIME-SERVICE-PRODUCT-ITERATION-003"
+      ],
+      "supersedes": [
+        "NS-DBQA-RUNTIME-SERVICE-REGISTRY-REASSESSMENT-001"
+      ],
+      "evidence_status": "sealed",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-DBQA-RUNTIME-SERVICE-PRODUCT-ITERATION-003",
+      "module": "ns.dbqa",
+      "subdomain": "runtime_diagnostics",
+      "track": "manual_product_iteration",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-DBQA-RUNTIME-SERVICE-PRODUCT-ITERATION-002"
+      ],
+      "evidence_status": "next_action_from_qa",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "spec_first"
+    },
+    {
+      "task_id": "NS-DBQA-RUNTIME-SERVICE-PRODUCT-TRACK-001",
+      "module": "ns.dbqa",
+      "subdomain": "runtime_service",
+      "track": "manual_product_iteration",
+      "status": "complete",
+      "blocking_for": [
+        "NS-DBQA-RUNTIME-SERVICE-REGISTRY-REASSESSMENT-001"
+      ],
+      "supersedes": [
+        "NS-DBQA-RUNTIME-SERVICE-MANUAL-HANDOFF-001"
+      ],
+      "evidence_status": "sealed",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-DBQA-RUNTIME-SERVICE-REGISTRY-REASSESSMENT-001",
+      "module": "ns.dbqa",
+      "subdomain": "registry_alignment",
+      "track": "manual_product_iteration",
+      "status": "complete",
+      "blocking_for": [
+        "NS-DBQA-RUNTIME-SERVICE-PRODUCT-ITERATION-002"
+      ],
+      "supersedes": [
+        "NS-DBQA-RUNTIME-SERVICE-PRODUCT-TRACK-001"
+      ],
+      "evidence_status": "sealed",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "ready_now"
+    },
+    {
+      "task_id": "NS-DATA-INGEST-IMPL-CAPABLE-REWRITE-001",
+      "module": "ns.data_ingest",
+      "subdomain": "novel_decomp",
+      "track": "runtime_blocking_gaps",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-DATA-INGEST-PIPELINE-SCOPED-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "runtime_truth_first"
+    },
+    {
+      "task_id": "NS-DATA-INGEST-NOVEL-DECOMP-RUNTIME-CHAIN-001",
+      "module": "ns.data_ingest",
+      "subdomain": "novel_decomp",
+      "track": "runtime_blocking_gaps",
+      "status": "needs_runtime_chain_proof",
+      "blocking_for": [
+        "frontend import flow",
+        "API-backed ingest chain"
+      ],
+      "supersedes": [],
+      "evidence_status": "code_present_but_chain_unproven",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "runtime_truth_first"
+    },
+    {
+      "task_id": "NS-DATA-INGEST-PIPELINE-SCOPED-001",
+      "module": "ns.data_ingest",
+      "subdomain": "novel_decomp",
+      "track": "runtime_blocking_gaps",
+      "status": "planned",
+      "blocking_for": [],
+      "supersedes": [
+        "NS-DATA-INGEST-SURFACING-UNBLOCKER-001"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "runtime_truth_first"
+    },
+    {
+      "task_id": "NS-DATA-INGEST-SURFACING-UNBLOCKER-001",
+      "module": "ns.data_ingest",
+      "subdomain": "novel_decomp",
+      "track": "runtime_blocking_gaps",
+      "status": "planned",
+      "blocking_for": [
+        "NS-TEMPLATE-SURFACING-UNBLOCKER-001"
+      ],
+      "supersedes": [
+        "ARCH-001",
+        "ARCH-002"
+      ],
+      "evidence_status": "partial_or_policy_held",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial",
+      "execute_readiness": "runtime_truth_first"
+    },
+    {
+      "task_id": "NS-RUNTIME-DOCKER-TRUTH-001",
+      "module": "ns.prompt_engine",
+      "subdomain": "container_runtime",
+      "track": "runtime_blocking_gaps",
+      "status": "in_progress",
+      "blocking_for": [
+        "ns.prompt_engine",
+        "ns.story_engine",
+        "ns.writingdesk"
+      ],
+      "supersedes": [],
+      "evidence_status": "repo_truth_only",
+      "runtime_tier": "runtime_core",
+      "runtime_truth_status": "proven",
+      "execute_readiness": "blocked_by_docker_truth"
+    }
+  ]
+}

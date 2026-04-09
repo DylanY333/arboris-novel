@@ -1,0 +1,252 @@
+{
+  "schema": "novel_system_mainline_runtime_walkthrough_v1",
+  "snapshot_scope": "post_p7_repo_truth_rerank_reconciliation",
+  "generated_at": "2026-03-18",
+  "repo_root": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced",
+  "rules": [
+    "no runtime evidence = nonexistent",
+    "mainline repairs must carry an invariant",
+    "one wave closes one gap"
+  ],
+  "summary": {
+    "selected_corrective_target": "RERANK_BLOCKED",
+    "deferred_target": null,
+    "notes": [
+      "AUTO-MACA-NS-WRITINGDESK-FEEDBACK-RUNTIME-CLOSURE-P7-001 is repo-truth proven and should not be reopened",
+      "ns.data_ingest:novel_decomp is repo-truth proven as a scoped subdomain and must be retired from active selection",
+      "DataIngest remains partial at layer scope, but no surviving existing task ID from locked candidate sources legally represents the remaining unresolved layer gap",
+      "DBQA remains observed/proven but is not rerank-driving"
+    ]
+  },
+  "layers": [
+    {
+      "layer": "WritingDesk",
+      "owner_module": "ns.writingdesk",
+      "runtime_entrypoints": [
+        "backend/app/api/writingdesk_snapshot_api_v1.py:55",
+        "backend/app/services/writingdesk/consume_snapshot_v1.py:6",
+        "backend/app/services/writingdesk/snapshot_viewmodel_v1.py:8"
+      ],
+      "upstream_inputs": [
+        "snapshot_id",
+        "snapshot_sha256",
+        "rendered.generation_result",
+        "rendered.evaluation_preview"
+      ],
+      "downstream_outputs": [
+        "revision_checklist",
+        "revision_prompt",
+        "publish_revision_bundle",
+        "snapshot viewmodel"
+      ],
+      "runtime_proof": [
+        {
+          "type": "command",
+          "location": "backend/tests/writingdesk/test_evaluator_writingdesk_feedback_proof_v1.py",
+          "invocation": "./.venv/bin/python -m pytest --no-cov -q backend/tests/writingdesk/test_evaluator_writingdesk_feedback_proof_v1.py backend/tests/prompt_engine/test_e2e_full_loop_v1.py",
+          "evidence_ref": "PASS on 2026-03-18; canonical snapshot feedback closes into revision_checklist as the primary sink, with same-source secondary sinks"
+        }
+      ],
+      "proven_links": [
+        "payload_v3.evaluator_context -> canonical snapshot -> revision_checklist",
+        "canonical snapshot -> revision_prompt",
+        "canonical snapshot -> publish_revision_bundle",
+        "snapshot API -> read_snapshot_v1 -> build_snapshot_viewmodel"
+      ],
+      "broken_links": [],
+      "status": "proven",
+      "next_corrective_target": null
+    },
+    {
+      "layer": "Orchestrator",
+      "owner_module": "ns.orchestrator",
+      "runtime_entrypoints": [
+        "backend/app/api/routers/orchestrator.py:18",
+        "backend/app/services/orchestrator_service.py:88"
+      ],
+      "upstream_inputs": [
+        "OrchestratorJob",
+        "generation context",
+        "prompt inputs"
+      ],
+      "downstream_outputs": [
+        "OrchestratorResult",
+        "evaluation trace"
+      ],
+      "runtime_proof": [
+        {
+          "type": "command",
+          "location": "backend/app/services/orchestrator_service.py:88",
+          "invocation": "./.venv/bin/python -m pytest --no-cov -q backend/tests/test_orchestrator_service.py",
+          "evidence_ref": "PASS on 2026-03-18; run_chapter path exercises evaluator handoff"
+        }
+      ],
+      "proven_links": [
+        "Orchestrator -> Evaluator via backend/app/services/orchestrator_service.py:145"
+      ],
+      "broken_links": [],
+      "status": "proven",
+      "next_corrective_target": null
+    },
+    {
+      "layer": "PromptEngine",
+      "owner_module": "ns.prompt_engine",
+      "runtime_entrypoints": [
+        "backend/app/services/prompt_service.py:43",
+        "backend/app/api/routers/prompt_engine.py:41"
+      ],
+      "upstream_inputs": [
+        "prompt name",
+        "hotcore block composition inputs"
+      ],
+      "downstream_outputs": [
+        "resolved prompt text",
+        "prompt blocks for StoryEngine and Writer"
+      ],
+      "runtime_proof": [
+        {
+          "type": "command",
+          "location": "backend/app/services/prompt_service.py:43",
+          "invocation": "./.venv/bin/python -m pytest --no-cov -q backend/tests/prompt_engine/test_prompt_orchestrator_hotcore_v1.py",
+          "evidence_ref": "PASS on 2026-03-18; prompt/hotcore orchestration remains executable"
+        }
+      ],
+      "proven_links": [
+        "PromptEngine -> StoryEngine payload assembly"
+      ],
+      "broken_links": [],
+      "status": "proven",
+      "next_corrective_target": null
+    },
+    {
+      "layer": "StoryEngine",
+      "owner_module": "ns.story_engine",
+      "runtime_entrypoints": [
+        "backend/app/api/routers/story_engine.py:45",
+        "backend/app/services/story_engine_service.py:319"
+      ],
+      "upstream_inputs": [
+        "chapter payload",
+        "prompt/orchestrator context"
+      ],
+      "downstream_outputs": [
+        "chapter response",
+        "payload trace",
+        "orchestrator trace"
+      ],
+      "runtime_proof": [
+        {
+          "type": "command",
+          "location": "backend/app/services/story_engine_service.py:319",
+          "invocation": "./.venv/bin/python -m pytest --no-cov -q backend/tests/story_engine/test_story_engine_service_pipeline.py",
+          "evidence_ref": "PASS on 2026-03-18; story engine chapter pipeline remains executable"
+        }
+      ],
+      "proven_links": [
+        "StoryEngine <- PromptEngine proven",
+        "StoryEngine -> Evaluator proven through orchestrator-mediated path"
+      ],
+      "broken_links": [],
+      "status": "proven",
+      "next_corrective_target": null
+    },
+    {
+      "layer": "Evaluator",
+      "owner_module": "ns.evaluator",
+      "runtime_entrypoints": [
+        "backend/app/services/evaluation_service.py:99",
+        "backend/app/api/routers/writer.py:397",
+        "backend/app/services/novel_service.py:438"
+      ],
+      "upstream_inputs": [
+        "generated chapter content",
+        "evaluation payload"
+      ],
+      "downstream_outputs": [
+        "EvaluationResult",
+        "canonical snapshot feedback surface",
+        "persisted ChapterEvaluation"
+      ],
+      "runtime_proof": [
+        {
+          "type": "command",
+          "location": "backend/tests/writingdesk/test_evaluator_writingdesk_feedback_proof_v1.py",
+          "invocation": "./.venv/bin/python -m pytest --no-cov -q backend/tests/writingdesk/test_evaluator_writingdesk_feedback_proof_v1.py backend/tests/prompt_engine/test_e2e_full_loop_v1.py",
+          "evidence_ref": "PASS on 2026-03-18; evaluator-derived payload_v3.evaluator_context is proven to feed canonical snapshot feedback consumed by WritingDesk"
+        }
+      ],
+      "proven_links": [
+        "EvaluationService output -> payload_v3.evaluator_context",
+        "payload_v3.evaluator_context -> rendered.evaluation_preview",
+        "rendered.evaluation_preview -> WritingDesk revision surface"
+      ],
+      "broken_links": [],
+      "status": "proven",
+      "next_corrective_target": null
+    },
+    {
+      "layer": "DBQA",
+      "owner_module": "ns.dbqa",
+      "runtime_entrypoints": [
+        "backend/app/api/routers/dbqa.py:18",
+        "backend/app/services/dbqa_runtime_service.py:34"
+      ],
+      "upstream_inputs": [
+        "provider health request"
+      ],
+      "downstream_outputs": [
+        "DBQAHealthMatrixRead",
+        "DBQAHealthEntryRead"
+      ],
+      "runtime_proof": [
+        {
+          "type": "command",
+          "location": "/api/dbqa/health-matrix",
+          "invocation": "./.venv/bin/python -m pytest --no-cov -q backend/tests/api/test_dbqa_routes.py",
+          "evidence_ref": "PASS on 2026-03-18; DBQA route and runtime service respond"
+        }
+      ],
+      "proven_links": [
+        "DBQA route -> DBQARuntimeService -> response schema"
+      ],
+      "broken_links": [],
+      "status": "proven",
+      "next_corrective_target": null
+    },
+    {
+      "layer": "DataIngest",
+      "owner_module": "ns.data_ingest",
+      "runtime_entrypoints": [
+        "backend/app/api/routers/import_and_extraction.py:46",
+        "backend/app/services/novel_import_service.py:224"
+      ],
+      "upstream_inputs": [
+        "raw uploaded novel content",
+        "extraction options"
+      ],
+      "downstream_outputs": [
+        "extraction_result",
+        "novel_decomp runtime metadata",
+        "canonical ingest report"
+      ],
+      "runtime_proof": [
+        {
+          "type": "command",
+          "location": "backend/app/services/novel_import_service.py:224",
+          "invocation": "./.venv/bin/python -m pytest --no-cov -q backend/tests/test_novel_import_novel_decomp_runtime_chain.py backend/tests/test_novel_import_progress.py backend/tests/test_novel_import_partial.py backend/tests/test_novel_import_mapping.py backend/tests/test_novel_decomp_engine.py backend/tests/services/ingest/test_decomp_to_rag_adapter.py",
+          "evidence_ref": "PASS on 2026-03-18; current truth repo proves _perform_extraction -> _run_novel_decomp_runtime_chain -> run_ingest_pipeline for the scoped novel_decomp chain"
+        }
+      ],
+      "proven_links": [
+        "upload/import route -> _perform_extraction -> extraction_result persistence",
+        "_perform_extraction -> _run_novel_decomp_runtime_chain",
+        "decompose_novel -> adapt_decomposition_output -> run_ingest_pipeline"
+      ],
+      "broken_links": [
+        "DataIngest is not globally proven beyond the scoped novel_decomp chain in the current evidence set"
+      ],
+      "status": "partial",
+      "next_corrective_target": "RERANK_BLOCKED"
+    }
+  ]
+}

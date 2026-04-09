@@ -1,0 +1,35 @@
+32:NS-UX-001    WritingDesk Workspace Spec v1                 (Backlog)
+42:NS-UX-001-Impl WritingDesk Workspace Implementation v1     (Backlog)
+44:# - 與 NS-RAG-016 AuthorSceneRequest Schema 對接
+47:# WD2 — Scenario & Scene Flow（NS-WF-001 為核心）
+50:NS-WF-001    Author Scenario Flow Spec v1                  (Done)
+56:NS-UX-002    Scene Workspace Spec v1                       (Backlog)
+63:NS-UX-002-Impl Scene Workspace Implementation v1           (Backlog)
+64:# - 將 NS-WF-001 的 Scenario Flow 實際掛在場景面板上
+72:# - Template Layer（NS-RAG-041/045/046 + Knowledge Library）
+73:# - Orchestrator（NS-RAG-013/014/015-Impl）
+74:# - RAG Debug（NS-RAG-011/012/012-D）
+78:NS-WF-004        Evaluator Preview Flow Spec               (Done)
+79:NS-WF-004-Impl   Evaluator Preview UI/Backend Integration  (Backlog)
+80:NS-UX-003        Assist Panel Spec（Template/RAG/Eval/Revision） (Backlog)
+91:NS-UX-003-Impl   Assist Panel Implementation v1            (Backlog)
+100:NS-SE-004       Context Inspector v1                       (Done)
+101:NS-SE-006       Story Debug Panel v2                       (Doing)
+102:NS-SE-007       Payload Diff v2                            (Done)
+103:NS-SE-008       StoryEngine Debug Glue Spec                (Done)
+104:NS-SE-008-Impl  StoryEngine Debug Glue Implementation      (Backlog)
+107:NS-UX-004       WritingDesk Debug View Spec                (Backlog)
+108:NS-UX-004-Impl  WritingDesk Debug View Implementation      (Backlog)
+115:1. NS-UX-002         Scene Workspace Spec v1
+116:2. NS-UX-002-Impl    Scene Workspace Implementation v1
+117:3. NS-UX-003         Assist Panel Spec
+118:4. NS-UX-003-Impl    Assist Panel Implementation v1
+119:5. NS-WF-004-Impl    Evaluator Preview UI/Backend Integration
+122:6. NS-UX-001         WritingDesk Workspace Spec v1
+123:7. NS-UX-001-Impl    Workspace Implementation v1
+126:8. NS-SE-008-Impl    StoryEngine Debug Glue Implementation
+127:9. NS-UX-004         WritingDesk Debug View Spec
+128:10. NS-UX-004-Impl   WritingDesk Debug View Implementation
+140:Status: PARTIALLY RECONCILED (until tag+guard evidence exists on main)
+157:### Tags (NS-UX/NS-WF/NS-SE related)
+171:### Tags (NS-UX/NS-WF/NS-SE related)

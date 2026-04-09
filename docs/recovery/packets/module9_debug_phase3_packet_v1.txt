@@ -1,0 +1,40 @@
+31:NS-RAG-011      Search Debug v2                          (Done)
+35:NS-RAG-012      Trace Debug v3（core schema/engine）     (Ready)
+38:NS-RAG-012-B    Search Trace Debug v3（Rank Surface + UI） (Done)
+41:NS-RAG-012-C    Ranking Surface Analyzer Spec            (Done)
+44:NS-RAG-012-D    Ranking Surface Analyzer Impl            (Done)
+48:NS-RAG-020      RAG Debug Suite Spec                     (Backlog)
+57:NS-SE-004       Context Inspector v1                     (Done)
+60:NS-SE-006       Story Debug Panel v2                     (Doing)
+64:NS-SE-007       Payload Diff v2                          (Done)
+67:NS-SE-008       StoryEngine Debug Glue Spec              (Done)
+71:NS-SE-008-Impl  StoryEngine Debug Glue Implementation    (Backlog)
+81:NS-QA-DB-001    DB Config + Init QA Harness v1           (Done)
+82:NS-QA-DB-001-A  Smoke Test /api/health                   (Done)
+83:NS-QA-DB-001-B  Admin Credential Edge Cases Tests        (Done)
+84:NS-QA-DB-001-C  CI Matrix（sqlite-only + mysql-mocked）  (Done)
+85:NS-QA-DB-001-D  Full Pipeline Integration Spec           (Done)
+97:NS-EVAL-001     Scene Evaluator Spec v1                  (Done)
+98:NS-EVAL-001-Impl Scene Evaluator Implementation          (Done)
+99:NS-EVAL-002     Pattern Fit Scorer Spec                  (Done)
+100:NS-EVAL-003     RAG Setting Evaluator Spec               (Done)
+101:NS-EVAL-004     Scene Quality Predictor Spec             (Done)
+102:NS-EVAL-005     Revision Advisor Spec                    (Done)
+109:NS-EVAL-D01     Evaluator Debug View Spec                (Backlog)
+123:1. NS-SE-008-Impl   StoryEngine Debug Glue Implementation
+126:2. NS-RAG-020       RAG Debug Suite Spec
+131:3. NS-EVAL-D01      Evaluator Debug View Spec
+146:Status: PARTIALLY RECONCILED (until tag+guard evidence exists on main)
+165:NS-EVAL-003-Impl-v4
+166:NS-EVAL-004-Delta-Algorithm-v1-Fix2
+167:NS-EVAL-004-Delta-IO-v1
+168:NS-EVAL-004-Delta-Weights-v1
+169:NS-EVAL-004-Impl-v1
+174:30:d9f998c (tag: NS-EVAL-004-Impl-v1) eval: NS-EVAL-004 scene_quality_predictor v1 (SSOT-aligned) + guard v1
+175:31:d06c6ec (NS-EVAL-003-Delta-ImplPaths-v1) chore(release): add freeze worklog + hard-checks before append
+176:32:247db8b (tag: NS-EVAL-004-Delta-Algorithm-v1-Fix2) spec(eval): freeze EVAL-004 algorithm SSOT v1 + guard
+177:33:58a2927 (tag: NS-EVAL-004-Delta-Weights-v1) spec(eval): freeze EVAL-004 weights SSOT v1
+178:34:09ce888 (tag: NS-EVAL-004-Delta-IO-v1) spec(eval): freeze EVAL-004 IO SSOT v1
+179:37:bccc204 (tag: NS-EVAL-003-Impl-v4) eval: NS-EVAL-003 rag_setting_evaluator v1 (SSOT-aligned) + guard v4
+180:38:4914a5c (task/NS-EVAL-005-Impl-v1) spec(eval): add Pattern Fit Scorer weights SSOT v1
+181:39:9785eca ops(guards): add script-only evidence runner for NS-EVAL-002-Impl-v1

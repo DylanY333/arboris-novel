@@ -1,0 +1,45 @@
+{
+  "schema": "gitnexus_enablement_state_v1",
+  "status": "ENABLED_WITH_DIRECT_INDEX_LIMITATIONS",
+  "canonical_repo": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced",
+  "gitnexus_version": "1.4.1",
+  "node_version": "v22.16.0",
+  "node_bin_root": "~/.nvm/versions/node/v22.16.0/bin",
+  "install_root": "~/.cache/gitnexus-cli/1.4.1",
+  "npm_cache": "~/.cache/gitnexus-npm",
+  "cplus_include_path": "$(xcrun --show-sdk-path)/usr/include/c++/v1",
+  "managed_side_effect_policy": {
+    "AGENTS.md": "restore_pre_run",
+    "CLAUDE.md": "restore_or_delete_if_generated",
+    ".claude/skills/gitnexus": "restore_or_delete_if_generated",
+    ".gitignore": "restore_pre_run"
+  },
+  "index": {
+    "repo_path": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced",
+    "storage_path": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/.gitnexus",
+    "registry_path": "~/.gitnexus/registry.json",
+    "last_commit": "0fc9ad77dbbc7f25871ff50bb1c52eedd06fef10",
+    "indexed_at": "2026-03-15T10:29:12.482Z",
+    "stats": {
+      "files": 161538,
+      "nodes": 538310,
+      "edges": 1104809,
+      "communities": 28835,
+      "processes": 300
+    }
+  },
+  "session_visibility": {
+    "cli_status": "PASS",
+    "mcp_list_repos": "EMPTY_IN_CURRENT_SESSION"
+  },
+  "known_limitations": [
+    "Broad concept queries on the direct canonical index are noisy because GitNexus 1.4.1 does not ignore artifacts/ by default.",
+    "Current Codex-session MCP GitNexus repo discovery still returns an empty list after local indexing."
+  ],
+  "verification_contract": [
+    ".gitnexus/meta.json exists",
+    "~/.gitnexus/registry.json exists",
+    "meta repoPath matches canonical repo",
+    "registry contains canonical repo"
+  ]
+}

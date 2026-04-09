@@ -1,0 +1,92 @@
+{
+  "schema": "plane_taskcards_batch_v1",
+  "batch_id": "writer_pipeline_fusion_v1_1",
+  "source": "third_party_design_synthesis_webnovel_writer",
+  "created_at": "2026-03-05T11:26:30Z",
+  "tasks": [
+    {
+      "task_id": "NW-FUSE-P0-001",
+      "title": "Dependency Provenance Gate for Third-Party Inputs",
+      "type": "GATE",
+      "priority": "P0",
+      "status": "PLANNED",
+      "depends_on": [],
+      "acceptance": [
+        "Fail-closed gate checks repo_url, commit, license identifier, and file-list hash for each third-party source.",
+        "Evidence path is required and machine-readable (provenance JSON + hash manifest).",
+        "On missing or malformed evidence, emit failure receipt with policy decision fields and block pipeline."
+      ],
+      "notes": "Compliance baseline before any design adoption from external repositories."
+    },
+    {
+      "task_id": "NW-FUSE-P0-002",
+      "title": "SBOM Baseline Gate for Writer Pipeline",
+      "type": "GATE",
+      "priority": "P0",
+      "status": "PLANNED",
+      "depends_on": ["NW-FUSE-P0-001"],
+      "acceptance": [
+        "Generate and persist SBOM baseline artifact for backend/frontend runtime dependencies.",
+        "Fail-closed if SBOM artifact is missing, stale, or not attributable to current commit.",
+        "Receipt includes sbom_artifact_path, commit, and timestamp."
+      ],
+      "notes": "Required by request: P0 compliance gates include SBOM baseline."
+    },
+    {
+      "task_id": "NW-FUSE-P0-003",
+      "title": "Writer Pipeline Core Contracts v1",
+      "type": "SYSTEM",
+      "priority": "P0",
+      "status": "PLANNED",
+      "depends_on": ["NW-FUSE-P0-001", "NW-FUSE-P0-002"],
+      "acceptance": [
+        "Define request/state/receipt/retrieval-policy contracts under docs/contract.",
+        "Schema validation test covers happy path and mandatory-field failures.",
+        "No copied third-party code or prompt text; design-only self implementation."
+      ],
+      "notes": "Contracts anchor future implementation while preserving GPL boundaries."
+    },
+    {
+      "task_id": "NW-FUSE-P1-001",
+      "title": "Resumable Writer State Machine Guard",
+      "type": "GATE",
+      "priority": "P1",
+      "status": "PLANNED",
+      "depends_on": ["NW-FUSE-P0-003"],
+      "acceptance": [
+        "Guard validates checkpoint integrity (step order, owner, heartbeat freshness, artifact pointers).",
+        "Resume path allowed only when prior step and artifacts pass validation.",
+        "On violation, fail closed and emit structured recovery receipt."
+      ],
+      "notes": "Adopts state-machine idea without code reuse."
+    },
+    {
+      "task_id": "NW-FUSE-P1-002",
+      "title": "Retrieval Fallback Policy with Reason Codes",
+      "type": "SYSTEM",
+      "priority": "P1",
+      "status": "PLANNED",
+      "depends_on": ["NW-FUSE-P0-003"],
+      "acceptance": [
+        "Implement retrieval policy chain with explicit fallback (hybrid to bm25).",
+        "Each fallback writes reason code and dependency health snapshot.",
+        "Evaluator reports include retrieval mode and confidence metadata."
+      ],
+      "notes": "Keeps runtime resilient under embedding/rerank outages."
+    },
+    {
+      "task_id": "NW-FUSE-P2-001",
+      "title": "Cross-store Drift Detection and Reconciliation",
+      "type": "SYSTEM",
+      "priority": "P2",
+      "status": "PLANNED",
+      "depends_on": ["NW-FUSE-P1-001", "NW-FUSE-P1-002"],
+      "acceptance": [
+        "Periodic job compares NovelMemory state, search index, and vector store digests.",
+        "Drift report artifact is emitted and linked in operations dashboard.",
+        "Critical drift opens fail receipt and blocks next write cycle when threshold exceeded."
+      ],
+      "notes": "Long-running data health hardening for serial novel workloads."
+    }
+  ]
+}

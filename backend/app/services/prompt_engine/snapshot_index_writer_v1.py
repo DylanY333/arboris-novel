@@ -19,14 +19,6 @@ def _sha256_hex(payload: str) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
-def _sha256_file(path: Path) -> str:
-    sha = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(8192), b""):
-            sha.update(chunk)
-    return sha.hexdigest()
-
-
 def _iso_utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -46,31 +38,52 @@ def _entry_exists(entries: List[Dict[str, Any]], snapshot_id: str) -> bool:
     return any(entry.get("snapshot_id") == snapshot_id for entry in entries)
 
 
+def _find_entry(entries: List[Dict[str, Any]], snapshot_id: str) -> Optional[Dict[str, Any]]:
+    for entry in entries:
+        if entry.get("snapshot_id") == snapshot_id:
+            return entry
+    return None
+
+
+def _canonical_snapshot_body(snapshot_body: Dict[str, Any], snapshot_id: str) -> Dict[str, Any]:
+    canonical = dict(snapshot_body)
+    canonical["snapshot_id"] = snapshot_id
+    snapshot_sha256 = _sha256_hex(_stable_json(canonical))
+    canonical["snapshot_sha256"] = snapshot_sha256
+    canonical["sha256"] = snapshot_sha256
+    return canonical
+
+
 def record_snapshot(
     *,
     snapshot_body: Dict[str, Any],
     producer_task_id: str,
     created_at: Optional[str] = None,
     root_dir: Optional[Path] = None,
-) -> bool:
+) -> Dict[str, Any]:
     root = root_dir or Path(".")
     index_path = root / INDEX_RELATIVE_PATH
 
     payload = _stable_json(snapshot_body)
     snapshot_id = _sha256_hex(payload)
+    canonical_body = _canonical_snapshot_body(snapshot_body, snapshot_id)
+    canonical_payload = _stable_json(canonical_body)
     relative_path = f"{SNAPSHOT_DIR}/{snapshot_id}.json"
     snapshot_path = root / relative_path
+    created_at_value = created_at or _iso_utc_now()
 
     snapshot_path.parent.mkdir(parents=True, exist_ok=True)
+    created = False
     if not snapshot_path.exists():
-        snapshot_path.write_text(payload + "\n", encoding="utf-8")
+        snapshot_path.write_text(canonical_payload + "\n", encoding="utf-8")
+        created = True
 
-    snapshot_sha256 = _sha256_file(snapshot_path)
+    snapshot_sha256 = canonical_body["snapshot_sha256"]
 
     entry = {
         "snapshot_id": snapshot_id,
         "snapshot_sha256": snapshot_sha256,
-        "created_at": created_at or _iso_utc_now(),
+        "created_at": created_at_value,
         "relative_path": relative_path,
         "producer_task_id": producer_task_id,
     }
@@ -80,12 +93,25 @@ def record_snapshot(
     if not isinstance(snapshots, list):
         snapshots = []
 
-    if _entry_exists(snapshots, snapshot_id):
-        return False
+    existing = _find_entry(snapshots, snapshot_id)
+    if existing is not None:
+        return {
+            "snapshot_id": existing["snapshot_id"],
+            "snapshot_sha256": existing["snapshot_sha256"],
+            "created_at": existing.get("created_at", created_at_value),
+            "relative_path": existing["relative_path"],
+            "created": False,
+        }
 
     snapshots.append(entry)
     snapshots.sort(key=lambda item: item.get("created_at", ""), reverse=True)
     index["version"] = "v1"
     index["snapshots"] = snapshots
     _write_index(index_path, index)
-    return True
+    return {
+        "snapshot_id": snapshot_id,
+        "snapshot_sha256": snapshot_sha256,
+        "created_at": created_at_value,
+        "relative_path": relative_path,
+        "created": created,
+    }

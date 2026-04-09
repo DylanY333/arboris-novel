@@ -317,7 +317,7 @@ class VectorStoreService:
                     chunk.source,
                     chunk.chunk_id,
                     text,
-                    json.dumps(chunk.embedding or []),
+                    json.dumps([float(x) for x in ((chunk.embedding.tolist() if hasattr(chunk.embedding, "tolist") else (chunk.embedding or [])))]),
                     json.dumps(metadata, ensure_ascii=False),
                     chunk_hash,
                 )

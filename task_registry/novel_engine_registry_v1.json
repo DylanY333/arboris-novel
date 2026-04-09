@@ -1,0 +1,232 @@
+{
+  "schema": "novel_engine_registry_v1",
+  "registry_version": "1.0.0",
+  "generated_by_task": "NS-ENGINE-002-IMPL-v1",
+  "engines": [
+    {
+      "engine_id": "ENG-EXPLOSIVE-INVESTIGATION",
+      "engine_name": "爆點焊接 / 異常事件 / 調查介入",
+      "engine_version": "1.0.0",
+      "engine_family": "explosive_investigation",
+      "compatibility_matrix": {
+        "prompt_engine": ["vnext-base", "investigation-overlay-v1"],
+        "storypipe": ["storypipe_v2"],
+        "evaluator": ["M16A", "M16B"]
+      },
+      "promotion_source": "M14/V4",
+      "target_reader_effects": [
+        "用異常事件強迫角色介入",
+        "讓調查節點推進局勢與代價"
+      ],
+      "reader_effect_rubric_ref": "rubrics/reader_effects/explosive_investigation_v1.json",
+      "activation_conditions": [
+        "世界中存在可追查的異常事件",
+        "主角介入能改變真相揭露順序"
+      ],
+      "required_artifacts": [
+        "worldbook",
+        "character_cards",
+        "selected_route",
+        "chapter_obligation_cards",
+        "scene_obligation_cards"
+      ],
+      "chapter_pressure_rules": [
+        "每章至少推動一個調查結論或錯誤結論",
+        "章尾必須移交新的風險或線索代價"
+      ],
+      "scene_pressure_rules": [
+        "每場景必須回答一個問題並製造下一個問題",
+        "禁止只做回顧不做推進"
+      ],
+      "hook_types": ["異常線索", "錯誤解讀", "封鎖升級"],
+      "voice_constraints_ref": "voice_registry_v1.json#shen_chaosheng_v1",
+      "world_coupling_requirements": [
+        "世界規則必須能回應異常事件",
+        "勢力反應必須可被追蹤"
+      ],
+      "obligation_requirements": [
+        "章義務需標明調查收益與代價",
+        "場義務需標明線索與阻力"
+      ],
+      "forbidden_moves": [
+        "直接揭露全部真相",
+        "用旁白代替調查過程"
+      ],
+      "anti_patterns": [
+        "調查節點只換場景不換信息",
+        "爆點只作裝飾不改變決策"
+      ],
+      "prompt_overlay_ref": "prompt_overlays/explosive_investigation_v1.json",
+      "eval_bundle_ref": "eval_bundles/explosive_investigation_v1.json",
+      "repair_playbook_ref": "repair_playbooks/explosive_investigation_v1.md"
+    },
+    {
+      "engine_id": "ENG-RULES-COGNITIVE-SURVIVAL",
+      "engine_name": "冷啟動 / 規則驅動 / 認知求生",
+      "engine_version": "1.0.0",
+      "engine_family": "rules_cognitive_survival",
+      "compatibility_matrix": {
+        "prompt_engine": ["vnext-base", "rules-survival-overlay-v1"],
+        "storypipe": ["storypipe_v2"],
+        "evaluator": ["M16A", "M16B"]
+      },
+      "promotion_source": "M14/V4",
+      "target_reader_effects": [
+        "讓讀者跟主角一起學規則",
+        "把誤判成本持續推高"
+      ],
+      "reader_effect_rubric_ref": "rubrics/reader_effects/rules_cognitive_survival_v1.json",
+      "activation_conditions": [
+        "世界存在可驗證且可違反的規則",
+        "錯誤理解規則會導致真代價"
+      ],
+      "required_artifacts": [
+        "worldbook",
+        "selected_route",
+        "chapter_obligation_cards",
+        "scene_obligation_cards"
+      ],
+      "chapter_pressure_rules": [
+        "每章至少暴露一個規則代價",
+        "章尾要留下尚未證實的規則風險"
+      ],
+      "scene_pressure_rules": [
+        "場景要讓角色測試規則或被規則反制",
+        "禁止靠作者旁白直接解題"
+      ],
+      "hook_types": ["規則裂縫", "認知誤差", "生存倒數"],
+      "voice_constraints_ref": "voice_registry_v1.json#shen_chaosheng_v1",
+      "world_coupling_requirements": [
+        "世界規則需可追溯到世界書",
+        "規則反制必須留下可驗證痕跡"
+      ],
+      "obligation_requirements": [
+        "章義務需標明規則測試點",
+        "場義務需標明誤判代價"
+      ],
+      "forbidden_moves": [
+        "規則臨時追加且無前兆",
+        "用命運巧合替代規則求生"
+      ],
+      "anti_patterns": [
+        "規則很多但不影響決策",
+        "角色只背規則不拿規則行動"
+      ],
+      "prompt_overlay_ref": "prompt_overlays/rules_cognitive_survival_v1.json",
+      "eval_bundle_ref": "eval_bundles/rules_cognitive_survival_v1.json",
+      "repair_playbook_ref": "repair_playbooks/rules_cognitive_survival_v1.md"
+    },
+    {
+      "engine_id": "ENG-COMIC-RULE-DISRUPTION",
+      "engine_name": "喜劇規則化 / 歪理自洽 / 世界反制",
+      "engine_version": "1.0.0",
+      "engine_family": "comic_rule_disruption",
+      "compatibility_matrix": {
+        "prompt_engine": ["vnext-base", "comic-rules-overlay-v1"],
+        "storypipe": ["storypipe_v2"],
+        "evaluator": ["M16A", "M16B"]
+      },
+      "promotion_source": "M14/V4",
+      "target_reader_effects": [
+        "先笑出來再意識到代價",
+        "讓世界對歪理做有邏輯的反制"
+      ],
+      "reader_effect_rubric_ref": "rubrics/reader_effects/comic_rule_disruption_v1.json",
+      "activation_conditions": [
+        "世界可容納歪理規則並反制",
+        "角色行動能把笑點轉成後果"
+      ],
+      "required_artifacts": [
+        "worldbook",
+        "character_cards",
+        "chapter_obligation_cards",
+        "scene_obligation_cards"
+      ],
+      "chapter_pressure_rules": [
+        "每章至少完成一個笑點與一個代價閉環",
+        "章尾要把笑點推成新的風險"
+      ],
+      "scene_pressure_rules": [
+        "場景必須同時承擔喜劇與推進",
+        "禁止只有梗沒有局勢變化"
+      ],
+      "hook_types": ["規則歪打", "世界反噬", "身份錯位"],
+      "voice_constraints_ref": "voice_registry_v1.json#ruan_wudeng_v1",
+      "world_coupling_requirements": [
+        "笑點必須受世界規則約束",
+        "世界反制需要能持續累積"
+      ],
+      "obligation_requirements": [
+        "章義務需定義笑點的後果",
+        "場義務需定義誤打誤撞的推進"
+      ],
+      "forbidden_moves": [
+        "純插科打諢而不承擔後果",
+        "靠角色降智維持喜劇"
+      ],
+      "anti_patterns": [
+        "笑點與主線脫節",
+        "同一笑法跨章重複"
+      ],
+      "prompt_overlay_ref": "prompt_overlays/comic_rule_disruption_v1.json",
+      "eval_bundle_ref": "eval_bundles/comic_rule_disruption_v1.json",
+      "repair_playbook_ref": "repair_playbooks/comic_rule_disruption_v1.md"
+    },
+    {
+      "engine_id": "ENG-EMOTIONAL-STATUS-ASCENT",
+      "engine_name": "低處痛感 / 被點名 / 身份反差 / 奇觀抬升",
+      "engine_version": "1.0.0",
+      "engine_family": "emotional_status_ascent",
+      "compatibility_matrix": {
+        "prompt_engine": ["vnext-base", "status-ascent-overlay-v1"],
+        "storypipe": ["storypipe_v2"],
+        "evaluator": ["M16A", "M16B"]
+      },
+      "promotion_source": "M14/V4",
+      "target_reader_effects": [
+        "先感到低處痛感，再看到抬升奇觀",
+        "讓身份反差帶來真成本與真爽點"
+      ],
+      "reader_effect_rubric_ref": "rubrics/reader_effects/emotional_status_ascent_v1.json",
+      "activation_conditions": [
+        "主角存在明顯低處痛點",
+        "抬升節點必須改變他人對主角的看法"
+      ],
+      "required_artifacts": [
+        "worldbook",
+        "character_cards",
+        "selected_route",
+        "chapter_obligation_cards"
+      ],
+      "chapter_pressure_rules": [
+        "每章至少讓身份壓力升高或反轉一次",
+        "章尾需把情緒收益與代價一起移交"
+      ],
+      "scene_pressure_rules": [
+        "場景需定義誰在觀看主角的變化",
+        "禁止只說爽感不展示代價"
+      ],
+      "hook_types": ["被點名奇觀", "身份翻轉", "情緒逆襲"],
+      "voice_constraints_ref": "voice_registry_v1.json#gu_huanzhe_v1",
+      "world_coupling_requirements": [
+        "世界必須對身份變化產生可見反應",
+        "奇觀不能脫離世界規則"
+      ],
+      "obligation_requirements": [
+        "章義務需定義情緒收益與代價",
+        "場義務需定義觀看者與見證者"
+      ],
+      "forbidden_moves": [
+        "無成本逆襲",
+        "只靠旁白告訴讀者角色變強"
+      ],
+      "anti_patterns": [
+        "情緒抬升沒有社會回聲",
+        "低處痛感只在首章出現一次"
+      ],
+      "prompt_overlay_ref": "prompt_overlays/emotional_status_ascent_v1.json",
+      "eval_bundle_ref": "eval_bundles/emotional_status_ascent_v1.json",
+      "repair_playbook_ref": "repair_playbooks/emotional_status_ascent_v1.md"
+    }
+  ]
+}

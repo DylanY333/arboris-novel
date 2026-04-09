@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "openclaw_assistant_request_v1",
+  "type": "object",
+  "required": ["project_id", "intent", "payload_v3_ref", "constraints", "safety_mode"],
+  "additionalProperties": false,
+  "properties": {
+    "project_id": { "type": "string", "minLength": 1 },
+    "novel_id": { "type": ["string", "null"] },
+    "chapter_id": { "type": ["string", "null"] },
+    "scene_id": { "type": ["string", "null"] },
+    "intent": {
+      "type": "string",
+      "enum": ["research", "outline", "draft", "rewrite", "hook_repair", "prompt_review"]
+    },
+    "payload_v3_ref": { "type": "object" },
+    "constraints": { "type": "object" },
+    "safety_mode": { "type": "string", "enum": ["snapshot_only", "execute_guarded"] }
+  }
+}

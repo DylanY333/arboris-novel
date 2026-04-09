@@ -1,0 +1,52 @@
+31:NS-PE-001          Prompt Registry（220 prompts 模組化）       (Done)
+35:NS-PE-001-Spec     Prompt Registry Spec v1                  (Backlog)
+42:# - 與 Writing Knowledge Library（NS-SYS-906）結構保持對齊
+45:NS-PE-001-Import   Prompt Registry Importer（從 220 套提示詞） (Backlog)
+47:# - 與 NS-SYS-906-Impl 協作（Writing Knowledge Library Importer）
+54:NS-PE-002          Prompt Param Resolver v1                 (Done)
+57:NS-PE-002-Spec     Param Resolver Spec v1                  (Backlog)
+71:NS-PE-010          StoryEngine Prompt Orchestration Spec    (Backlog)
+75:#   3. Writing Knowledge Library（NS-SYS-906）如何被整合（pattern_features / writing_moves）
+77:#   5. Prompt versioning（配合 NS-PE-003）
+79:NS-PE-010-Impl     StoryEngine Prompt Orchestrator v1       (Backlog)
+90:NS-PE-003          Prompt Versioning                        (Backlog)
+94:NS-PE-004          Prompt Debug View（UI / Debug 面板）      (Backlog)
+104:NS-PE-005          Prompt Safety Boundary Spec              (Backlog / Optional)
+114:1. NS-PE-010          StoryEngine Prompt Orchestration Spec  
+115:2. NS-PE-010-Impl     Prompt Orchestrator v1  
+118:3. NS-PE-001-Spec     Prompt Registry Spec v1  
+119:4. NS-PE-002-Spec     Param Resolver Spec v1  
+122:5. NS-PE-003          Prompt Versioning  
+123:6. NS-PE-004          Prompt Debug View  
+126:7. NS-PE-001-Import   Prompt Registry Importer（220 prompts normalization）
+139:Status: PARTIALLY RECONCILED (evidence incomplete)
+142:- Tags (NS-PE-*): NONE
+144:- Commits mentioning PromptEngine/NS-PE:
+145:  - dddf8cf docs: finalize SSOT for NS-PE-GOLDEN-001 (PromptEngine Golden v1)
+148:- Baseline tasks (NS-PE-001 / NS-PE-002 / NS-PE-010 etc.) cannot be promoted/demoted using repo evidence yet (no tags/guards found).
+149:- Repo shows an additional task not present in baseline: NS-PE-GOLDEN-001.
+154:- A tag exists on main (e.g., NS-PE-XXX-Impl-vY)
+158:- git tag --list "NS-PE-*"
+159:- git log --oneline --decorate -n 200 | rg -n "NS-PE-|PromptEngine|prompt_engine"
+164:- Promote baseline Done/Backlog only if proven by the above evidence.
+172:| P1 | NS-PE-001 | Done | TBD | TBD |
+173:| P1 | NS-PE-001-Spec | Backlog | TBD | TBD |
+174:| P1 | NS-PE-001-Import | Backlog | TBD | TBD |
+175:| P2 | NS-PE-002 | Done | TBD | TBD |
+176:| P2 | NS-PE-002-Spec | Backlog | TBD | TBD |
+177:| P3 | NS-PE-010 | Backlog | TBD | TBD |
+178:| P3 | NS-PE-010-Impl | Backlog | TBD | TBD |
+179:| P4 | NS-PE-003 | Backlog | TBD | TBD |
+180:| P4 | NS-PE-004 | Backlog | TBD | TBD |
+181:| P4 | NS-PE-005 | Backlog/Optional | TBD | TBD |
+182:| Extra | NS-PE-GOLDEN-001 | (not in baseline) | commit dddf8cf | TBD (needs tag+guard) |
+191:- Hot Core SSOT v1 + guard added under TaskID NS-PE-010-Delta-HotCore-SSOT-v1 (see docs/contract/hot_core_policy_v1.md and scripts/guards/ns_pe_010_delta_hotcore_ssot_v1_run_all.sh); Hot Core index path locked to knowledge_hot_core/knowledge_index.json.
+197:NS-PE-909-Delta-E2E-Dependencies-v1
+198:NS-PE-910-Impl-SnapshotRenderer-v1
+199:NS-PE-911-E2E-FullLoop-v1
+205:6:5033011 (tag: NS-PE-911-E2E-FullLoop-v1) chore(worklog): record freeze NS-PE-911-E2E-FullLoop-v1
+206:7:d4b8615 impl(prompt_engine): freeze NS-PE-911 E2E FullLoop v1
+207:26:73defed (tag: NS-PE-910-Impl-SnapshotRenderer-v1) prompt_engine: add snapshot-only E2E renderer v1 + tests + guard (NS-PE-910 dependency)
+209:29:90d755b docs(worklog): append freeze record for NS-PE-909-Delta-E2E-Dependencies-v1
+210:30:29e8eac (tag: NS-PE-909-Delta-E2E-Dependencies-v1) spec(prompt_engine): freeze Module 6 E2E dependencies v1 (snapshot-only) + guard
+213:81:dddf8cf docs: finalize SSOT for NS-PE-GOLDEN-001 (PromptEngine Golden v1)

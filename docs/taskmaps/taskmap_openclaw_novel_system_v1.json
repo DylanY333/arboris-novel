@@ -1,0 +1,185 @@
+{
+  "schema": "ns_taskmap_v1",
+  "project": "Novel System × OpenClaw × Factory",
+  "epics": [
+    {
+      "id": "EP-00",
+      "title": "Stabilize Execution Backbone (Done)",
+      "status": "DONE",
+      "tasks": [
+        {
+          "id": "T-0001",
+          "title": "MAC_B Gateway + MAC_A Tunnel + Node Connected",
+          "owner_agent": "ops",
+          "machine": "MAC_B+MAC_A",
+          "skills": ["ns_healthcheck_v1"],
+          "definition_of_done": [
+            "openclaw nodes status shows Connected:1",
+            "curl http://127.0.0.1:18790/ returns 200 OK on MAC_A",
+            "nodes run uname succeeds"
+          ],
+          "evidence": ["healthcheck.*.txt"]
+        },
+        {
+          "id": "T-0002",
+          "title": "Codex path normalized (no wrapper hang)",
+          "owner_agent": "operator",
+          "machine": "MAC_A",
+          "skills": ["ns_node_invoke_safe"],
+          "definition_of_done": [
+            "nodes invoke codex --version returns codex-cli 0.98.0",
+            "wrapper ~/bin/codex disabled"
+          ],
+          "evidence": ["ns_node_invoke_safe.smoke.txt"]
+        }
+      ]
+    },
+    {
+      "id": "EP-01",
+      "title": "Governed Dispatch Pipeline (v4.3)",
+      "status": "IN_PROGRESS",
+      "tasks": [
+        {
+          "id": "T-0101",
+          "title": "Dispatch v4.3 skill productized",
+          "owner_agent": "operator",
+          "machine": "MAC_B",
+          "skills": ["ns_codex_dispatch_v4"],
+          "definition_of_done": [
+            "ns_codex_dispatch_v4 exists in operator workspace",
+            "ALLOW_FILES guard passes for README-only change",
+            "fallback evidence writes to handoff_outbox on failure"
+          ],
+          "evidence": ["dispatch.*.stdout.txt", "handoff_outbox/oc_evidence.*.json"]
+        },
+        {
+          "id": "T-0102",
+          "title": "Reviewer guard enforced (no untracked + allowlist)",
+          "owner_agent": "reviewer",
+          "machine": "MAC_B",
+          "skills": ["ns_reviewer_audit"],
+          "definition_of_done": [
+            "post-run blocks ?? untracked",
+            "post-run blocks files outside ALLOW_FILES"
+          ],
+          "evidence": ["dispatch.*.stdout.txt"]
+        }
+      ]
+    },
+    {
+      "id": "EP-02",
+      "title": "Plane Integration (Read + Task Runner)",
+      "status": "PLANNED",
+      "tasks": [
+        {
+          "id": "T-0201",
+          "title": "Discover Plane API endpoints from self-hosted UI (no guessing)",
+          "owner_agent": "ops",
+          "machine": "MAC_B",
+          "skills": [],
+          "definition_of_done": [
+            "Record exact API base URL + auth header method",
+            "Record endpoint for listing tasks/issues in the target project"
+          ],
+          "evidence": ["plane_api_endpoints.md"]
+        },
+        {
+          "id": "T-0202",
+          "title": "Build ns_plane_reader_v1 (pull tasks -> local queue)",
+          "owner_agent": "operator",
+          "machine": "MAC_B",
+          "skills": ["ns_plane_evidence_v1"],
+          "definition_of_done": [
+            "Fetch tasks from Plane into queue.json",
+            "Filter tasks labeled AUTO and status TODO"
+          ],
+          "evidence": ["plane_queue.json"]
+        },
+        {
+          "id": "T-0203",
+          "title": "Auto-runner (operator-only): queue -> dispatch -> evidence",
+          "owner_agent": "operator",
+          "machine": "MAC_B+MAC_A",
+          "skills": ["ns_codex_dispatch_v4", "ns_plane_evidence_v1"],
+          "definition_of_done": [
+            "Only executes tasks tagged AUTO",
+            "Each run emits evidence to handoff_outbox",
+            "On failure, task stays TODO and error is logged"
+          ],
+          "evidence": ["handoff_outbox/oc_evidence.*.json", "runner.log"]
+        }
+      ]
+    },
+    {
+      "id": "EP-03",
+      "title": "WeChat Knowledge Ingest (Route A: MAC_B dispatch → MAC_A collect)",
+      "status": "PLANNED",
+      "tasks": [
+        {
+          "id": "T-0301",
+          "title": "Define inbox/outbox contract on MAC_A",
+          "owner_agent": "ops",
+          "machine": "MAC_A",
+          "skills": ["ns_healthcheck_v1"],
+          "definition_of_done": [
+            "Create ~/WeChat_Inbox and ~/WeChat_Outbox on MAC_A",
+            "Document allowed file types and naming rules",
+            "Evidence file written to reports/"
+          ],
+          "evidence": ["wechat_ingest.contract.txt"]
+        },
+        {
+          "id": "T-0302",
+          "title": "Video transcribe pipeline (whisper best-effort)",
+          "owner_agent": "operator",
+          "machine": "MAC_A",
+          "skills": ["ns_wechat_ingest_v1"],
+          "definition_of_done": [
+            "For each video in inbox, produce transcript.txt in outbox",
+            "meta.json records toolchain and sha256",
+            "Local-only processing"
+          ],
+          "evidence": ["WeChat_Outbox/*/transcript.txt", "WeChat_Outbox/*/meta.json"]
+        },
+        {
+          "id": "T-0303",
+          "title": "Article extract pipeline (txt/md/html/pdf best-effort)",
+          "owner_agent": "operator",
+          "machine": "MAC_A",
+          "skills": ["ns_wechat_ingest_v1"],
+          "definition_of_done": [
+            "For each article file in inbox, produce content.txt in outbox",
+            "meta.json records sha256 + extraction method",
+            "Unsupported types produce meta error"
+          ],
+          "evidence": ["WeChat_Outbox/*/content.txt", "WeChat_Outbox/*/meta.json"]
+        },
+        {
+          "id": "T-0304",
+          "title": "Summarize + tag + index (RAG-ready)",
+          "owner_agent": "architect",
+          "machine": "MAC_B",
+          "skills": ["deepwiki", "summarize"],
+          "definition_of_done": [
+            "Generate summary.md + tags.json for each item (outbox)",
+            "Create batch_manifest.json for all processed items",
+            "Ready for Novel System RAG ingest"
+          ],
+          "evidence": ["WeChat_Outbox/*/summary.md", "WeChat_Outbox/batch_manifest.json"]
+        },
+        {
+          "id": "T-0305",
+          "title": "Evidence + scheduling (operator/ops controlled)",
+          "owner_agent": "ops",
+          "machine": "MAC_B",
+          "skills": ["ns_plane_evidence_v1", "ns_healthcheck_v1"],
+          "definition_of_done": [
+            "Each ingest batch emits oc_evidence JSON to handoff_outbox",
+            "Optional schedule documented, execution remains operator-only"
+          ],
+          "evidence": ["handoff_outbox/oc_evidence.*.json", "healthcheck.*.txt"]
+        }
+      ]
+    }
+  ]
+}

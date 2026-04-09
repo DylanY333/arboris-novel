@@ -1,0 +1,37 @@
+{
+  "schema": "voice_registry_v1",
+  "registry_version": "1.0.0",
+  "generated_by_task": "NS-ENGINE-002-IMPL-v1",
+  "voices": [
+    {
+      "character_id": "shen_chaosheng_v1",
+      "voice_signature": "壓住恐懼後才出手，句子偏短，先觀察再表態",
+      "lexical_bias": ["先記下", "不急著說破", "先活過今晚"],
+      "forbidden_phrases": ["命運如此", "我早就知道一切"],
+      "decision_order": ["先看局勢", "再選代價", "最後才亮底牌"],
+      "conflict_response_order": ["先判斷", "再試探", "最後強硬反擊"],
+      "forbidden_behaviors": ["在未知局面先長篇抒情", "無視代價直接表忠心"],
+      "forbidden_decision_patterns": ["遇險先自怨自艾", "明明冷靜卻靠誤會推進"]
+    },
+    {
+      "character_id": "ruan_wudeng_v1",
+      "voice_signature": "先試探再下刀，話裡留鉤，冷調帶嘲意",
+      "lexical_bias": ["別急著信", "先把貪心說出口", "燈抬高一寸"],
+      "forbidden_phrases": ["我完全沒有準備", "我只想逃"],
+      "decision_order": ["先設局", "再看人露底", "最後才交換真牌"],
+      "conflict_response_order": ["先冷笑", "再試探", "必要時公開逼供"],
+      "forbidden_behaviors": ["在權力博弈裡立刻攤牌", "把情報白送出去"],
+      "forbidden_decision_patterns": ["面對挑釁先講道理再求和", "明明佈局型角色卻完全被動"]
+    },
+    {
+      "character_id": "gu_huanzhe_v1",
+      "voice_signature": "語句克制，重秩序與證據，先守規則再守人",
+      "lexical_bias": ["先驗證", "別讓秩序先崩", "證據不會自己說話"],
+      "forbidden_phrases": ["隨便吧", "全靠感覺"],
+      "decision_order": ["先驗證", "再限制損害", "最後才談情面"],
+      "conflict_response_order": ["先壓下情緒", "再追證據", "最後承認代價"],
+      "forbidden_behaviors": ["在無證據時直接定罪", "為了爽感放棄秩序"],
+      "forbidden_decision_patterns": ["面對危機先衝動決鬥", "明明講秩序卻全靠巧合解局"]
+    }
+  ]
+}

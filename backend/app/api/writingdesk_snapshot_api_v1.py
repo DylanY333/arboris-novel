@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 from fastapi import APIRouter, HTTPException
 
@@ -25,14 +25,27 @@ def _index_path(root: Path) -> Path:
     return root / INDEX_RELATIVE_PATH
 
 
-def _load_index(root: Path) -> Dict[str, Any]:
+def _load_index(root: Path, *, allow_missing: bool = False) -> Dict[str, Any]:
     index_path = _index_path(root)
     if not index_path.exists():
+        if allow_missing:
+            return {"version": "v1", "availability": "missing", "snapshots": []}
         raise HTTPException(status_code=404, detail="snapshot_index_missing")
     try:
-        return json.loads(index_path.read_text(encoding="utf-8"))
+        payload = json.loads(index_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:  # pragma: no cover - invalid JSON should surface clearly
         raise HTTPException(status_code=500, detail="snapshot_index_invalid") from exc
+
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=500, detail="snapshot_index_invalid")
+
+    snapshots = payload.get("snapshots")
+    if not isinstance(snapshots, list):
+        payload["snapshots"] = []
+
+    payload["availability"] = "present"
+    payload.setdefault("version", "v1")
+    return payload
 
 
 def _find_entry(index: Dict[str, Any], snapshot_id: str) -> Dict[str, Any] | None:
@@ -48,7 +61,7 @@ def _find_entry(index: Dict[str, Any], snapshot_id: str) -> Dict[str, Any] | Non
 @router.get("/index")
 async def get_snapshot_index() -> Dict[str, Any]:
     root = _repo_root()
-    return _load_index(root)
+    return _load_index(root, allow_missing=True)
 
 
 @router.get("/{snapshot_id}")

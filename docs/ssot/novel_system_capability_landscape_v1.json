@@ -1,0 +1,444 @@
+{
+  "schema": "novel_system_capability_landscape_v1",
+  "generated_at_utc": "2026-03-17T00:00:00Z",
+  "current_gate": "PASS",
+  "primary_navigation_docs": [
+    "docs/arch/novel_system_architecture_atlas_v1.md",
+    "docs/arch/novel_system_full_landscape_blueprint_v1.md",
+    "docs/taskmaps/novel_system_expanded_taskmap_v1.md",
+    "docs/ssot/novel_system_module_code_prompt_map_v1.json",
+    "docs/ssot/novel_system_runtime_docker_truth_v1.json",
+    "docs/arch/novel_system_legacy_deprecation_matrix_v1.md"
+  ],
+  "runtime_spine": [
+    {
+      "stage_name": "WritingDesk",
+      "owner_module": "ns.writingdesk",
+      "status": "implemented",
+      "entrypoint_files": [
+        "frontend/src/views/WritingDesk.vue",
+        "backend/app/api/routers/openclaw_assistant.py",
+        "backend/app/api/writingdesk_snapshot_api_v1.py"
+      ]
+    },
+    {
+      "stage_name": "Orchestrator",
+      "owner_module": "ns.orchestrator",
+      "status": "implemented",
+      "entrypoint_files": [
+        "backend/app/services/orchestrator_service.py",
+        "backend/app/api/routers/orchestrator.py"
+      ]
+    },
+    {
+      "stage_name": "PromptEngine",
+      "owner_module": "ns.prompt_engine",
+      "status": "implemented",
+      "entrypoint_files": [
+        "backend/app/data/prompt_blueprints.py",
+        "backend/app/services/prompt_service.py",
+        "backend/app/api/routers/prompt_engine.py"
+      ]
+    },
+    {
+      "stage_name": "StoryEngine",
+      "owner_module": "ns.story_engine",
+      "status": "implemented",
+      "entrypoint_files": [
+        "backend/app/services/story_engine_service.py",
+        "backend/app/api/routers/story_engine.py"
+      ]
+    },
+    {
+      "stage_name": "Evaluator",
+      "owner_module": "ns.evaluator",
+      "status": "partial",
+      "entrypoint_files": [
+        "backend/app/services/evaluation_service.py"
+      ]
+    }
+  ],
+  "prompt_surface": {
+    "ideation": [
+      "backend/prompts/concept.md"
+    ],
+    "outline_generation": [
+      "backend/prompts/outline.md",
+      "knowledge_hot_core/outline/o1-chapter-goal.md",
+      "knowledge_hot_core/outline/o2-conflict-ladder.md",
+      "knowledge_hot_core/outline/o3-end-hook.md",
+      "knowledge_hot_core/outline/o4-character-cost.md",
+      "knowledge_hot_core/outline/o5-world-constraint.md",
+      "knowledge_hot_core/outline/o6-pacing-ratio.md"
+    ],
+    "main_prose_generation": [
+      "backend/prompts/writing.md",
+      "backend/prompts/screenwriting.md",
+      "knowledge_hot_core/scene/s1-opening-hook.md",
+      "knowledge_hot_core/scene/s2-conflict-progress.md",
+      "knowledge_hot_core/scene/s3-turning-point.md",
+      "knowledge_hot_core/scene/s4-emotion-curve.md",
+      "knowledge_hot_core/scene/s5-info-density.md",
+      "knowledge_hot_core/scene/s6-scene-closure.md",
+      "knowledge_hot_core/technique/t1-dialogue-conflict.md",
+      "knowledge_hot_core/technique/t2-foreshadow-plant.md",
+      "knowledge_hot_core/technique/t3-foreshadow-payoff.md",
+      "knowledge_hot_core/technique/t4-structural-twist.md",
+      "knowledge_hot_core/technique/t5-tension-amplify.md"
+    ],
+    "evaluation_and_revision": [
+      "backend/prompts/evaluation.md",
+      "backend/prompts/golden_lines.md",
+      "backend/prompts/hooks_top3.md",
+      "backend/prompts/skill_tree.md",
+      "knowledge_hot_core/revision/r1-hook-fix.md",
+      "knowledge_hot_core/revision/r2-pacing-compress.md",
+      "knowledge_hot_core/revision/r3-conflict-clarify.md",
+      "knowledge_hot_core/revision/r4-emotion-repair.md",
+      "knowledge_hot_core/revision/r5-clarity-fix.md"
+    ],
+    "ingest_and_extraction": [
+      "backend/prompts/extraction.md",
+      "backend/prompts/character_extraction.md",
+      "backend/prompts/world_extraction.md"
+    ],
+    "reference_only": [
+      "backend/prompts/220个/"
+    ]
+  },
+  "surfaced_modules": [
+    {
+      "module_id": "ns.orchestrator",
+      "status": "surfaced",
+      "runtime_tier": "runtime_core",
+      "runtime_truth_status": "proven"
+    },
+    {
+      "module_id": "ns.prompt_engine",
+      "status": "surfaced",
+      "runtime_tier": "runtime_core",
+      "runtime_truth_status": "proven"
+    },
+    {
+      "module_id": "ns.story_engine",
+      "status": "surfaced",
+      "runtime_tier": "runtime_core",
+      "runtime_truth_status": "proven"
+    },
+    {
+      "module_id": "ns.writingdesk",
+      "status": "surfaced",
+      "runtime_tier": "authoring_surface",
+      "runtime_truth_status": "proven"
+    },
+    {
+      "module_id": "ns.worldbook",
+      "status": "surfaced",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven"
+    },
+    {
+      "module_id": "ns.character",
+      "status": "surfaced",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven"
+    },
+    {
+      "module_id": "ns.data_ingest",
+      "status": "surfaced",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial"
+    },
+    {
+      "module_id": "ns.template",
+      "status": "surfaced",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial"
+    },
+    {
+      "module_id": "ns.evaluator",
+      "status": "surfaced",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial"
+    },
+    {
+      "module_id": "ns.dbqa",
+      "status": "surfaced",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "proven"
+    },
+    {
+      "module_id": "ns.debug_observability",
+      "status": "surfaced",
+      "runtime_tier": "debug_surface",
+      "runtime_truth_status": "proven"
+    },
+    {
+      "module_id": "ns.governance_multichat",
+      "status": "surfaced",
+      "runtime_tier": "runtime_support",
+      "runtime_truth_status": "partial"
+    }
+  ],
+  "adjunct_capabilities": [
+    {
+      "capability_id": "chat_assistant",
+      "status": "implemented",
+      "kind": "adjunct_product_surface",
+      "primary_paths": [
+        "backend/app/api/routers/chat_assistant.py",
+        "backend/app/services/chat_assistant_service.py",
+        "frontend/src/views/ChatAssistant.vue"
+      ]
+    },
+    {
+      "capability_id": "resource_planner_resource_binder",
+      "status": "implemented",
+      "kind": "adjunct_product_surface",
+      "primary_paths": [
+        "backend/app/api/routers/resource_binder.py",
+        "backend/app/services/resource_binder_service.py",
+        "frontend/src/views/ResourcePlanner.vue"
+      ]
+    },
+    {
+      "capability_id": "token_meter_dashboard",
+      "status": "implemented",
+      "kind": "adjunct_product_surface",
+      "primary_paths": [
+        "backend/app/api/routers/token_meter.py",
+        "backend/app/services/token_meter_service.py",
+        "frontend/src/views/TokenDashboard.vue"
+      ]
+    },
+    {
+      "capability_id": "model_council",
+      "status": "implemented_with_feature_flag",
+      "kind": "adjunct_product_surface",
+      "primary_paths": [
+        "backend/app/api/routers/council.py",
+        "backend/app/services/model_council_service.py",
+        "frontend/src/views/CouncilPanel.vue"
+      ]
+    },
+    {
+      "capability_id": "dramatic_graph_plot_graph",
+      "status": "implemented_support_surface",
+      "kind": "adjunct_product_surface",
+      "primary_paths": [
+        "backend/app/api/routers/dramatic.py",
+        "backend/app/services/dramatic_graph_service.py",
+        "backend/app/services/plot_structure_service.py",
+        "frontend/src/views/DramaticGraphView.vue",
+        "frontend/src/views/RelationshipGraphView.vue",
+        "frontend/src/views/PlotStructureView.vue"
+      ]
+    },
+    {
+      "capability_id": "inspiration_hub",
+      "status": "building",
+      "kind": "adjunct_product_surface",
+      "primary_paths": [
+        "backend/app/api/routers/inspiration.py",
+        "backend/app/services/inspiration_service.py",
+        "backend/app/services/inspiration_capture_service.py",
+        "frontend/src/views/InspirationMode.vue",
+        "frontend/src/views/InspirationCaptureView.vue"
+      ]
+    },
+    {
+      "capability_id": "creative_graph",
+      "status": "building",
+      "kind": "adjunct_product_surface",
+      "primary_paths": [
+        "backend/app/api/routers/creative.py",
+        "backend/app/services/creative_service.py"
+      ]
+    },
+    {
+      "capability_id": "engineering_context_packet",
+      "status": "building",
+      "kind": "cross_cutting_support",
+      "primary_paths": [
+        "backend/app/api/routers/context.py",
+        "backend/app/services/chapter_context_service.py",
+        "frontend/src/views/rag/AuthorRagOrchestrator.vue"
+      ]
+    },
+    {
+      "capability_id": "rewrite_assistant",
+      "status": "proto",
+      "kind": "adjunct_product_surface",
+      "primary_paths": [
+        "backend/app/api/routers/rewrite.py",
+        "backend/app/services/rewrite_assistant_service.py",
+        "frontend/src/views/RewriteAssistantView.vue"
+      ]
+    },
+    {
+      "capability_id": "voice_intent_panel",
+      "status": "partial",
+      "kind": "adjunct_product_surface",
+      "primary_paths": [
+        "backend/app/api/routers/voice.py",
+        "backend/app/services/voice_intent_service.py",
+        "frontend/src/views/VoiceCommandPanel.vue"
+      ]
+    },
+    {
+      "capability_id": "rag_story_debug",
+      "status": "implemented_debug_surface",
+      "kind": "debug_surface",
+      "primary_paths": [
+        "backend/app/api/routers/rag_debug.py",
+        "backend/app/api/routers/story_debug.py",
+        "frontend/src/views/RAGDebugView.vue",
+        "frontend/src/views/rag/RAGDebugPanelV3.vue",
+        "frontend/src/views/story/ContextInspectorView.vue"
+      ]
+    },
+    {
+      "capability_id": "resource_library_materials_highlights_batch_jobs",
+      "status": "implemented_support_surface",
+      "kind": "adjunct_product_surface",
+      "primary_paths": [
+        "backend/app/api/routers/resource_library.py",
+        "backend/app/api/routers/materials.py",
+        "backend/app/api/routers/highlights.py",
+        "backend/app/api/routers/batch_jobs.py",
+        "frontend/src/views/ResourceLibrary.vue",
+        "frontend/src/views/HighlightLibraryView.vue",
+        "frontend/src/views/BatchJobs.vue"
+      ]
+    },
+    {
+      "capability_id": "sandbox",
+      "status": "operational_only",
+      "kind": "non_module_operational_guard",
+      "primary_paths": []
+    },
+    {
+      "capability_id": "external_resource_search",
+      "status": "partial_distributed",
+      "kind": "cross_cutting_support",
+      "primary_paths": [
+        "backend/app/api/routers/rag_engine.py",
+        "backend/app/services/rag_engine_service.py",
+        "backend/app/api/routers/resource_library.py",
+        "backend/app/api/routers/materials.py"
+      ]
+    },
+    {
+      "capability_id": "de_ai_taste_layer",
+      "status": "cross_cutting_building_layer",
+      "kind": "prompt_and_evaluator_layer",
+      "primary_paths": [
+        "backend/prompts/golden_lines.md",
+        "backend/prompts/hooks_top3.md",
+        "backend/prompts/skill_tree.md",
+        "knowledge_hot_core/revision/",
+        "knowledge_hot_core/scene/",
+        "knowledge_hot_core/technique/"
+      ]
+    }
+  ],
+  "planned_or_spec_led_domains": [
+    {
+      "domain_id": "context_engineering",
+      "status": "spec_led",
+      "spec_paths": [
+        "openspec/specs/system/context_engineering_spec.md"
+      ]
+    },
+    {
+      "domain_id": "toon_format",
+      "status": "spec_led_partial_runtime",
+      "spec_paths": [
+        "openspec/specs/system/toon_format_spec.md",
+        "openspec/specs/system/toon_spec.md"
+      ]
+    },
+    {
+      "domain_id": "system_soul_cross_spec_governance",
+      "status": "spec_led",
+      "spec_paths": [
+        "openspec/specs/system/system_soul_spec.md",
+        "openspec/specs/system/cross_spec_governance_spec.md"
+      ]
+    },
+    {
+      "domain_id": "writing_knowledge_library",
+      "status": "building",
+      "spec_paths": [
+        "openspec/specs/system/writing_knowledge_library_spec.md"
+      ],
+      "code_paths": [
+        "backend/app/services/writing_knowledge/writing_knowledge_importer.py"
+      ]
+    },
+    {
+      "domain_id": "pattern_and_conflict_stack",
+      "status": "spec_led",
+      "spec_paths": [
+        "openspec/specs/rag/pattern_miner_spec.md",
+        "openspec/specs/rag/scene_beat_extractor_spec.md",
+        "openspec/specs/rag/conflict_pattern_detector_spec.md",
+        "openspec/specs/rag/conflict_ruleset_spec.md",
+        "openspec/specs/rag/conflict_to_template_ranking_spec.md"
+      ]
+    },
+    {
+      "domain_id": "template_lifecycle_builder_v2",
+      "status": "spec_led_partial_runtime",
+      "spec_paths": [
+        "openspec/specs/rag/template_library_spec.md",
+        "openspec/specs/rag/template_library_builder_v2_spec.md",
+        "openspec/specs/rag/template_lifecycle_spec.md"
+      ]
+    },
+    {
+      "domain_id": "evaluator_deepening",
+      "status": "spec_led_partial_runtime",
+      "spec_paths": [
+        "openspec/specs/eval/pattern_fit_scorer_spec.md",
+        "openspec/specs/eval/revision_advisor_spec.md",
+        "openspec/specs/eval/scene_quality_predictor_spec.md"
+      ]
+    },
+    {
+      "domain_id": "worldbook_universe_pack_provenance",
+      "status": "building",
+      "spec_paths": [
+        "openspec/specs/worldbook/worldbook_provenance_tracking_spec.md",
+        "openspec/specs/worldbook/universe_pack_data_flow_spec.md",
+        "openspec/specs/worldbook/universe_pack_format_spec.md"
+      ],
+      "code_paths": [
+        "backend/app/services/worldbook/universe_pack_loader.py"
+      ]
+    },
+    {
+      "domain_id": "multi_db_health_matrix",
+      "status": "spec_led_partial_runtime",
+      "spec_paths": [
+        "openspec/specs/qa/dbqa_pipeline_integration_spec.md",
+        "openspec/specs/qa/multi_db_health_matrix_spec.md"
+      ]
+    },
+    {
+      "domain_id": "scenario_history_workflow_memory",
+      "status": "spec_led",
+      "spec_paths": [
+        "openspec/specs/workflow/scenario_history_spec.md",
+        "openspec/specs/workflow/scenario_history_ssot_spec.md"
+      ]
+    }
+  ],
+  "steady_state_goal": [
+    "Use main repo docs and locator as the architecture reading layer instead of plane_import.",
+    "Develop by module and product track rather than by authority extension family naming.",
+    "Treat PromptEngine and runtime prompt locator as the canonical answer for prompt ownership.",
+    "Keep ns.data_ingest:novel_decomp visible as a real runtime gap until end-to-end chain proof exists.",
+    "Keep DBQA on product iteration instead of returning to authority inflation."
+  ]
+}

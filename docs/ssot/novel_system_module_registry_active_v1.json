@@ -1,0 +1,9 @@
+{
+  "schema": "novel_system_module_registry_active_pointer_v1",
+  "generated_at_utc": "2026-03-17T09:39:37Z",
+  "active_registry_version": "v4",
+  "active_registry_path": "docs/ssot/novel_system_module_registry_v4.json",
+  "previous_registry_path": "docs/ssot/novel_system_module_registry_v2.json",
+  "active_registry_sha256": "8c391953c575a45fd9a4eeced937be83ad72bff06c1cf556d315d134b23dfa9e",
+  "source_local_registry_ref": "docs/ssot/source_snapshots/novel_system_module_registry_authoritative_v4.snapshot.json"
+}

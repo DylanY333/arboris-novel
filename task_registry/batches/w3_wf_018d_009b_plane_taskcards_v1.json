@@ -1,0 +1,39 @@
+{
+  "schema": "plane_taskcards_batch_v1",
+  "batch_id": "w3_wf_018d_009b_v1",
+  "source": "w3_round3_v3_human_patch_hardening",
+  "created_at": "2026-02-19T02:04:27Z",
+  "tasks": [
+    {
+      "task_id": "W3-WF-018D",
+      "title": "Human Patch Reuse Priority Before Codex Env Guard",
+      "type": "SYSTEM",
+      "priority": "P0",
+      "status": "PLANNED",
+      "depends_on": ["W3-WF-018","W3-WF-017C","W3-WF-013","W3-WF-014"],
+      "acceptance": [
+        "In MODE=drain with valid human_patch.receipt.json + proposed.patch>0: HUMAN_PATCH_REUSE=true and HUMAN_PATCH_REUSE_REASON=ok.",
+        "In same case: CODEX_ENV_GUARD_OK=skipped and CODEX_ENV_GUARD_REASON=human_patch_reuse.",
+        "In same case: CODEX_RUNS=0, CODEX_EXIT=0, CODEX_PATCH_BYTES equals receipt patch_bytes (or file bytes).",
+        "In same case: must NOT emit SKIP_REASON=codex_env_not_ready.",
+        "HUMAN_PATCH_REUSE_REASON must never be not_checked in drain mode."
+      ],
+      "notes": "018D already effective in code (no diff this round); this card registers the behavior into Plane for drift prevention."
+    },
+    {
+      "task_id": "W3-WF-009B",
+      "title": "Evidence Gate Accepts Human Patch Evidence Source",
+      "type": "GATE",
+      "priority": "P0",
+      "status": "PLANNED",
+      "depends_on": ["W3-WF-009","W3-WF-018D"],
+      "acceptance": [
+        "If human_patch.receipt.json(ok=true) and proposed.patch>0 exist for a task: evidence gate MUST PASS even if codex.exitcode.txt / codex.last_message.txt are missing.",
+        "Receipt (on FAIL) MUST include evidence_source_by_task or equivalent fields showing whether codex or human_patch was used/attempted.",
+        "Codex route remains fail-closed: codex_exit!=0 OR patch_bytes==0 => FAIL.",
+        "Human patch route remains fail-closed: invalid/expired receipt OR patch_bytes==0 => FAIL."
+      ],
+      "notes": "Implemented and committed as c32eefa; this card registers it into Plane."
+    }
+  ]
+}

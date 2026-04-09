@@ -1,4 +1,5 @@
 import hashlib
+import json
 from pathlib import Path
 
 from app.services.prompt_engine import e2e_render_snapshot_v1
@@ -17,45 +18,62 @@ def file_sha256(path: Path) -> str:
     return sha.hexdigest()
 
 
+def read_snapshot(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def test_index_create_and_append(tmp_path: Path) -> None:
     index_path = tmp_path / "data/snapshots/snapshot_index.json"
 
-    record_snapshot(
+    created = record_snapshot(
         snapshot_body={"a": 1},
         producer_task_id="NS-PE-911-E2E-FullLoop-v1",
         created_at="2025-01-01T00:00:00Z",
         root_dir=tmp_path,
     )
+    assert created["created"] is True
+    assert created["created_at"] == "2025-01-01T00:00:00Z"
     data = read_index(index_path)
     assert data["version"] == "v1"
     assert len(data["snapshots"]) == 1
     entry = data["snapshots"][0]
     snapshot_path = tmp_path / entry["relative_path"]
-    assert file_sha256(snapshot_path) == entry["snapshot_sha256"]
+    assert created["snapshot_id"] == entry["snapshot_id"]
+    assert created["snapshot_sha256"] == entry["snapshot_sha256"]
+    assert created["relative_path"] == entry["relative_path"]
+    persisted = read_snapshot(snapshot_path)
+    assert persisted["snapshot_id"] == entry["snapshot_id"]
+    assert persisted["snapshot_sha256"] == entry["snapshot_sha256"]
+    assert persisted["sha256"] == entry["snapshot_sha256"]
 
-    record_snapshot(
+    created_second = record_snapshot(
         snapshot_body={"b": 2},
         producer_task_id="NS-PE-911-E2E-FullLoop-v1",
         created_at="2025-01-02T00:00:00Z",
         root_dir=tmp_path,
     )
+    assert created_second["created"] is True
     data = read_index(index_path)
     assert len(data["snapshots"]) == 2
     assert data["snapshots"][0]["created_at"] == "2025-01-02T00:00:00Z"
     entry = data["snapshots"][0]
     snapshot_path = tmp_path / entry["relative_path"]
-    assert file_sha256(snapshot_path) == entry["snapshot_sha256"]
+    assert created_second["snapshot_id"] == entry["snapshot_id"]
+    assert created_second["snapshot_sha256"] == entry["snapshot_sha256"]
+    persisted = read_snapshot(snapshot_path)
+    assert persisted["snapshot_id"] == entry["snapshot_id"]
+    assert persisted["snapshot_sha256"] == entry["snapshot_sha256"]
 
 
 def test_idempotent_snapshot_id(tmp_path: Path) -> None:
     index_path = tmp_path / "data/snapshots/snapshot_index.json"
-    record_snapshot(
+    first = record_snapshot(
         snapshot_body={"x": 1},
         producer_task_id="NS-PE-911-E2E-FullLoop-v1",
         created_at="2025-01-01T00:00:00Z",
         root_dir=tmp_path,
     )
-    record_snapshot(
+    second = record_snapshot(
         snapshot_body={"x": 1},
         producer_task_id="NS-PE-911-E2E-FullLoop-v1",
         created_at="2025-01-01T00:00:00Z",
@@ -65,7 +83,13 @@ def test_idempotent_snapshot_id(tmp_path: Path) -> None:
     assert len(data["snapshots"]) == 1
     entry = data["snapshots"][0]
     snapshot_path = tmp_path / entry["relative_path"]
-    assert file_sha256(snapshot_path) == entry["snapshot_sha256"]
+    assert first["created"] is True
+    assert second["created"] is False
+    assert first["snapshot_id"] == second["snapshot_id"] == entry["snapshot_id"]
+    assert first["snapshot_sha256"] == second["snapshot_sha256"] == entry["snapshot_sha256"]
+    persisted = read_snapshot(snapshot_path)
+    assert persisted["snapshot_id"] == entry["snapshot_id"]
+    assert persisted["snapshot_sha256"] == entry["snapshot_sha256"]
 
 
 def test_renderer_calls_writer(monkeypatch) -> None:

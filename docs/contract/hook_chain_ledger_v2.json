@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "hook_chain_ledger_v2",
+  "type": "object",
+  "required": ["hook_id", "introduced_chapter", "intensity_score", "expected_resolve_chapter", "status", "payoff_type", "reader_retention_target", "linked_scene_ids"],
+  "additionalProperties": false,
+  "properties": {
+    "hook_id": {"type": "string", "minLength": 1},
+    "introduced_chapter": {"type": "string", "minLength": 1},
+    "intensity_score": {"type": "number", "minimum": 0, "maximum": 1},
+    "expected_resolve_chapter": {"type": "string", "minLength": 1},
+    "status": {"type": "string", "enum": ["open", "resolved", "overdue"]},
+    "resolve_chapter": {"type": ["string", "null"]},
+    "payoff_type": {"type": "string", "minLength": 1},
+    "reader_retention_target": {"type": "number", "minimum": 0, "maximum": 1},
+    "linked_scene_ids": {"type": "array", "items": {"type": "string"}},
+    "created_at": {"type": ["string", "null"]},
+    "updated_at": {"type": ["string", "null"]}
+  }
+}

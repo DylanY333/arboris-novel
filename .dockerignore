@@ -24,6 +24,14 @@ Jenkinsfile
 *~
 .DS_Store
 
+# Local Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+
 # Environment files
 .env
 .env.*

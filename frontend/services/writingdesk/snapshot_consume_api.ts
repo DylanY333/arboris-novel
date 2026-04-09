@@ -14,12 +14,24 @@ export type SnapshotConsumeResult =
       ok: true;
       snapshot: {
         task_id: string;
+        snapshot_id: string;
+        snapshot_sha256: string;
         sha256?: string;
         payload_v3: Record<string, any>;
         rendered: Record<string, any>;
         meta: {
           prompt_blocks_result?: Record<string, any>;
           hotcore_orchestrator?: string;
+          evaluation_source?: string;
+          evaluation_hash?: string;
+          snapshot_created_at?: string;
+        };
+        next_gen_seed?: {
+          enabled: boolean;
+          source?: string;
+          revision_ref?: string | null;
+          intent?: string | null;
+          seed_payload_ref?: string | null;
         };
       };
     }
@@ -31,6 +43,21 @@ export type SnapshotConsumeResult =
 const EXPECTED_TASK_ID = "NS-PE-911-E2E-FullLoop-v1";
 const API_BASE = "/api/writingdesk/snapshots";
 const INDEX_API_PATH = `${API_BASE}/index`;
+
+function stableStringify(value: unknown): string {
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => stableStringify(item)).join(",")}]`;
+  }
+  if (value && typeof value === "object") {
+    const entries = Object.entries(value as Record<string, unknown>).sort(([left], [right]) =>
+      left.localeCompare(right),
+    );
+    return `{${entries
+      .map(([key, item]) => `${JSON.stringify(key)}:${stableStringify(item)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
 
 type SnapshotIndexRecord = {
   snapshot_id: string;
@@ -83,7 +110,15 @@ export function consumeSnapshot(snapshot: unknown): SnapshotConsumeResult {
     return { ok: false, error: "missing_snapshot" };
   }
   const taskId = data.task_id;
+  const snapshotId = data.snapshot_id;
+  const snapshotSha256 = data.snapshot_sha256;
   if (typeof taskId !== "string" || !taskId.length) {
+    return { ok: false, error: "missing_required_fields" };
+  }
+  if (typeof snapshotId !== "string" || !snapshotId.length) {
+    return { ok: false, error: "missing_required_fields" };
+  }
+  if (typeof snapshotSha256 !== "string" || !snapshotSha256.length) {
     return { ok: false, error: "missing_required_fields" };
   }
   if (taskId !== EXPECTED_TASK_ID) {
@@ -103,12 +138,33 @@ export function consumeSnapshot(snapshot: unknown): SnapshotConsumeResult {
   if (!meta || typeof meta !== "object") {
     return { ok: false, error: "missing_required_fields" };
   }
+  if (meta.evaluation_source !== "payload_v3.evaluator_context") {
+    return { ok: false, error: "missing_required_fields" };
+  }
+  if (!("generation_result" in rendered) || rendered.generation_result == null) {
+    return { ok: false, error: "missing_required_fields" };
+  }
+  if (!("evaluation_preview" in rendered) || rendered.evaluation_preview == null) {
+    return { ok: false, error: "missing_required_fields" };
+  }
+  if (stableStringify(rendered.evaluation_preview) !== stableStringify(payload_v3.evaluator_context)) {
+    return { ok: false, error: "missing_required_fields" };
+  }
+  if (
+    data.next_gen_seed &&
+    typeof data.next_gen_seed === "object" &&
+    Boolean((data.next_gen_seed as Record<string, unknown>).enabled)
+  ) {
+    return { ok: false, error: "missing_required_fields" };
+  }
 
   return {
     ok: true,
     snapshot: {
       task_id: taskId,
-      sha256: typeof data.sha256 === "string" ? data.sha256 : undefined,
+      snapshot_id: snapshotId,
+      snapshot_sha256: snapshotSha256,
+      sha256: typeof data.sha256 === "string" ? data.sha256 : snapshotSha256,
       payload_v3: payload_v3 as Record<string, any>,
       rendered: rendered as Record<string, any>,
       meta: {
@@ -118,7 +174,37 @@ export function consumeSnapshot(snapshot: unknown): SnapshotConsumeResult {
             : undefined,
         hotcore_orchestrator:
           typeof meta.hotcore_orchestrator === "string" ? meta.hotcore_orchestrator : undefined,
+        evaluation_source:
+          typeof meta.evaluation_source === "string" ? meta.evaluation_source : undefined,
+        evaluation_hash: typeof meta.evaluation_hash === "string" ? meta.evaluation_hash : undefined,
+        snapshot_created_at:
+          typeof meta.snapshot_created_at === "string" ? meta.snapshot_created_at : undefined,
       },
+      next_gen_seed:
+        data.next_gen_seed && typeof data.next_gen_seed === "object"
+          ? {
+              enabled: Boolean((data.next_gen_seed as Record<string, unknown>).enabled),
+              source:
+                typeof (data.next_gen_seed as Record<string, unknown>).source === "string"
+                  ? ((data.next_gen_seed as Record<string, unknown>).source as string)
+                  : undefined,
+              revision_ref:
+                typeof (data.next_gen_seed as Record<string, unknown>).revision_ref === "string" ||
+                (data.next_gen_seed as Record<string, unknown>).revision_ref === null
+                  ? ((data.next_gen_seed as Record<string, unknown>).revision_ref as string | null)
+                  : undefined,
+              intent:
+                typeof (data.next_gen_seed as Record<string, unknown>).intent === "string" ||
+                (data.next_gen_seed as Record<string, unknown>).intent === null
+                  ? ((data.next_gen_seed as Record<string, unknown>).intent as string | null)
+                  : undefined,
+              seed_payload_ref:
+                typeof (data.next_gen_seed as Record<string, unknown>).seed_payload_ref === "string" ||
+                (data.next_gen_seed as Record<string, unknown>).seed_payload_ref === null
+                  ? ((data.next_gen_seed as Record<string, unknown>).seed_payload_ref as string | null)
+                  : undefined,
+            }
+          : undefined,
     },
   };
 }

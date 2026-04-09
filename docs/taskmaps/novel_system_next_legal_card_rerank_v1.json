@@ -1,0 +1,96 @@
+{
+  "schema": "novel_system_next_legal_card_rerank_v1",
+  "generated_at": "2026-03-18",
+  "repo_root": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced",
+  "mainline_layers": [
+    {
+      "layer": "WritingDesk",
+      "status": "proven",
+      "rerank_driving": true
+    },
+    {
+      "layer": "Orchestrator",
+      "status": "proven",
+      "rerank_driving": true
+    },
+    {
+      "layer": "PromptEngine",
+      "status": "proven",
+      "rerank_driving": true
+    },
+    {
+      "layer": "StoryEngine",
+      "status": "proven",
+      "rerank_driving": true
+    },
+    {
+      "layer": "Evaluator",
+      "status": "proven",
+      "rerank_driving": true
+    },
+    {
+      "layer": "DBQA",
+      "status": "proven",
+      "rerank_driving": false
+    },
+    {
+      "layer": "DataIngest",
+      "status": "partial",
+      "rerank_driving": true,
+      "notes": "Scoped novel_decomp closure is proven, but broader DataIngest layer closure is not globally proven by the current evidence set."
+    }
+  ],
+  "resolved_gaps": [
+    {
+      "task_id": "NS-DATA-INGEST-NOVEL-DECOMP-RUNTIME-CHAIN-001",
+      "layer": "DataIngest",
+      "subdomain": "novel_decomp",
+      "reason": "repo_truth_already_proven"
+    }
+  ],
+  "unresolved_gaps": [
+    {
+      "layer": "DataIngest",
+      "status": "partial",
+      "reason": "layer_scope_still_unproven_beyond_scoped_novel_decomp_chain"
+    }
+  ],
+  "candidate_pool": [
+    {
+      "task_id": "NS-DATA-INGEST-NOVEL-DECOMP-RUNTIME-CHAIN-001",
+      "source": "docs/taskmaps/novel_system_taskmap_brief_v1.md",
+      "eligible": false,
+      "exclusion_reason": "repo_truth_already_proven"
+    }
+  ],
+  "selection_rule": "runtime_gap > partial; upstream priority; existing-task-only; locked sources only",
+  "next_legal_product_card": "RERANK_BLOCKED",
+  "blocked_reason": "DataIngest remains unresolved at layer scope, but no surviving existing task ID from the locked candidate sources legally represents that remaining gap.",
+  "decision_trace": [
+    {
+      "step": 1,
+      "decision": "accept current repo truth as the only scheduling truth",
+      "evidence": "P7 proof suite and focused novel_decomp runtime-chain suite pass on macA truth repo"
+    },
+    {
+      "step": 2,
+      "decision": "mark WritingDesk and Evaluator as proven",
+      "evidence": "payload_v3.evaluator_context -> canonical snapshot -> WritingDesk revision surface is repo-truth proven"
+    },
+    {
+      "step": 3,
+      "decision": "retire NS-DATA-INGEST-NOVEL-DECOMP-RUNTIME-CHAIN-001",
+      "reason": "repo_truth_already_proven"
+    },
+    {
+      "step": 4,
+      "decision": "keep DataIngest partial",
+      "reason": "scoped novel_decomp closure does not auto-promote the whole layer to proven"
+    },
+    {
+      "step": 5,
+      "decision": "return RERANK_BLOCKED",
+      "reason": "remaining unresolved rerank-driving layer exists, but no surviving existing task ID remains in the locked candidate pool"
+    }
+  ]
+}

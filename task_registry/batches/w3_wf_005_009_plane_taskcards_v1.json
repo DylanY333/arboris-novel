@@ -1,0 +1,83 @@
+{
+  "schema": "plane_taskcards_batch_v1",
+  "batch_id": "w3_wf_005_009_v1",
+  "source": "codex_onion_audit_round9",
+  "created_at": "2026-02-11T00:00:00Z",
+  "tasks": [
+    {
+      "task_id": "W3-WF-005",
+      "title": "Core Scope Guard",
+      "type": "GOV",
+      "priority": "P0",
+      "status": "PLANNED",
+      "depends_on": [],
+      "acceptance": [
+        "All audit reports enforce exclusion patterns: artifacts/sandbox/.tmp_repo_/_trash_dupes/.git.",
+        "Any report containing excluded paths fails with non-zero exit."
+      ],
+      "notes": "Defines deterministic in-scope/out-of-scope boundary for portfolio scans."
+    },
+    {
+      "task_id": "W3-WF-006",
+      "title": "Path Parameterization Wave-1",
+      "type": "IMPL",
+      "priority": "P0",
+      "status": "PLANNED",
+      "depends_on": [
+        "W3-WF-005"
+      ],
+      "acceptance": [
+        "Hardcoded PROJECT_ROOT/MSWEA_FACTORY_ROOT/GIT_STATION_ROOT literals removed from executable paths.",
+        "Validation grep returns zero matches in executable scripts for fixed literals."
+      ],
+      "notes": "Wave-1 scope: PROJECT_ROOT, MSWEA_FACTORY_ROOT, GIT_STATION_ROOT."
+    },
+    {
+      "task_id": "W3-WF-007",
+      "title": "Toolchain Bin Decouple",
+      "type": "IMPL",
+      "priority": "P1",
+      "status": "PLANNED",
+      "depends_on": [
+        "W3-WF-006"
+      ],
+      "acceptance": [
+        "No hardcoded /opt/homebrew/bin/git in executable harness/guards.",
+        "No hardcoded /opt/homebrew/bin/python3.11 in executable harness/guards.",
+        "Fallback variables exist: GIT_BIN and PYTHON_BIN."
+      ],
+      "notes": "Portable binary resolution with env fallbacks."
+    },
+    {
+      "task_id": "W3-WF-008",
+      "title": "Progress Reconciler",
+      "type": "SYSTEM",
+      "priority": "P0",
+      "status": "PLANNED",
+      "depends_on": [
+        "W3-WF-005"
+      ],
+      "acceptance": [
+        "Emit reconcile.report.json from task_registry + WID map + artifacts.",
+        "Report contains keys: artifact_only, wid_only, registry_only, evidence_complete."
+      ],
+      "notes": "Bridges planning records with execution evidence."
+    },
+    {
+      "task_id": "W3-WF-009",
+      "title": "Evidence Completeness Gate",
+      "type": "GATE",
+      "priority": "P1",
+      "status": "PLANNED",
+      "depends_on": [
+        "W3-WF-008"
+      ],
+      "acceptance": [
+        "Selected W3 task classes require confirm.receipt.json, codex.exitcode.txt, proposed.patch, codex.last_message.txt.",
+        "Missing any required evidence file triggers gate failure with receipt."
+      ],
+      "notes": "Turns evidence completeness into deterministic pass/fail policy."
+    }
+  ]
+}
+

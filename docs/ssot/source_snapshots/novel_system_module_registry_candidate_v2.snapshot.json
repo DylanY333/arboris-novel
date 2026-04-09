@@ -1,0 +1,665 @@
+{
+  "schema": "novel_system_module_registry_v2_candidate",
+  "status": "BACKBONE_REGISTRY_CANDIDATE",
+  "generated_at_utc": "2026-03-15T18:32:30Z",
+  "authoritative_repo_root": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced",
+  "read_transport": {
+    "host": "mac_a_gitstation",
+    "mode": "ssh_read_only"
+  },
+  "source_registry_ref": "docs/ssot/novel_system_module_registry_v1.json",
+  "source_prompt_locator_ref": "docs/ssot/novel_system_runtime_prompt_locator_v1.json",
+  "source_boundary_freeze_ref": "docs/arch/novel_system_phase1_boundary_freeze_v1.md",
+  "registry_upgrade_reason": "Current authoritative registry contains 5 modules and lacks the governance-first 12-module schema.",
+  "bounded_contexts": [
+    {
+      "context_id": "data_knowledge",
+      "name": "Data & Knowledge",
+      "purpose": "Worldbook, character, RAG, vector, normalization, and import flows."
+    },
+    {
+      "context_id": "composition_engine",
+      "name": "Composition Engine",
+      "purpose": "Orchestration, story generation, prompt assembly, evaluation handoff, and revision logic."
+    },
+    {
+      "context_id": "author_experience",
+      "name": "Author Experience",
+      "purpose": "WritingDesk, OpenClaw assistant, and dashboard-facing author workflows."
+    },
+    {
+      "context_id": "governance_release_truth",
+      "name": "Governance & Release Truth",
+      "purpose": "Review packets, truth reports, rollout boards, cutover, and task registry contracts."
+    },
+    {
+      "context_id": "platform_runtime",
+      "name": "Platform & Runtime",
+      "purpose": "LLM/config/auth/token/provider/runtime operations and shared infra."
+    }
+  ],
+  "modules": [
+    {
+      "module_id": "ns.data_ingest",
+      "module_name": "Data / Ingest",
+      "status": "partial",
+      "bounded_context": "data_knowledge",
+      "owner_paths": [
+        "backend/app/services/rag/query_planner_service.py",
+        "backend/app/services/rag/material_grouping_service.py",
+        "backend/app/services/rag/asr_validator_v1.py",
+        "backend/app/repositories/worldbook_repository.py"
+      ],
+      "public_contract_refs": [
+        "openspec/specs/worldbook/worldbook_rag_integration_spec.md",
+        "openspec/specs/qa/dbqa_pipeline_integration_spec.md"
+      ],
+      "ui_surfaces": [],
+      "api_surfaces": [],
+      "test_refs": [
+        "backend/tests/services/rag/test_asr_validator_v1.py",
+        "backend/tests/test_material_grouping_service.py",
+        "backend/tests/services/rag/test_query_planner_service.py"
+      ],
+      "process_entrypoints": [],
+      "prompt_ownership": {
+        "kind": "explicit_none",
+        "assets": []
+      },
+      "known_gaps": [
+        "Novel decomposition and ingest entrypoints are still represented through legacy module maps rather than a dedicated surfaced runtime service boundary."
+      ],
+      "authoritative_repo_root": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced",
+      "last_validated_at": "2026-03-15T18:32:30Z"
+    },
+    {
+      "module_id": "ns.template",
+      "module_name": "Template",
+      "status": "partial",
+      "bounded_context": "composition_engine",
+      "owner_paths": [
+        "backend/app/services/rag/template_builder_v2.py",
+        "backend/app/services/rag/template_registry.py",
+        "backend/app/services/rag/template_lifecycle_engine.py",
+        "backend/app/services/rag/template_ranking_service.py"
+      ],
+      "public_contract_refs": [
+        "openspec/specs/rag/template_library_builder_v2_spec.md",
+        "openspec/specs/rag/template_lifecycle_spec.md",
+        "openspec/specs/rag/conflict_to_template_ranking_spec.md"
+      ],
+      "ui_surfaces": [],
+      "api_surfaces": [],
+      "test_refs": [
+        "backend/tests/test_template_registry.py",
+        "backend/tests/services/test_template_ranking_service.py",
+        "backend/tests/services/rag/test_template_lifecycle_engine.py",
+        "tests/rag/test_template_builder_v2.py"
+      ],
+      "process_entrypoints": [],
+      "prompt_ownership": {
+        "kind": "explicit_none",
+        "assets": []
+      },
+      "known_gaps": [
+        "Template layer still reaches runtime primarily through Orchestrator and StoryEngine rather than its own first-class process entrypoint."
+      ],
+      "authoritative_repo_root": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced",
+      "last_validated_at": "2026-03-15T18:32:30Z"
+    },
+    {
+      "module_id": "ns.orchestrator",
+      "module_name": "Orchestrator",
+      "status": "surfaced",
+      "bounded_context": "composition_engine",
+      "owner_paths": [
+        "backend/app/api/routers/orchestrator.py",
+        "backend/app/services/orchestrator_service.py"
+      ],
+      "public_contract_refs": [
+        "openspec/specs/rag/orchestrator_v3_spec.md",
+        "backend/app/schemas/resource_plan.py"
+      ],
+      "ui_surfaces": [
+        "frontend/src/api/orchestrator.ts",
+        "frontend/src/stores/orchestrator.ts"
+      ],
+      "api_surfaces": [
+        "backend/app/api/routers/orchestrator.py"
+      ],
+      "test_refs": [
+        "backend/tests/services/test_author_orchestrator_v2.py",
+        "backend/tests/services/test_author_orchestrator_v3.py",
+        "backend/tests/test_orchestrator_service.py"
+      ],
+      "process_entrypoints": [
+        {
+          "flow_id": "orchestrator.run_chapter",
+          "frontend_entrypoints": [
+            "frontend/src/api/orchestrator.ts:OrchestratorAPI.run",
+            "frontend/src/stores/orchestrator.ts:useOrchestratorStore.run"
+          ],
+          "api_entrypoints": [
+            "backend/app/api/routers/orchestrator.py:run_orchestrator"
+          ],
+          "service_entrypoints": [
+            "backend/app/services/orchestrator_service.py:OrchestratorService.run_chapter"
+          ],
+          "prompt_entrypoints": [
+            "backend/prompts/writing.md"
+          ]
+        }
+      ],
+      "prompt_ownership": {
+        "kind": "explicit_assets",
+        "assets": [
+          {
+            "asset_id": "runtime.prompt.writing",
+            "source_path": "backend/prompts/writing.md"
+          }
+        ]
+      },
+      "known_gaps": [],
+      "authoritative_repo_root": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced",
+      "last_validated_at": "2026-03-15T18:32:30Z"
+    },
+    {
+      "module_id": "ns.story_engine",
+      "module_name": "StoryEngine",
+      "status": "surfaced",
+      "bounded_context": "composition_engine",
+      "owner_paths": [
+        "backend/app/api/routers/story_engine.py",
+        "backend/app/api/routers/story_debug.py",
+        "backend/app/services/story_engine_service.py",
+        "backend/app/services/story_engine/prompt_orchestrator.py"
+      ],
+      "public_contract_refs": [
+        "openspec/specs/story_engine/storyengine_glue_spec.md",
+        "openspec/specs/system/story_engine_debug_glue_spec.md",
+        "backend/app/schemas/story_engine.py"
+      ],
+      "ui_surfaces": [],
+      "api_surfaces": [
+        "backend/app/api/routers/story_engine.py",
+        "backend/app/api/routers/story_debug.py"
+      ],
+      "test_refs": [
+        "backend/tests/test_story_debug_glue.py",
+        "backend/tests/story_engine/test_context_merge_service.py",
+        "backend/tests/story_engine/test_payload_builder.py",
+        "backend/tests/story_engine/test_story_engine_service_pipeline.py"
+      ],
+      "process_entrypoints": [
+        {
+          "flow_id": "story_engine.generate",
+          "frontend_entrypoints": [],
+          "api_entrypoints": [
+            "backend/app/api/routers/story_engine.py"
+          ],
+          "service_entrypoints": [
+            "backend/app/services/story_engine_service.py:StoryEngineService.generate",
+            "backend/app/services/story_engine/prompt_orchestrator.py"
+          ],
+          "prompt_entrypoints": []
+        }
+      ],
+      "prompt_ownership": {
+        "kind": "explicit_assets",
+        "assets": [
+          {
+            "asset_id": "internal.story_engine.prompt_assembly",
+            "source_paths": [
+              "backend/app/services/story_engine_service.py",
+              "backend/app/services/story_engine/prompt_orchestrator.py"
+            ]
+          }
+        ]
+      },
+      "known_gaps": [],
+      "authoritative_repo_root": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced",
+      "last_validated_at": "2026-03-15T18:32:30Z"
+    },
+    {
+      "module_id": "ns.evaluator",
+      "module_name": "Evaluator",
+      "status": "partial",
+      "bounded_context": "composition_engine",
+      "owner_paths": [
+        "backend/app/services/evaluator/scene_evaluator_v1.py",
+        "backend/app/services/evaluator/rag_setting_evaluator_v1.py",
+        "backend/app/services/evaluator/scene_quality_predictor_v1.py",
+        "backend/app/services/evaluation_service.py"
+      ],
+      "public_contract_refs": [
+        "openspec/specs/eval/evaluator_v1_spec.md",
+        "openspec/specs/eval/pattern_fit_scorer_spec.md",
+        "openspec/specs/eval/revision_advisor_spec.md",
+        "backend/app/schemas/scene_evaluator.py"
+      ],
+      "ui_surfaces": [],
+      "api_surfaces": [],
+      "test_refs": [
+        "backend/tests/services/evaluator/test_scene_evaluator_v1.py",
+        "backend/tests/evaluator/test_rag_setting_evaluator_v1.py",
+        "backend/tests/evaluator/test_scene_quality_predictor_v1.py",
+        "backend/tests/test_evaluation_service.py"
+      ],
+      "process_entrypoints": [],
+      "prompt_ownership": {
+        "kind": "explicit_assets",
+        "assets": [
+          {
+            "asset_id": "runtime.prompt.evaluation",
+            "source_path": "backend/prompts/evaluation.md"
+          }
+        ]
+      },
+      "known_gaps": [
+        "Pattern Fit scorer and Revision Advisor remain partially surfaced at the implementation boundary."
+      ],
+      "authoritative_repo_root": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced",
+      "last_validated_at": "2026-03-15T18:32:30Z"
+    },
+    {
+      "module_id": "ns.prompt_engine",
+      "module_name": "PromptEngine",
+      "status": "surfaced",
+      "bounded_context": "composition_engine",
+      "owner_paths": [
+        "backend/app/api/routers/prompt_engine.py",
+        "backend/app/services/prompt_service.py",
+        "backend/app/services/prompt_engine/prompt_orchestrator_hotcore_v1.py",
+        "backend/app/data/prompt_blueprints.py",
+        "backend/prompts/writing.md",
+        "knowledge_hot_core/knowledge_index.json"
+      ],
+      "public_contract_refs": [
+        "openspec/specs/prompt_engine/prompt_orchestration_spec.md",
+        "openspec/specs/prompt_engine/pe_e2e_dependencies_v1.md",
+        "backend/app/schemas/prompt_module.py"
+      ],
+      "ui_surfaces": [
+        "frontend/src/views/PromptLibraryView.vue",
+        "frontend/src/stores/promptModules.ts",
+        "frontend/src/api/promptModules.ts"
+      ],
+      "api_surfaces": [
+        "backend/app/api/routers/prompt_engine.py"
+      ],
+      "test_refs": [
+        "backend/tests/test_prompt_service.py",
+        "backend/tests/prompt_engine/test_prompt_orchestrator_hotcore_v1.py",
+        "backend/tests/prompt_engine/test_snapshot_index_writer_v1.py",
+        "backend/tests/prompt_engine/test_full_loop_v1.py"
+      ],
+      "process_entrypoints": [
+        {
+          "flow_id": "prompt_engine.prompt_module_browse",
+          "frontend_entrypoints": [
+            "frontend/src/views/PromptLibraryView.vue",
+            "frontend/src/stores/promptModules.ts",
+            "frontend/src/api/promptModules.ts"
+          ],
+          "api_entrypoints": [
+            "backend/app/api/routers/prompt_engine.py"
+          ],
+          "service_entrypoints": [
+            "backend/app/services/prompt_service.py"
+          ],
+          "prompt_entrypoints": [
+            "backend/prompts/writing.md",
+            "knowledge_hot_core/knowledge_index.json"
+          ]
+        }
+      ],
+      "prompt_ownership": {
+        "kind": "explicit_assets",
+        "assets": [
+          {
+            "asset_id": "runtime.prompt.default_blueprints",
+            "source_index": "backend/app/data/prompt_blueprints.py"
+          },
+          {
+            "asset_id": "runtime.prompt.hotcore",
+            "source_index": "knowledge_hot_core/knowledge_index.json"
+          }
+        ]
+      },
+      "known_gaps": [],
+      "authoritative_repo_root": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced",
+      "last_validated_at": "2026-03-15T18:32:30Z"
+    },
+    {
+      "module_id": "ns.character",
+      "module_name": "Character",
+      "status": "partial",
+      "bounded_context": "data_knowledge",
+      "owner_paths": [
+        "backend/app/api/routers/character.py",
+        "backend/app/api/routers/characters.py",
+        "backend/app/api/routers/character_citaf.py",
+        "backend/app/services/character_service.py",
+        "backend/app/services/citaf_analyzer_service.py"
+      ],
+      "public_contract_refs": [
+        "openspec/specs/character/character_center_ui_fixes_spec.md",
+        "openspec/specs/character/character_patch_glue_spec.md",
+        "backend/app/schemas/character_profile.py",
+        "backend/app/schemas/character_patch.py"
+      ],
+      "ui_surfaces": [
+        "frontend/src/views/characters/CharacterCenterView.vue",
+        "frontend/src/views/characters/CharacterAnalyzerView.vue",
+        "frontend/src/stores/characterProfiles.ts",
+        "frontend/src/stores/characterCitaf.ts"
+      ],
+      "api_surfaces": [
+        "backend/app/api/routers/character.py",
+        "backend/app/api/routers/characters.py",
+        "backend/app/api/routers/character_citaf.py",
+        "frontend/src/api/character.ts",
+        "frontend/src/api/characters.ts"
+      ],
+      "test_refs": [
+        "backend/tests/api/test_character_patch_api.py",
+        "backend/tests/api/test_character_context.py",
+        "backend/tests/api/test_character_citaf.py",
+        "backend/tests/test_rag_character_metadata.py"
+      ],
+      "process_entrypoints": [
+        {
+          "flow_id": "character.center_manage",
+          "frontend_entrypoints": [
+            "frontend/src/views/characters/CharacterCenterView.vue",
+            "frontend/src/views/characters/CharacterAnalyzerView.vue"
+          ],
+          "api_entrypoints": [
+            "backend/app/api/routers/character.py",
+            "backend/app/api/routers/characters.py",
+            "backend/app/api/routers/character_citaf.py"
+          ],
+          "service_entrypoints": [
+            "backend/app/services/character_service.py",
+            "backend/app/services/citaf_analyzer_service.py"
+          ],
+          "prompt_entrypoints": [
+            "backend/prompts/character_extraction.md"
+          ]
+        }
+      ],
+      "prompt_ownership": {
+        "kind": "explicit_assets",
+        "assets": [
+          {
+            "asset_id": "runtime.prompt.character_extraction",
+            "source_path": "backend/prompts/character_extraction.md"
+          }
+        ]
+      },
+      "known_gaps": [
+        "Squad and CITAF-to-template/evaluator mappings remain spec-led rather than fully surfaced runtime contracts."
+      ],
+      "authoritative_repo_root": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced",
+      "last_validated_at": "2026-03-15T18:32:30Z"
+    },
+    {
+      "module_id": "ns.worldbook",
+      "module_name": "Worldbook",
+      "status": "partial",
+      "bounded_context": "data_knowledge",
+      "owner_paths": [
+        "backend/app/api/routers/worldbook.py",
+        "backend/app/api/routers/worldbook_engine.py",
+        "backend/app/services/worldbook_service.py",
+        "backend/app/repositories/worldbook_repository.py"
+      ],
+      "public_contract_refs": [
+        "openspec/specs/worldbook/worldbook_entity_v2_spec.md",
+        "openspec/specs/worldbook/worldbook_editor_v1_spec.md",
+        "openspec/specs/worldbook/worldbook_rag_integration_spec.md",
+        "backend/app/schemas/worldbook.py"
+      ],
+      "ui_surfaces": [
+        "frontend/src/stores/worldbook.ts",
+        "frontend/src/components/novel-detail/WorldSettingSection.vue"
+      ],
+      "api_surfaces": [
+        "backend/app/api/routers/worldbook.py",
+        "backend/app/api/routers/worldbook_engine.py"
+      ],
+      "test_refs": [
+        "backend/tests/test_worldbook_consistency_checker.py",
+        "backend/tests/test_worldbook_service.py"
+      ],
+      "process_entrypoints": [
+        {
+          "flow_id": "worldbook.entity_context",
+          "frontend_entrypoints": [
+            "frontend/src/stores/worldbook.ts"
+          ],
+          "api_entrypoints": [
+            "backend/app/api/routers/worldbook.py"
+          ],
+          "service_entrypoints": [
+            "backend/app/services/worldbook_service.py"
+          ],
+          "prompt_entrypoints": []
+        }
+      ],
+      "prompt_ownership": {
+        "kind": "explicit_none",
+        "assets": []
+      },
+      "known_gaps": [
+        "Worldbook entity context remains runtime-composed and not yet a snapshot-stable entity-link contract."
+      ],
+      "authoritative_repo_root": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced",
+      "last_validated_at": "2026-03-15T18:32:30Z"
+    },
+    {
+      "module_id": "ns.debug_observability",
+      "module_name": "Debug / Observability",
+      "status": "surfaced",
+      "bounded_context": "governance_release_truth",
+      "owner_paths": [
+        "backend/app/api/routers/story_debug.py",
+        "backend/app/api/routers/rag_debug.py",
+        "backend/app/services/story_engine/story_debug_glue.py",
+        "backend/app/services/rag/trace_debug_v3.py",
+        "backend/app/services/rag/rag_debug_service.py"
+      ],
+      "public_contract_refs": [
+        "openspec/specs/system/story_engine_debug_glue_spec.md",
+        "openspec/specs/worldbook/worldbook_debug_view_spec.md",
+        "openspec/specs/rag/orchestrator_trace_explain_spec.md",
+        "backend/app/schemas/rag_debug.py"
+      ],
+      "ui_surfaces": [],
+      "api_surfaces": [
+        "backend/app/api/routers/story_debug.py",
+        "backend/app/api/routers/rag_debug.py"
+      ],
+      "test_refs": [
+        "backend/tests/test_story_debug_glue.py",
+        "backend/tests/test_trace_debug_v3.py",
+        "backend/tests/test_rag_search_debug.py"
+      ],
+      "process_entrypoints": [
+        {
+          "flow_id": "debug.trace",
+          "frontend_entrypoints": [],
+          "api_entrypoints": [
+            "backend/app/api/routers/story_debug.py",
+            "backend/app/api/routers/rag_debug.py"
+          ],
+          "service_entrypoints": [
+            "backend/app/services/story_engine/story_debug_glue.py",
+            "backend/app/services/rag/trace_debug_v3.py",
+            "backend/app/services/rag/rag_debug_service.py"
+          ],
+          "prompt_entrypoints": []
+        }
+      ],
+      "prompt_ownership": {
+        "kind": "explicit_none",
+        "assets": []
+      },
+      "known_gaps": [],
+      "authoritative_repo_root": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced",
+      "last_validated_at": "2026-03-15T18:32:30Z"
+    },
+    {
+      "module_id": "ns.dbqa",
+      "module_name": "DBQA / Runtime Validation",
+      "status": "partial",
+      "bounded_context": "platform_runtime",
+      "owner_paths": [
+        "scripts/guards/ns_eval_003_impl_v4_run_all.sh",
+        "scripts/guards/ns_eval_004_impl_v1_run_all.sh",
+        "docs/module_maps/module10_dbqa_reconciliation_v1.md"
+      ],
+      "public_contract_refs": [
+        "openspec/specs/qa/dbqa_pipeline_integration_spec.md"
+      ],
+      "ui_surfaces": [],
+      "api_surfaces": [],
+      "test_refs": [],
+      "process_entrypoints": [],
+      "prompt_ownership": {
+        "kind": "explicit_none",
+        "assets": []
+      },
+      "known_gaps": [
+        "DBQA remains guard/spec heavy and does not yet expose a surfaced runtime service or test-linked API boundary."
+      ],
+      "authoritative_repo_root": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced",
+      "last_validated_at": "2026-03-15T18:32:30Z"
+    },
+    {
+      "module_id": "ns.governance_multichat",
+      "module_name": "Governance / Multi-Chat",
+      "status": "partial",
+      "bounded_context": "governance_release_truth",
+      "owner_paths": [
+        "task_registry/novel_engine_registry_v1.json",
+        "task_registry/voice_registry_v1.json",
+        "task_registry/task_map_v1.json",
+        "task_registry/overall_task_map_v2.json"
+      ],
+      "public_contract_refs": [
+        "openspec/specs/system/multi_chat_spec.md",
+        "openspec/specs/system/cross_spec_governance_spec.md",
+        "docs/contract/multichat_protocol_v2.md"
+      ],
+      "ui_surfaces": [],
+      "api_surfaces": [],
+      "test_refs": [
+        "tools/mswea/tests/test_mswea_factory_task_registry_sync_v1.py"
+      ],
+      "process_entrypoints": [],
+      "prompt_ownership": {
+        "kind": "explicit_none",
+        "assets": []
+      },
+      "known_gaps": [
+        "Governance and multi-chat remain registry/spec oriented and are not yet lifted into a first-class runtime entrypoint."
+      ],
+      "authoritative_repo_root": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced",
+      "last_validated_at": "2026-03-15T18:32:30Z"
+    },
+    {
+      "module_id": "ns.writingdesk",
+      "module_name": "WritingDesk / OpenClaw",
+      "status": "surfaced",
+      "bounded_context": "author_experience",
+      "owner_paths": [
+        "backend/app/api/writingdesk_snapshot_api_v1.py",
+        "backend/app/api/routers/openclaw_assistant.py",
+        "backend/app/services/openclaw_assistant_service.py",
+        "backend/app/services/writingdesk/consume_snapshot_api_v1.py",
+        "frontend/src/views/WritingDesk.vue",
+        "frontend/src/components/writing-desk/WDOpenClawAssistantPanel.vue",
+        "frontend/src/api/writingdeskSnapshots.ts",
+        "frontend/src/api/openclawAssistant.ts"
+      ],
+      "public_contract_refs": [
+        "docs/contract/openclaw_assistant_request_v1.json",
+        "docs/contract/openclaw_assistant_response_v1.json",
+        "docs/contract/writingdesk_consume_snapshot_contract_v1.md"
+      ],
+      "ui_surfaces": [
+        "frontend/src/views/WritingDesk.vue",
+        "frontend/src/components/writing-desk/WDOpenClawAssistantPanel.vue",
+        "frontend/src/api/writingdeskSnapshots.ts",
+        "frontend/src/api/openclawAssistant.ts"
+      ],
+      "api_surfaces": [
+        "backend/app/api/writingdesk_snapshot_api_v1.py",
+        "backend/app/api/routers/openclaw_assistant.py"
+      ],
+      "test_refs": [
+        "backend/tests/test_openclaw_prompt_governance_v2.py"
+      ],
+      "process_entrypoints": [
+        {
+          "flow_id": "writingdesk.snapshot_read",
+          "frontend_entrypoints": [
+            "frontend/src/views/WritingDesk.vue",
+            "frontend/src/api/writingdeskSnapshots.ts:WritingDeskSnapshotsAPI.getIndex"
+          ],
+          "api_entrypoints": [
+            "backend/app/api/writingdesk_snapshot_api_v1.py"
+          ],
+          "service_entrypoints": [
+            "backend/app/services/writingdesk/consume_snapshot_api_v1.py"
+          ],
+          "prompt_entrypoints": []
+        },
+        {
+          "flow_id": "writingdesk.openclaw_assistant_plan",
+          "frontend_entrypoints": [
+            "frontend/src/views/WritingDesk.vue",
+            "frontend/src/components/writing-desk/WDOpenClawAssistantPanel.vue:runAssistant",
+            "frontend/src/api/openclawAssistant.ts:buildOpenClawAssistantPlan"
+          ],
+          "api_entrypoints": [
+            "backend/app/api/routers/openclaw_assistant.py:build_assistant_plan"
+          ],
+          "service_entrypoints": [
+            "backend/app/services/openclaw_assistant_service.py:OpenClawAssistantService.build_response"
+          ],
+          "prompt_entrypoints": [
+            "knowledge_hot_core/knowledge_index.json"
+          ]
+        }
+      ],
+      "prompt_ownership": {
+        "kind": "explicit_assets",
+        "assets": [
+          {
+            "asset_id": "runtime.prompt.hotcore",
+            "source_index": "knowledge_hot_core/knowledge_index.json"
+          }
+        ]
+      },
+      "known_gaps": [],
+      "authoritative_repo_root": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced",
+      "last_validated_at": "2026-03-15T18:32:30Z"
+    }
+  ],
+  "status_counts": {
+    "surfaced": 5,
+    "partial": 7,
+    "none": 0
+  },
+  "prompt_locator_snapshot": {
+    "status": "MINIMAL_RUNTIME_LOCATOR",
+    "runtime_prompt_roots": [
+      "backend/prompts/",
+      "knowledge_hot_core/"
+    ],
+    "runtime_assets_count": 12,
+    "runtime_alias_assets_count": 3
+  }
+}
