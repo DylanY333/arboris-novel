@@ -72,3 +72,5 @@
 2025-12-27T14:34:34Z	NS-UX-120-Consume-Snapshot-SSOT-v1__RETAG_HEAD	N/A	a37a0e9	a37a0e9
 2026-04-09T12:49:10Z	NS-P0-MEMORY-CONTRACT-REBUILD-SAFE-v2	scripts/guards/ns_p0_minimal_scope_guard_v1_run_all.sh	da672c6	da672c6
 2026-04-09T14:29:29Z	NS-UX-157-WritingDesk-Author-Focus-Layout-v1	/Users/dylanyeh/.codex/data/release_guards/writingdesk_p1_freeze_guard_v1.sh	641b066	641b066
+2026-04-09T14:29:29Z	NS-PE-911-E2E-FullLoop-v1__RETAG_HEAD	N/A	8b17942	8b17942
+2026-04-09T14:29:29Z	NS-UX-120-Consume-Snapshot-SSOT-v1__RETAG_HEAD	N/A	8b17942	8b17942
