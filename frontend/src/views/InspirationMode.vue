@@ -14,9 +14,16 @@
         >
           {{ novelStore.isLoading ? '正在准备...' : '开启灵感模式' }}
         </button>
+        <p class="mt-4 text-sm text-slate-500">默认会先走对话引导；若只想快速贴原文，可使用进阶捕捉入口。</p>
+        <button
+          @click="goToCaptureEntry"
+          class="mt-2 inline-flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800 transition-colors"
+        >
+          进阶入口：直接文本捕捉 →
+        </button>
         <button
           @click="goBack"
-          class="mt-4 block mx-auto text-gray-500 hover:text-gray-800 transition-colors"
+          class="mt-6 block mx-auto text-gray-500 hover:text-gray-800 transition-colors"
         >
           返回
         </button>
@@ -38,40 +45,34 @@
               <span class="text-sm font-medium text-indigo-600">与“文思”对话中...</span>
             </div>
             <div class="flex items-center gap-4">
-              <div class="hidden md:flex items-center gap-3 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5">
-                <label class="flex items-center gap-1">
-                  Persona
-                  <select v-model="selectedPersona" class="border border-slate-200 rounded px-2 py-1 text-xs">
-                    <option value="">（無）</option>
-                    <option v-for="persona in personaOptions" :key="persona" :value="persona">{{ persona }}</option>
-                  </select>
-                </label>
-                <label class="flex items-center gap-1">
-                  <input type="checkbox" v-model="includeResources" />
-                  引用資源庫
-                </label>
-                <label class="flex items-center gap-1">
-                  <input type="checkbox" v-model="includeMaterials" />
-                  引用素材庫
-                </label>
-              </div>
-              <div class="md:hidden text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5">
-                <div class="flex items-center gap-1 mb-1">
-                  Persona
-                  <select v-model="selectedPersona" class="border border-slate-200 rounded px-2 py-1 text-xs w-28">
-                    <option value="">（無）</option>
-                    <option v-for="persona in personaOptions" :key="persona" :value="persona">{{ persona }}</option>
-                  </select>
-                </div>
-                <div class="flex items-center gap-2">
-                  <label class="flex items-center gap-1">
+              <div class="relative">
+                <button
+                  @click="showAdvancedControls = !showAdvancedControls"
+                  class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                >
+                  草稿偏好
+                  <span class="text-[10px] text-slate-400">可选</span>
+                </button>
+                <div
+                  v-if="showAdvancedControls"
+                  class="absolute right-0 top-9 z-20 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-xl space-y-2 text-xs text-slate-700"
+                >
+                  <label class="flex flex-col gap-1">
+                    <span class="font-medium text-slate-500">Persona</span>
+                    <select v-model="selectedPersona" class="border border-slate-200 rounded px-2 py-1 text-xs">
+                      <option value="">（無）</option>
+                      <option v-for="persona in personaOptions" :key="persona" :value="persona">{{ persona }}</option>
+                    </select>
+                  </label>
+                  <label class="flex items-center gap-2">
                     <input type="checkbox" v-model="includeResources" />
-                    資源
+                    引用資源庫
                   </label>
-                  <label class="flex items-center gap-1">
+                  <label class="flex items-center gap-2">
                     <input type="checkbox" v-model="includeMaterials" />
-                    素材
+                    引用素材庫
                   </label>
+                  <p class="text-[11px] text-slate-400">不设置也可正常完成灵感对话。</p>
                 </div>
               </div>
               <span v-if="currentTurn > 0" class="text-sm font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded-md">
@@ -625,6 +626,7 @@ const selectedPersona = ref('')
 const personaOptions = ['INTJ', 'ENTP', 'INFJ', 'ENFP', 'ISTJ', 'ISFJ', 'ESTP', 'ESFP']
 const includeResources = ref(true)
 const includeMaterials = ref(true)
+const showAdvancedControls = ref(false)
 const adoptingDraft = ref(false)
 const adoptFeedback = ref<string | null>(null)
 const creativeNodes = ref<CreativeNode[]>([])
@@ -782,6 +784,15 @@ const handleLinkEdges = async () => {
   }
 }
 
+const goToCaptureEntry = () => {
+  const queryProjectId = route.query.project_id
+  const projectId = typeof queryProjectId === 'string' ? queryProjectId : undefined
+  router.push({
+    name: 'InspirationCapture',
+    query: projectId ? { project_id: projectId } : undefined,
+  })
+}
+
 const goBack = () => {
   router.push('/')
 }
@@ -802,6 +813,7 @@ const resetInspirationMode = () => {
   inspirationEvaluation.value = null
   inspirationError.value = null
   inspirationLoading.value = false
+  showAdvancedControls.value = false
   creativeNodes.value = []
   evaluationLogs.value = []
   branchForm.nodeId = null

@@ -23,10 +23,16 @@ const router = createRouter({
       meta: { requiresAuth: true, title: 'Chat 助手' },
     },
     {
+      path: '/inspiration',
+      name: 'InspirationMode',
+      component: () => import('@/views/InspirationMode.vue'),
+      meta: { requiresAuth: true, title: '灵感模式' },
+    },
+    {
       path: '/inspiration/capture',
       name: 'InspirationCapture',
       component: () => import('@/views/InspirationCaptureView.vue'),
-      meta: { requiresAuth: true, title: '灵感捕捉' },
+      meta: { requiresAuth: true, title: '灵感捕捉（进阶）' },
     },
     {
       path: '/highlights',

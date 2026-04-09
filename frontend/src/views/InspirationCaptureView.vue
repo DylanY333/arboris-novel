@@ -1,6 +1,12 @@
 <template>
   <div class="page">
-    <h2>靈感捕捉中心</h2>
+    <div class="header-row">
+      <div>
+        <h2>靈感捕捉中心（進階入口）</h2>
+        <p class="hint">這裡適合直接貼原始文本；若想走對話式引導，請返回靈感模式主入口。</p>
+      </div>
+      <button class="secondary" @click="goToInspirationMode">返回靈感模式主入口</button>
+    </div>
     <div class="card">
       <label class="field">
         來源類型
@@ -52,14 +58,24 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useCaptureStore } from '@/stores/capture'
 
 const captureStore = useCaptureStore()
+
+const router = useRouter()
+const route = useRoute()
 
 const sourceType = ref<'wechat_video' | 'douyin_video' | 'public_article' | 'other'>('other')
 const sourceUrl = ref('')
 const tagsInput = ref('')
 const rawText = ref('')
+
+const goToInspirationMode = () => {
+  const queryProjectId = route.query.project_id
+  const projectId = typeof queryProjectId === 'string' ? queryProjectId : undefined
+  router.push({ name: 'InspirationMode', query: projectId ? { project_id: projectId } : undefined })
+}
 
 const handleCapture = async () => {
   if (!rawText.value.trim()) return
@@ -85,6 +101,30 @@ const handleCapture = async () => {
   background: #1f2937;
   padding: 16px;
   border-radius: 8px;
+}
+.header-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.hint {
+  margin-top: 6px;
+  color: #9ca3af;
+  font-size: 14px;
+}
+.secondary {
+  padding: 8px 12px;
+  border: 1px solid #374151;
+  border-radius: 6px;
+  background: #111827;
+  color: #e5e7eb;
+  cursor: pointer;
+}
+.secondary:hover {
+  border-color: #6366f1;
+  color: #c7d2fe;
 }
 .field {
   display: flex;

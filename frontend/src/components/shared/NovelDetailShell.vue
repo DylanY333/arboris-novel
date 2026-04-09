@@ -429,8 +429,11 @@ const goToWritingDesk = async () => {
   await ensureProjectLoaded()
   const project = novel.value
   if (!project) return
-  const path = project.title === '未命名灵感' ? `/inspiration?project_id=${project.id}` : `/novel/${project.id}`
-  router.push(path)
+  if (project.title === '未命名灵感') {
+    router.push({ name: 'InspirationMode', query: { project_id: project.id } })
+    return
+  }
+  router.push(`/novel/${project.id}`)
 }
 
 const currentComponent = computed(() => sectionComponents[activeSection.value])

@@ -163,7 +163,7 @@ const goBack = () => {
 }
 
 const goToInspiration = () => {
-  router.push('/inspiration')
+  router.push({ name: 'InspirationMode' })
 }
 
 const viewProjectDetail = (projectId: string) => {
@@ -172,7 +172,7 @@ const viewProjectDetail = (projectId: string) => {
 
 const enterProject = (project: NovelProjectSummary) => {
   if (project.title === '未命名灵感') {
-    router.push(`/inspiration?project_id=${project.id}`)
+    router.push({ name: 'InspirationMode', query: { project_id: project.id } })
   } else {
     router.push(`/novel/${project.id}`)
   }

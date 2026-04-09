@@ -280,7 +280,7 @@ const handleLogout = () => {
 }
 
 const goToInspiration = () => {
-  router.push('/inspiration')
+  router.push({ name: 'InspirationMode' })
 }
 
 const goToWorkspace = () => {
