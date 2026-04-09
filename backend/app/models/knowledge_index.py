@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import BigInteger, Integer as _Integer, JSON, DateTime, String, Text, func, Index
+from sqlalchemy import BigInteger, Integer as _Integer, JSON, DateTime, String, Text, func, UniqueConstraint
 from sqlalchemy.dialects.mysql import LONGTEXT
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -17,20 +17,10 @@ class KnowledgeIndexEntry(Base):
     """知識索引條目，記錄分類與元資料，供 RAG/檢索使用。"""
 
     __tablename__ = "knowledge_index"
-    __table_args__ = (
-        # MySQL utf8mb4 key length guard: use prefix index for long path columns.
-        Index("ix_knowledge_index_source_path", "source_path", mysql_length=512),
-        Index(
-            "uq_knowledge_source_hash",
-            "source_path",
-            "hash",
-            unique=True,
-            mysql_length={"source_path": 512, "hash": 128},
-        ),
-    )
+    __table_args__ = (UniqueConstraint("source_path", "hash", name="uq_knowledge_source_hash"),)
 
     id: Mapped[int] = mapped_column(BIGINT_PK_TYPE, primary_key=True, autoincrement=True)
-    source_path: Mapped[str] = mapped_column(String(1024), nullable=False)
+    source_path: Mapped[str] = mapped_column(String(1024), nullable=False, index=True)
     category: Mapped[Optional[str]] = mapped_column(String(64), index=True)
     sub_category: Mapped[Optional[str]] = mapped_column(String(64), index=True)
     tags: Mapped[Optional[list]] = mapped_column(JSON)

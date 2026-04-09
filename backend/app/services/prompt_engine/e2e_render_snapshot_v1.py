@@ -11,7 +11,7 @@ def _stable_json(obj: Any) -> str:
     return json.dumps(obj, ensure_ascii=True, sort_keys=True, separators=(",", ":"), default=str)
 
 
-def build_e2e_render_snapshot(*, payload_v3: dict, record: bool = True) -> Dict[str, Any]:
+def build_e2e_render_snapshot(*, payload_v3: dict) -> Dict[str, Any]:
     """
     Snapshot-only E2E renderer.
     - MUST NOT invoke LLM
@@ -41,10 +41,9 @@ def build_e2e_render_snapshot(*, payload_v3: dict, record: bool = True) -> Dict[
         "evaluator_context": evaluator_context,
     }
 
-    if record:
-        record_snapshot(
-            snapshot_body={"final_prompt": final_prompt, "snapshot": snapshot},
-            producer_task_id="NS-PE-911-E2E-FullLoop-v1",
-        )
+    record_snapshot(
+        snapshot_body={"final_prompt": final_prompt, "snapshot": snapshot},
+        producer_task_id="NS-PE-911-E2E-FullLoop-v1",
+    )
 
     return {"final_prompt": final_prompt, "snapshot": snapshot}

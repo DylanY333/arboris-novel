@@ -1,9 +1,0 @@
-{
-  "schema": "memory_domain_surfacing_unblocker_qa_v1",
-  "generated_at_utc": "2026-03-16T10:46:13Z",
-  "family_id": "NS-WORLDBOOK-SURFACING-UNBLOCKER-001",
-  "spec_output_present": true,
-  "impl_output_present": true,
-  "frontier_output_present": true,
-  "result": "PASS"
-}

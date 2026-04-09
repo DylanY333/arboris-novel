@@ -42,7 +42,6 @@ from ..services.story_engine import build_story_engine_payload
 from .rag.author_orchestrator_v2 import AuthorOrchestratorV2Service
 from .story_engine.story_auto_rag_service import StoryAutoRagService
 from .story_engine.story_debug_glue import build_debug_snapshot
-from .prompt_engine.payload_v3_nextgen_builder_v1 import build_payload_v3_next, dump_payload_v3_with_extras
 
 logger = logging.getLogger(__name__)
 
@@ -334,8 +333,6 @@ class StoryEngineService:
             generation_settings,
         ) = await self._build_chapter_payloads(payload)
 
-        payload_v3 = self._apply_revision_driven_payload(payload=payload, payload_v3=payload_v3)
-
         llm_payload = self._build_chapter_llm_payload(
             request=payload,
             payload_v2=payload_v2,
@@ -439,7 +436,6 @@ class StoryEngineService:
             payload_v3,
             generation_settings,
         ) = await self._build_chapter_payloads(payload)
-        payload_v3 = self._apply_revision_driven_payload(payload=payload, payload_v3=payload_v3)
         return self._build_chapter_llm_payload(
             request=payload,
             payload_v2=payload_v2,
@@ -549,12 +545,6 @@ class StoryEngineService:
             user_parts.append("合并上下文:\n" + payload_v3.merged_context_text)
         if rag_snippets:
             user_parts.append("参考资料片段:\n" + "\n".join(snippet.get("content", "") for snippet in rag_snippets))
-        revision_mode, revision_context = self._read_revision_mode(payload_v3)
-        if revision_mode == "revision_driven":
-            user_parts.append(
-                "REVISION_CONTEXT:\n"
-                + json.dumps(revision_context or {}, ensure_ascii=False, sort_keys=True, default=str)
-            )
         user_content = "\n\n".join(user_parts)
         return [
             {"role": "system", "content": system},
@@ -572,7 +562,6 @@ class StoryEngineService:
         generation_settings: StoryEngineGenerationSettings,
         rag_debug: Optional[RagSearchDebug] = None,
     ) -> Dict[str, Any]:
-        payload_v3_dump = dump_payload_v3_with_extras(payload_v3=payload_v3)
         llm_payload: Dict[str, Any] = {
             "task": "chapter",
             "input": {
@@ -580,7 +569,7 @@ class StoryEngineService:
                 "chapter_brief": request.chapter_brief,
                 "style_prefs": request.style_prefs.model_dump() if request.style_prefs else None,
             },
-            "payload_v3": payload_v3_dump,
+            "payload_v3": payload_v3.model_dump(),
             "payload_v2": payload_v2.model_dump(),
             "context": {
                 "payload_v3": self._payload_v3_context(payload_v3),
@@ -596,45 +585,23 @@ class StoryEngineService:
         return llm_payload
 
     def _payload_v3_context(self, payload_v3: StoryEnginePayloadV3) -> Dict[str, Any]:
-        payload_dump = dump_payload_v3_with_extras(payload_v3=payload_v3)
         return {
-            "scene_type": payload_dump.get("scene_type"),
-            "template_context": payload_dump.get("template_context"),
-            "worldbook_context": payload_dump.get("worldbook_context"),
-            "toon_scene_structure": payload_dump.get("toon_scene_structure"),
-            "pattern_feature_context": payload_dump.get("pattern_feature_context") or [],
-            "orchestrator_context": payload_dump.get("orchestrator_context"),
-            "evaluator_context": payload_dump.get("evaluator_context") or {},
-            "merged_context": payload_dump.get("merged_context"),
-            "merged_context_text": payload_dump.get("merged_context_text"),
-            "generation_mode": payload_dump.get("generation_mode"),
-            "revision_context": payload_dump.get("revision_context"),
+            "scene_type": payload_v3.scene_type,
+            "template_context": payload_v3.template_context.model_dump(exclude_none=True)
+            if payload_v3.template_context
+            else None,
+            "worldbook_context": payload_v3.worldbook_context.model_dump(exclude_none=True)
+            if payload_v3.worldbook_context
+            else None,
+            "toon_scene_structure": payload_v3.toon_scene_structure,
+            "pattern_feature_context": [p.model_dump(exclude_none=True) for p in payload_v3.pattern_feature_context],
+            "orchestrator_context": payload_v3.orchestrator_context.model_dump(exclude_none=True)
+            if payload_v3.orchestrator_context
+            else None,
+            "evaluator_context": payload_v3.evaluator_context or {},
+            "merged_context": payload_v3.merged_context.model_dump() if payload_v3.merged_context else None,
+            "merged_context_text": payload_v3.merged_context_text,
         }
-
-    def _apply_revision_driven_payload(
-        self,
-        *,
-        payload: ChapterRequest,
-        payload_v3: StoryEnginePayloadV3,
-    ) -> StoryEnginePayloadV3:
-        request_meta = payload.meta if isinstance(payload.meta, dict) else {}
-        generation_mode = request_meta.get("generation_mode")
-        revision_context = request_meta.get("revision_context")
-        if generation_mode != "revision_driven":
-            return payload_v3
-        return build_payload_v3_next(payload_v3=payload_v3, revision_context=revision_context)
-
-    def _read_revision_mode(self, payload_v3: StoryEnginePayloadV3) -> tuple[Optional[str], Optional[Dict[str, Any]]]:
-        extra = getattr(payload_v3, "model_extra", None)
-        if not isinstance(extra, dict):
-            return None, None
-        generation_mode = extra.get("generation_mode")
-        revision_context = extra.get("revision_context")
-        if not isinstance(generation_mode, str):
-            generation_mode = None
-        if not isinstance(revision_context, dict):
-            revision_context = None
-        return generation_mode, revision_context
 
     def _worldbook_toon_from_payload_v3(self, payload_v3: StoryEnginePayloadV3) -> str:
         if not payload_v3.worldbook_context or not payload_v3.worldbook_context.entities:

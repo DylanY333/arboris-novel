@@ -60,22 +60,11 @@ async def test_partial_dimension_results_are_saved(db_session, monkeypatch):
 
     monkeypatch.setattr(service.orchestrator, "build_plan", fake_build_plan)
     monkeypatch.setattr(service.orchestrator, "execute_plan", fake_execute_plan)
-    async def fake_novel_decomp_runtime_chain(*, record):
-        return {
-            "status": "completed",
-            "invariant_id": "NS-DATA-INGEST-INVARIANT-001",
-            "canonical_ingest_path": "backend/app/services/rag/ingest_pipeline.py::run_ingest_pipeline",
-            "documents_prepared": 2,
-            "ingest_report": {"total_documents": 2, "total_chunks": 2, "success": True},
-        }
-
-    monkeypatch.setattr(service, "_run_novel_decomp_runtime_chain", fake_novel_decomp_runtime_chain)
 
     updated = await service._perform_extraction(record.id, user_id=user.id, options=ExtractionOptions())
 
     assert updated.extraction_result["characters"][0]["name"] == "角色A"
     assert updated.extraction_result["world_settings"][0]["name"] == "世界A"
-    assert updated.extraction_result["novel_decomp"]["canonical_ingest_path"].endswith("run_ingest_pipeline")
     assert updated.dimension_status["characters"]["status"] == "completed"
     assert updated.dimension_status["world_settings"]["status"] == "completed"
 

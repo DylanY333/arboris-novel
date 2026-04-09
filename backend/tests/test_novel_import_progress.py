@@ -61,16 +61,6 @@ async def test_perform_extraction_updates_progress(db_session, monkeypatch):
 
     monkeypatch.setattr(service.orchestrator, "build_plan", fake_build_plan)
     monkeypatch.setattr(service.orchestrator, "execute_plan", fake_execute_plan)
-    async def fake_novel_decomp_runtime_chain(*, record):
-        return {
-            "status": "completed",
-            "invariant_id": "NS-DATA-INGEST-INVARIANT-001",
-            "canonical_ingest_path": "backend/app/services/rag/ingest_pipeline.py::run_ingest_pipeline",
-            "documents_prepared": 3,
-            "ingest_report": {"total_documents": 3, "total_chunks": 3, "success": True},
-        }
-
-    monkeypatch.setattr(service, "_run_novel_decomp_runtime_chain", fake_novel_decomp_runtime_chain)
 
     updated = await service._perform_extraction(record.id, user_id=user.id, options=ExtractionOptions())
 
@@ -78,4 +68,3 @@ async def test_perform_extraction_updates_progress(db_session, monkeypatch):
     assert updated.progress_percent == 100
     assert updated.total_chunks == 3
     assert updated.current_chunk == 3
-    assert updated.extraction_result["novel_decomp"]["status"] == "completed"

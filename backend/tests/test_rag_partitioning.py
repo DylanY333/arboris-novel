@@ -85,7 +85,7 @@ async def _insert_legacy_null_project_row(vector_store: VectorStoreService, *, e
             None,
             None,
             "legacy default partition",
-            json.dumps([float(v.item() if hasattr(v, "item") else v) for v in (((embedding.tolist() if hasattr(embedding, "tolist") else embedding)) if isinstance((embedding.tolist() if hasattr(embedding, "tolist") else embedding), (list, tuple)) else [((embedding.tolist() if hasattr(embedding, "tolist") else embedding))])]),
+            json.dumps(embedding),
             json.dumps({"legacy": True}),
             "legacy-null-hash",
         ),

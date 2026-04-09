@@ -6,14 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.dependencies import get_current_user
 from ...db.session import get_session
 from ...schemas.user import UserInDB
-from ...schemas.worldbook import (
-    WorldbookEntityContextProvenance,
-    WorldbookEntityContextResponse,
-    WorldbookEntityContextSnippet,
-    WorldbookEntityCreate,
-    WorldbookEntityRead,
-    WorldbookEntityUpdate,
-)
+from ...schemas.worldbook import WorldbookEntityCreate, WorldbookEntityRead, WorldbookEntityUpdate
 from ...services.worldbook_service import WorldbookService
 
 router = APIRouter(prefix="/api/worldbook", tags=["Worldbook"])
@@ -68,19 +61,17 @@ async def delete_entity(
     return {"ok": True}
 
 
-@router.get("/entities/{entity_id}/context", response_model=WorldbookEntityContextResponse)
+@router.get("/entities/{entity_id}/context")
 async def get_entity_context(
     entity_id: int,
     service: WorldbookService = Depends(get_service),
     current_user: UserInDB = Depends(get_current_user),
-) -> WorldbookEntityContextResponse:
+) -> dict:
     entity = await service.get(entity_id)
     if not entity:
         raise HTTPException(status_code=404, detail="Entity not found")
-    details = await service.get_entity_context_details(entity)
-    return WorldbookEntityContextResponse(
-        entity=WorldbookEntityRead.model_validate(entity),
-        recent_notes=details["recent_notes"],
-        related_rag_snippets=[WorldbookEntityContextSnippet(text=snippet) for snippet in details["related_rag_snippets"]],
-        retrieval_provenance=WorldbookEntityContextProvenance(**details["retrieval_provenance"]),
-    )
+    return {
+        "entity": WorldbookEntityRead.model_validate(entity),
+        "recent_notes": [],  # TODO: integrate NovelMemory
+        "related_rag_snippets": [],  # TODO: integrate RAG snippets
+    }

@@ -2,7 +2,6 @@
 set -euo pipefail
 
 source scripts/guards/_lib/mswea_guard_preamble_v1.sh
-source scripts/tools/ns_path_roots_v1.sh
 
 echo "TASK_ID=FACTORY-049-IMPL-001"
 
@@ -29,7 +28,7 @@ if python3 -m pytest -q -o addopts= tools/mswea/tests/test_mswea_factory_make_pa
     --add-files "sample.txt" \
     --dry-run \
     --repo "arboris-novel-v1.1.0-enhanced" \
-    --git-station-root "${GIT_STATION_ROOT}" \
+    --git-station-root "/Users/dylanyeh/Dev/GitStation/arboris-novel-gitstation" \
     --source-branch "task/next" \
     --merge-chain "ci/finalized,main" \
     >/dev/null

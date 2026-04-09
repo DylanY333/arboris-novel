@@ -25,57 +25,32 @@ def test_full_loop_snapshot_shape_and_determinism() -> None:
     out2 = run_full_loop(payload_v3=payload)
 
     assert out1 == out2
-    assert set(out1.keys()) == {
-        "task_id",
-        "snapshot_id",
-        "snapshot_sha256",
-        "payload_v3",
-        "rendered",
-        "meta",
-        "next_gen_seed",
-        "sha256",
-    }
+    assert set(out1.keys()) == {"task_id", "payload_v3", "rendered", "meta", "sha256"}
     assert out1["task_id"] == "NS-PE-911-E2E-FullLoop-v1"
     assert out1["payload_v3"] == {
         "template_context": {"a": 1},
         "orchestrator_context": {"b": 2},
         "evaluator_context": {"c": 3},
     }
-    assert isinstance(out1["snapshot_id"], str)
-    assert isinstance(out1["snapshot_sha256"], str)
-    assert out1["sha256"] == out1["snapshot_sha256"]
-    assert out1["rendered"]["generation_result"] == {"final_prompt": out1["rendered"]["final_prompt"]}
-    assert out1["rendered"]["evaluation_preview"] == {"c": 3}
-    assert out1["meta"]["evaluation_source"] == "payload_v3.evaluator_context"
-    assert out1["meta"]["evaluation_hash"] == _sha256(out1["rendered"]["evaluation_preview"])
-    assert isinstance(out1["meta"]["snapshot_created_at"], str)
-    assert out1["next_gen_seed"] == {
-        "enabled": False,
-        "source": "evaluation_preview",
-        "revision_ref": None,
-        "intent": None,
-        "seed_payload_ref": None,
-    }
 
-    expected_sha = out1["snapshot_sha256"]
+    expected_sha = _sha256(
+        {
+            "task_id": out1["task_id"],
+            "payload_v3": out1["payload_v3"],
+            "rendered": out1["rendered"],
+            "meta": out1["meta"],
+        }
+    )
     assert out1["sha256"] == expected_sha
 
 
-def test_full_loop_missing_evaluator_surface_fails_closed() -> None:
-    import pytest
-
-    with pytest.raises(RuntimeError, match="producer_missing_evaluation_surface"):
-        run_full_loop(payload_v3={})
-
-
-def test_full_loop_replay_deterministic_with_valid_evaluator_surface() -> None:
-    out = run_full_loop(
-        payload_v3={
-            "template_context": {},
-            "orchestrator_context": {},
-            "evaluator_context": {"score": 0.8},
-        }
-    )
+def test_full_loop_empty_payload_defaults_and_replay() -> None:
+    out = run_full_loop(payload_v3={})
+    assert out["payload_v3"] == {
+        "template_context": {},
+        "orchestrator_context": {},
+        "evaluator_context": {},
+    }
 
     replayed = replay(out)
     assert replayed == out

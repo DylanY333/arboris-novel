@@ -27,25 +27,11 @@ async def read_llm_config(
     current_user: UserInDB = Depends(get_current_user),
 ) -> LLMConfigRead:
     config = await service.get_config(current_user.id)
-    if config:
-        logger.info("用户 %s 获取 LLM 配置", current_user.id)
-        return config
-
-    logger.info("用户 %s 尚未设置 LLM 配置，返回可编辑空态", current_user.id)
-    return LLMConfigRead(
-        user_id=current_user.id,
-        llm_provider_url=None,
-        llm_provider_api_key=None,
-        llm_provider_model=None,
-        embedding_provider=None,
-        embedding_base_url=None,
-        embedding_api_key=None,
-        embedding_model=None,
-        rerank_provider=None,
-        rerank_model=None,
-        council_config=None,
-        flow_overrides=None,
-    )
+    if not config:
+        logger.warning("用户 %s 尚未设置 LLM 配置", current_user.id)
+        raise HTTPException(status_code=404, detail="尚未设置自定义配置")
+    logger.info("用户 %s 获取 LLM 配置", current_user.id)
+    return config
 
 
 @router.put("", response_model=LLMConfigRead)

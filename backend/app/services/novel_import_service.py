@@ -11,7 +11,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..core.config import settings
 from ..models import NovelProject
 from ..repositories.resource_library_repository import ResourceLibraryRepository
-from ..schemas.rag import ContentType, IngestDocument
 from ..schemas.extraction_plan import ExtractionPlanPreview, ExtractionPlanTask
 from ..schemas.resource_library import ExtractionOptions, NovelImportRead
 from ..schemas.resource_plan import ResourcePlanGenerateRequest
@@ -19,24 +18,14 @@ from .file_processor_service import FileProcessorService
 from .novel_extraction_service import ProgressUpdate
 from .extraction_task_manager import extraction_task_manager
 from .extraction_orchestrator_service import ExtractionOrchestratorService
-from .ingest.decomp_to_rag_adapter import adapt_decomposition_output
-from .ingest.novel_decomp_engine import decompose_novel
 from .resource_binder_service import ResourceBinderService
 from .mapping_engine import MappingEngine
-from .rag.ingest_pipeline import run_ingest_pipeline
-from .vector_store_service import DEFAULT_PROJECT_ID
 
 
 logger = logging.getLogger(__name__)
 
 
 STATUS_ENTRY_FIELDS = {"status", "updated_at", "error"}
-NOVEL_DECOMP_INVARIANT_ID = "NS-DATA-INGEST-INVARIANT-001"
-CANONICAL_NOVEL_DECOMP_INGEST_PATH = "backend/app/services/rag/ingest_pipeline.py::run_ingest_pipeline"
-EXCLUDED_NOVEL_DECOMP_INGEST_PATHS = [
-    "backend/app/services/ingest_pipeline.py",
-    "MappingEngine.map_import_to_graphs",
-]
 
 
 class NovelImportService:
@@ -293,8 +282,6 @@ class NovelImportService:
                 progress_callback=progress_callback,
                 dimension_callback=dimension_callback if dimensions else None,
             )
-            extraction_result = dict(extraction_result or {})
-            extraction_result["novel_decomp"] = await self._run_novel_decomp_runtime_chain(record=record)
         except HTTPException as exc:
             await self.session.rollback()
             async with session_lock:
@@ -341,92 +328,6 @@ class NovelImportService:
             cached_chunks,
         )
         return record
-
-    async def _run_novel_decomp_runtime_chain(self, *, record) -> Dict[str, Any]:
-        target_project = record.project_id or DEFAULT_PROJECT_ID
-        target_novel = record.project_id or f"import-{record.id}"
-        source_uri = record.filename or f"novel-import-{record.id}"
-
-        decomp_payload = decompose_novel(
-            record.original_content or "",
-            novel_id=target_novel,
-            source_uri=source_uri,
-            batch_id=str(record.id),
-        )
-        decomp_chunks = adapt_decomposition_output(decomp_payload)
-        documents = self._build_novel_decomp_ingest_documents(
-            record=record,
-            target_project=target_project,
-            target_novel=target_novel,
-            decomp_chunks=decomp_chunks,
-        )
-
-        if not documents:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="novel_decomp_runtime_chain_empty_documents",
-            )
-
-        report = await run_ingest_pipeline(
-            documents,
-            project_id=target_project,
-            novel_id=target_novel,
-        )
-        if not report.success or report.total_documents <= 0 or report.total_chunks <= 0:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="novel_decomp_runtime_chain_ingest_failed",
-            )
-
-        return {
-            "status": "completed",
-            "invariant_id": NOVEL_DECOMP_INVARIANT_ID,
-            "canonical_ingest_path": CANONICAL_NOVEL_DECOMP_INGEST_PATH,
-            "excluded_paths": EXCLUDED_NOVEL_DECOMP_INGEST_PATHS,
-            "source_import_id": record.id,
-            "project_id": target_project,
-            "novel_id": target_novel,
-            "decomp_metadata": decomp_payload.get("metadata", {}),
-            "documents_prepared": len(documents),
-            "ingest_report": report.model_dump(),
-        }
-
-    def _build_novel_decomp_ingest_documents(
-        self,
-        *,
-        record,
-        target_project: str,
-        target_novel: str,
-        decomp_chunks,
-    ) -> List[IngestDocument]:
-        documents: List[IngestDocument] = []
-        for idx, chunk in enumerate(decomp_chunks):
-            lineage = dict((chunk.metadata.extra or {}).get("lineage") or {})
-            metadata = {
-                "project_id": target_project,
-                "novel_id": target_novel,
-                "import_id": record.id,
-                "filename": record.filename,
-                "ingest_source": "novel_decomp",
-                "ingest_invariant": NOVEL_DECOMP_INVARIANT_ID,
-                "source_path": chunk.metadata.source_path or record.filename,
-                "chapter_id": (chunk.metadata.extra or {}).get("chapter_id"),
-                "scene_id": (chunk.metadata.extra or {}).get("scene_id"),
-                "segment_id": (chunk.metadata.extra or {}).get("segment_id"),
-                "lineage": lineage,
-                "chunk_index": chunk.chunk_index if chunk.chunk_index is not None else idx,
-            }
-            documents.append(
-                IngestDocument(
-                    id=f"novel-import-{record.id}:{chunk.id}",
-                    project_id=target_project,
-                    novel_id=target_novel,
-                    content=chunk.text,
-                    content_type=ContentType.TEXT,
-                    metadata=metadata,
-                )
-            )
-        return documents
 
     async def _mark_failed(self, record, reason: Optional[str], *, extraction_result: Optional[Dict[str, Any]] = None) -> None:
         message = (reason or "未知錯誤")[:500]

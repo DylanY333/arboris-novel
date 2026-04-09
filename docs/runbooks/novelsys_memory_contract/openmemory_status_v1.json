@@ -1,6 +1,0 @@
-{
-  "schema": "openmemory_status_v1",
-  "checked_at": "2026-04-09T17:25:00+08:00",
-  "available": true,
-  "source": "openmemory_mcp_get_memories"
-}

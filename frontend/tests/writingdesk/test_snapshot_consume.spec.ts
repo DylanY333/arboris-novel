@@ -1,5 +1,4 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { createHash } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import SnapshotViewer from '../../components/writingdesk/SnapshotViewer.vue'
 import {
@@ -11,126 +10,8 @@ import {
   resetSnapshotIndexCache,
 } from '../../services/writingdesk/snapshot_consume_api'
 
-const makeCanonicalSnapshot = (overrides: Record<string, any> = {}) => {
-  const evaluationPreview = {
-    score: 5,
-    summary: 'pace stable',
-    revision_suggestions: ['Tighten the opening.', 'Increase conflict clarity.'],
-    evaluator_hints: ['Hook feels soft.', 'Pacing drifts in middle.'],
-  }
-  const base = {
-    task_id: 'NS-PE-911-E2E-FullLoop-v1',
-    snapshot_id: 'snap-001',
-    snapshot_sha256: 'sha-001',
-    sha256: 'sha-001',
-    payload_v3: {
-      template_context: { a: 1 },
-      orchestrator_context: { chapter_id: 1 },
-      evaluator_context: evaluationPreview,
-    },
-    rendered: {
-      final_prompt: 'prompt',
-      snapshot: {
-        template_context: { a: 1 },
-        orchestrator_context: { chapter_id: 1 },
-        evaluator_context: evaluationPreview,
-      },
-      generation_result: { text: 'hello' },
-      evaluation_preview: evaluationPreview,
-      revision_suggestions: ['WRONG_SOURCE'],
-      evaluator_hints: ['WRONG_HINT'],
-    },
-    meta: {
-      prompt_blocks_result: { blocks: [] },
-      hotcore_orchestrator: 'prompt_orchestrator_hotcore_v1',
-      evaluation_source: 'payload_v3.evaluator_context',
-      evaluation_hash: createHash('sha256')
-        .update(JSON.stringify(evaluationPreview))
-        .digest('hex'),
-      snapshot_created_at: '2026-03-18T00:00:00Z',
-    },
-    next_gen_seed: {
-      enabled: false,
-      source: 'evaluation_preview',
-      revision_ref: null,
-      intent: null,
-      seed_payload_ref: null,
-    },
-  }
-  return {
-    ...base,
-    ...overrides,
-    payload_v3: {
-      ...base.payload_v3,
-      ...(overrides.payload_v3 ?? {}),
-    },
-    rendered: {
-      ...base.rendered,
-      ...(overrides.rendered ?? {}),
-    },
-    meta: {
-      ...base.meta,
-      ...(overrides.meta ?? {}),
-    },
-  }
-}
-
-const inferSnapshotIdFromUrl = (input: RequestInfo | URL): string | null => {
-  const raw = String(input)
-  const marker = '/api/writingdesk/snapshots/'
-  const index = raw.indexOf(marker)
-  if (index === -1) {
-    return null
-  }
-  const suffix = raw.slice(index + marker.length)
-  if (!suffix || suffix === 'index') {
-    return null
-  }
-  return decodeURIComponent(suffix)
-}
-
-const makeFetchedSnapshot = (snapshotId: string, overrides: Record<string, any> = {}) => {
-  const snapshotSha256 =
-    typeof overrides.snapshot_sha256 === 'string' ? overrides.snapshot_sha256 : `sha-${snapshotId}`
-  return makeCanonicalSnapshot({
-    snapshot_id: snapshotId,
-    snapshot_sha256: snapshotSha256,
-    sha256: snapshotSha256,
-    ...overrides,
-  })
-}
-
-const canonicalizeFetchPayload = (input: RequestInfo | URL, payload: any) => {
-  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
-    return payload
-  }
-  if (payload.version === 'v1' && Array.isArray(payload.snapshots)) {
-    return payload
-  }
-  if (typeof payload.task_id !== 'string') {
-    return payload
-  }
-  const snapshotId =
-    typeof payload.snapshot_id === 'string' && payload.snapshot_id.length > 0
-      ? payload.snapshot_id
-      : inferSnapshotIdFromUrl(input) ?? 'snap-001'
-  return makeFetchedSnapshot(snapshotId, payload)
-}
-
-const mountViewer = (snapshot: Record<string, any>) =>
-  mount(SnapshotViewer, { props: { snapshot: makeCanonicalSnapshot(snapshot) } })
-
 const mockFetch = (handler: (input: RequestInfo | URL) => Promise<any>) => {
-  global.fetch = vi.fn(async (input: RequestInfo | URL) => {
-    const response = await handler(input)
-    if (!response || typeof response !== 'object' || typeof response.json !== 'function') {
-      return response
-    }
-    return {
-      ...response,
-      json: async () => canonicalizeFetchPayload(input, await response.json()),
-    }
-  }) as unknown as typeof fetch
+  global.fetch = vi.fn(handler) as unknown as typeof fetch
 }
 
 beforeEach(() => {
@@ -144,72 +25,24 @@ afterEach(() => {
 
 describe('snapshot consume api', () => {
   it('returns ok for valid snapshot', () => {
-    const snapshot = makeCanonicalSnapshot()
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      sha256: 'abc',
+      payload_v3: { template_context: {} },
+      rendered: { snapshot: {} },
+      meta: { prompt_blocks_result: { blocks: [] }, hotcore_orchestrator: 'prompt_orchestrator_hotcore_v1' },
+    }
 
     const result = consumeSnapshot(snapshot)
 
     expect(result.ok).toBe(true)
     if (result.ok) {
       expect(result.snapshot.task_id).toBe('NS-PE-911-E2E-FullLoop-v1')
-      expect(result.snapshot.snapshot_id).toBe('snap-001')
-      expect(result.snapshot.snapshot_sha256).toBe('sha-001')
-      expect(result.snapshot.rendered.evaluation_preview).toEqual({
-        score: 5,
-        summary: 'pace stable',
-        revision_suggestions: ['Tighten the opening.', 'Increase conflict clarity.'],
-        evaluator_hints: ['Hook feels soft.', 'Pacing drifts in middle.'],
-      })
-    }
-  })
-
-  it('returns missing_required_fields when canonical snapshot ids are missing', () => {
-    const result = consumeSnapshot(
-      makeCanonicalSnapshot({
-        snapshot_id: undefined,
-        snapshot_sha256: undefined,
-      })
-    )
-
-    expect(result.ok).toBe(false)
-    if (!result.ok) {
-      expect(result.error).toBe('missing_required_fields')
-    }
-  })
-
-  it('fails closed when evaluation source drifts from payload_v3.evaluator_context', () => {
-    const result = consumeSnapshot(
-      makeCanonicalSnapshot({
-        rendered: { evaluation_preview: { score: 7, summary: 'drifted' } },
-      }),
-    )
-
-    expect(result.ok).toBe(false)
-    if (!result.ok) {
-      expect(result.error).toBe('missing_required_fields')
-    }
-  })
-
-  it('fails closed when next_gen_seed is enabled during P7', () => {
-    const result = consumeSnapshot(
-      makeCanonicalSnapshot({
-        next_gen_seed: {
-          enabled: true,
-          source: 'evaluation_preview',
-          revision_ref: null,
-          intent: null,
-          seed_payload_ref: null,
-        },
-      }),
-    )
-
-    expect(result.ok).toBe(false)
-    if (!result.ok) {
-      expect(result.error).toBe('missing_required_fields')
     }
   })
 
   it('returns version_mismatch for wrong task_id', () => {
-    const result = consumeSnapshot(makeCanonicalSnapshot({ task_id: 'OTHER' }))
+    const result = consumeSnapshot({ task_id: 'OTHER', payload_v3: {}, rendered: {}, meta: {} })
     expect(result.ok).toBe(false)
     if (!result.ok) {
       expect(result.error).toBe('version_mismatch')
@@ -223,11 +56,20 @@ describe('SnapshotViewer', () => {
       ok: true,
       json: async () => ({ version: 'v1', snapshots: [] }),
     }))
-    const snapshot = makeCanonicalSnapshot({
-      meta: { ...makeCanonicalSnapshot().meta, prompt_blocks_result: { blocks: [{ block_type: 'system' }] } },
-    })
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: { a: 1 } },
+      rendered: {
+        snapshot: { foo: 'bar' },
+        generation_result: { text: 'hello' },
+        evaluation_preview: { score: 5 },
+        revision_suggestions: ['Tighten the opening.', 'Increase conflict clarity.'],
+        evaluator_hints: ['Hook feels soft.', 'Pacing drifts in middle.'],
+      },
+      meta: { prompt_blocks_result: { blocks: [{ block_type: 'system' }] } },
+    }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
 
     expect(wrapper.text()).toContain('Snapshot Viewer')
     expect(wrapper.text()).toContain('Prompt Blocks')
@@ -256,15 +98,20 @@ describe('SnapshotViewer', () => {
       ok: true,
       json: async () => ({ version: 'v1', snapshots: [] }),
     }))
-    const snapshot = makeCanonicalSnapshot({
-      rendered: {
-        generation_result: undefined,
-      },
-    })
+    const snapshot = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
+      payload_v3: { template_context: { a: 1 } },
+      rendered: {},
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
 
-    expect(wrapper.text()).toContain('Error: missing_required_fields')
+    expect(wrapper.text()).toContain('Generation Result')
+    expect(wrapper.text()).toContain('Evaluation Preview')
+    expect(wrapper.text()).toContain('N/A')
+    expect(wrapper.text()).toContain('Revision Suggestions')
+    expect(wrapper.text()).toContain('Evaluator Hints')
   })
 })
 
@@ -315,7 +162,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     expect(wrapper.text()).toContain('N/A')
@@ -366,48 +213,10 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     expect(wrapper.get('[data-testid="latest-badge"]').text()).toContain('Latest')
-  })
-
-  it('fails closed when selected snapshot id and loaded snapshot id mismatch', async () => {
-    const index = {
-      version: 'v1',
-      snapshots: [
-        {
-          snapshot_id: 'expected-id',
-          snapshot_sha256: 'sha-expected-id',
-          created_at: '2025-01-03T00:00:00Z',
-          relative_path: 'data/snapshots/expected-id.json',
-          producer_task_id: 'NS-PE-911-E2E-FullLoop-v1',
-        },
-      ],
-    }
-    mockFetch(async (input) => {
-      const url = String(input)
-      if (url.endsWith('/api/writingdesk/snapshots/index')) {
-        return { ok: true, json: async () => index }
-      }
-      if (url.endsWith('/api/writingdesk/snapshots/expected-id')) {
-        return {
-          ok: true,
-          json: async () =>
-            makeFetchedSnapshot('different-id', {
-              snapshot_sha256: 'sha-different-id',
-            }),
-        }
-      }
-      return { ok: false, json: async () => ({}) }
-    })
-
-    const wrapper = mountViewer(makeCanonicalSnapshot())
-    await flushPromises()
-
-    expect(wrapper.find('.snapshot-body').exists()).toBe(true)
-    expect(wrapper.text()).toContain('Error: snapshot_identity_mismatch')
-    expect(wrapper.get('[data-testid="snapshot-history-select"]').element.value).toBe('expected-id')
   })
 
   it('hides Latest badge for non-latest snapshot', async () => {
@@ -453,7 +262,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     const select = wrapper.get('[data-testid="snapshot-history-select"]')
@@ -506,7 +315,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     const select = wrapper.get('[data-testid="snapshot-history-select"]')
@@ -561,7 +370,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     const select = wrapper.get('[data-testid="snapshot-history-select"]')
@@ -590,7 +399,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     const panel = wrapper.get('[data-testid="read-latest-debug-panel"]')
@@ -645,7 +454,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     const panel = wrapper.get('[data-testid="read-latest-debug-panel"]')
@@ -704,7 +513,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     const panel = wrapper.get('[data-testid="read-latest-debug-panel"]')
@@ -766,7 +575,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     const select = wrapper.get('[data-testid="snapshot-history-select"]')
@@ -822,7 +631,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     const select = wrapper.get('[data-testid="snapshot-history-select"]')
@@ -878,7 +687,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     expect(wrapper.find('[data-testid="auto-fallback-hint"]').exists()).toBe(false)
@@ -930,7 +739,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     const select = wrapper.get('[data-testid="snapshot-history-select"]')
@@ -995,7 +804,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     const select = wrapper.get('[data-testid="snapshot-history-select"]')
@@ -1048,7 +857,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     const select = wrapper.get('[data-testid="snapshot-history-select"]')
@@ -1132,7 +941,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     await wrapper.get('[data-testid="auto-mode-enable"]').trigger('click')
@@ -1224,7 +1033,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     await wrapper.get('[data-testid="auto-mode-enable"]').trigger('click')
@@ -1320,7 +1129,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     await wrapper.get('[data-testid="auto-mode-enable"]').trigger('click')
@@ -1418,7 +1227,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     await wrapper.get('[data-testid="auto-mode-enable"]').trigger('click')
@@ -1451,7 +1260,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     const trace = wrapper.get('[data-testid="read-latest-decision-trace"]')
@@ -1533,7 +1342,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     await wrapper.get('[data-testid="auto-mode-enable"]').trigger('click')
@@ -1628,7 +1437,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     await wrapper.get('[data-testid="auto-mode-enable"]').trigger('click')
@@ -1688,7 +1497,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     const trace = wrapper.get('[data-testid="read-latest-decision-trace"]')
@@ -1742,7 +1551,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     const refreshed = wrapper.get('[data-testid="index-refreshed-at"]')
@@ -1914,7 +1723,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(initialSnapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: initialSnapshot } })
     await flushPromises()
     expect(indexFetches).toBe(1)
 
@@ -1997,7 +1806,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(initialSnapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: initialSnapshot } })
     await flushPromises()
 
     expect(wrapper.text()).toContain('Snapshot Diff')
@@ -2052,7 +1861,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     await wrapper.get('#snapshot-diff-a').setValue('alpha')
@@ -2107,7 +1916,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     const swapButton = wrapper.get('[data-testid="diff-swap-ab"]')
@@ -2171,7 +1980,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     const select = wrapper.get('[data-testid="snapshot-history-select"]')
@@ -2227,7 +2036,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     const button = wrapper.get('[data-testid="diff-vs-latest"]')
@@ -2286,7 +2095,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     await wrapper.get('[data-testid="pin-button"]').trigger('click')
@@ -2352,7 +2161,7 @@ describe('snapshot history list', () => {
       rendered: {},
       meta: { prompt_blocks_result: { blocks: [] } },
     }
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
     await wrapper.get('[data-testid="pin-button"]').trigger('click')
 
@@ -2376,7 +2185,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     expect(wrapper.text()).toContain('Snapshot Diff')
@@ -2443,7 +2252,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     const option = wrapper.get('[data-testid="snapshot-history-select"] option')
@@ -2468,7 +2277,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     expect(wrapper.text()).toContain('Snapshot History')
@@ -2512,34 +2321,18 @@ describe('snapshot history list', () => {
         },
       ],
     }
-    const snapshotBody = makeCanonicalSnapshot({
-      snapshot_id: 'exp',
-      snapshot_sha256: 'sha-exp',
+    const snapshotBody = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
       sha256: 'sha-exp',
-      payload_v3: {
-        template_context: {},
-        evaluator_context: {
-          text: 'score:1',
-          revision_suggestions: ['tighten'],
-          evaluator_hints: ['hook'],
-        },
-      },
+      payload_v3: { template_context: {} },
       rendered: {
         generation_result: { text: 'hello world' },
-        evaluation_preview: {
-          text: 'score:1',
-          revision_suggestions: ['tighten'],
-          evaluator_hints: ['hook'],
-        },
-        revision_suggestions: ['WRONG_SOURCE'],
-        evaluator_hints: ['WRONG_HINT'],
+        evaluation_preview: { text: 'score:1' },
+        revision_suggestions: ['tighten'],
+        evaluator_hints: ['hook'],
       },
-      meta: {
-        prompt_blocks_result: { blocks: [] },
-        evaluation_source: 'payload_v3.evaluator_context',
-        evaluation_hash: 'hash-exp',
-      },
-    })
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
 
     mockFetch(async (input) => {
       const url = String(input)
@@ -2552,15 +2345,15 @@ describe('snapshot history list', () => {
       return { ok: false, json: async () => ({}) }
     })
 
-    const wrapper = mountViewer(snapshotBody)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
     await flushPromises()
 
     await wrapper.get('button.export-button').trigger('click')
     expect(clickSpy).toHaveBeenCalled()
     expect(createUrl).toHaveBeenCalled()
-    expect(lastAnchor?.download).toBe('snapshot_exp.txt')
+    expect(lastAnchor?.download).toBe('snapshot_sha-exp.txt')
 
-    expect(lastBlobText).toContain('snapshot_id: exp')
+    expect(lastBlobText).toContain('snapshot_id: sha-exp')
     expect(lastBlobText).toContain('snapshot_sha256: sha-exp')
     expect(lastBlobText).toContain('generation_result: hello world')
     expect(lastBlobText).toContain('evaluation_preview: score:1')
@@ -2604,34 +2397,18 @@ describe('snapshot history list', () => {
         },
       ],
     }
-    const snapshotBody = makeCanonicalSnapshot({
-      snapshot_id: 'pub',
-      snapshot_sha256: 'sha-pub',
+    const snapshotBody = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
       sha256: 'sha-pub',
-      payload_v3: {
-        template_context: {},
-        evaluator_context: {
-          text: 'eval summary',
-          revision_suggestions: [],
-          evaluator_hints: ['hint-a', 'hint-b'],
-        },
-      },
+      payload_v3: { template_context: {} },
       rendered: {
         generation_result: { text: 'draft body' },
-        evaluation_preview: {
-          text: 'eval summary',
-          revision_suggestions: [],
-          evaluator_hints: ['hint-a', 'hint-b'],
-        },
-        revision_suggestions: ['WRONG_SOURCE'],
-        evaluator_hints: ['WRONG_HINT'],
+        evaluation_preview: { text: 'eval summary' },
+        revision_suggestions: [],
+        evaluator_hints: ['hint-a', 'hint-b'],
       },
-      meta: {
-        prompt_blocks_result: { blocks: [] },
-        evaluation_source: 'payload_v3.evaluator_context',
-        evaluation_hash: 'hash-pub',
-      },
-    })
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
 
     mockFetch(async (input) => {
       const url = String(input)
@@ -2644,7 +2421,7 @@ describe('snapshot history list', () => {
       return { ok: false, json: async () => ({}) }
     })
 
-    const wrapper = mountViewer(snapshotBody)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
     await flushPromises()
 
     await wrapper.get('[data-testid="publish-draft-preset"]').setValue('default')
@@ -2714,7 +2491,7 @@ describe('snapshot history list', () => {
       return { ok: false, json: async () => ({}) }
     })
 
-    const wrapper = mountViewer(snapshotBody)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
     await flushPromises()
 
     await wrapper.get('[data-testid="publish-draft-preset"]').setValue('default')
@@ -2768,7 +2545,7 @@ describe('snapshot history list', () => {
       return { ok: false, json: async () => ({}) }
     })
 
-    const wrapper = mountViewer(snapshotBody)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
     await flushPromises()
 
     await wrapper.get('[data-testid="publish-draft-preset"]').setValue('default')
@@ -2809,7 +2586,7 @@ describe('snapshot history list', () => {
       task_id: 'NS-PE-911-E2E-FullLoop-v1',
       sha256: 'sha-clean',
       payload_v3: { template_context: {} },
-      rendered: { generation_result: '' },
+      rendered: {},
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
@@ -2824,7 +2601,7 @@ describe('snapshot history list', () => {
       return { ok: false, json: async () => ({}) }
     })
 
-    const wrapper = mountViewer(snapshotBody)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
     await flushPromises()
 
     await wrapper.get('[data-testid="publish-draft-preset"]').setValue('clean')
@@ -2880,7 +2657,7 @@ describe('snapshot history list', () => {
       return { ok: false, json: async () => ({}) }
     })
 
-    const wrapper = mountViewer(snapshotBody)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
     await flushPromises()
 
     await wrapper.get('[data-testid="copy-clean-normalized"]').trigger('click')
@@ -2916,33 +2693,12 @@ describe('snapshot history list', () => {
     const snapshotBody = {
       task_id: 'NS-PE-911-E2E-FullLoop-v1',
       sha256: 'sha-rev',
-      payload_v3: {
-        template_context: {},
-        evaluator_context: {
-          revision_suggestions: ['tighten', 'fix pacing'],
-          evaluator_hints: ['hook', 'clarity'],
-        },
-      },
+      payload_v3: { template_context: {} },
       rendered: {
-        evaluation_preview: {
-          revision_suggestions: ['tighten', 'fix pacing'],
-          evaluator_hints: ['hook', 'clarity'],
-        },
-        revision_suggestions: ['WRONG_SOURCE'],
-        evaluator_hints: ['WRONG_HINT'],
+        revision_suggestions: [' tighten ', '', 'fix pacing'],
+        evaluator_hints: [' hook', '  ', 'clarity'],
       },
-      meta: {
-        prompt_blocks_result: { blocks: [] },
-        evaluation_source: 'payload_v3.evaluator_context',
-        evaluation_hash: 'hash-rev',
-      },
-      next_gen_seed: {
-        enabled: false,
-        source: 'evaluation_preview',
-        revision_ref: null,
-        intent: null,
-        seed_payload_ref: null,
-      },
+      meta: { prompt_blocks_result: { blocks: [] } },
     }
 
     mockFetch(async (input) => {
@@ -2956,25 +2712,20 @@ describe('snapshot history list', () => {
       return { ok: false, json: async () => ({}) }
     })
 
-    const wrapper = mountViewer(snapshotBody)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
     await flushPromises()
 
     await wrapper.get('[data-testid="copy-revision-checklist"]').trigger('click')
     const checklist = clipboardWrite.mock.calls[0][0] as string
     expect(checklist).toContain('# Revision Checklist')
     expect(checklist).toContain('snapshot_id: rev')
-    expect(checklist).toContain('revision_meta.snapshot_id: rev')
-    expect(checklist).toContain('revision_meta.evaluation_hash: hash-rev')
-    expect(checklist).toContain('revision_meta.next_gen_candidate: false')
     expect(checklist).toContain('## Suggestions')
     expect(checklist).toContain('- [ ] tighten')
     expect(checklist).toContain('- [ ] fix pacing')
-    expect(checklist).not.toContain('WRONG_SOURCE')
     expect(checklist).not.toMatch(/^\-\s\[\s\]\s*$/m)
     expect(checklist).toContain('## Evaluator Hints')
     expect(checklist).toContain('- [ ] hook')
     expect(checklist).toContain('- [ ] clarity')
-    expect(checklist).not.toContain('WRONG_HINT')
   })
 
   it('uses N/A when revision lists are empty', async () => {
@@ -2998,31 +2749,16 @@ describe('snapshot history list', () => {
         },
       ],
     }
-    const snapshotBody = makeCanonicalSnapshot({
-      snapshot_id: 'rev-empty',
-      snapshot_sha256: 'sha-rev-empty',
+    const snapshotBody = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
       sha256: 'sha-rev-empty',
-      payload_v3: {
-        template_context: {},
-        evaluator_context: {
-          revision_suggestions: [],
-          evaluator_hints: ['   '],
-        },
-      },
+      payload_v3: { template_context: {} },
       rendered: {
-        evaluation_preview: {
-          revision_suggestions: [],
-          evaluator_hints: ['   '],
-        },
-        revision_suggestions: ['WRONG_SOURCE'],
-        evaluator_hints: ['WRONG_HINT'],
+        revision_suggestions: [],
+        evaluator_hints: ['   '],
       },
-      meta: {
-        prompt_blocks_result: { blocks: [] },
-        evaluation_source: 'payload_v3.evaluator_context',
-        evaluation_hash: 'hash-rev-empty',
-      },
-    })
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
 
     mockFetch(async (input) => {
       const url = String(input)
@@ -3035,7 +2771,7 @@ describe('snapshot history list', () => {
       return { ok: false, json: async () => ({}) }
     })
 
-    const wrapper = mountViewer(snapshotBody)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
     await flushPromises()
 
     await wrapper.get('[data-testid="copy-revision-checklist"]').trigger('click')
@@ -3070,33 +2806,12 @@ describe('snapshot history list', () => {
     const snapshotBody = {
       task_id: 'NS-PE-911-E2E-FullLoop-v1',
       sha256: 'sha-prompt',
-      payload_v3: {
-        template_context: {},
-        evaluator_context: {
-          revision_suggestions: ['a', 'b'],
-          evaluator_hints: ['c', 'd'],
-        },
-      },
+      payload_v3: { template_context: {} },
       rendered: {
-        evaluation_preview: {
-          revision_suggestions: ['a', 'b'],
-          evaluator_hints: ['c', 'd'],
-        },
-        revision_suggestions: ['WRONG_A'],
-        evaluator_hints: ['WRONG_C'],
+        revision_suggestions: ['a', '  ', 'b'],
+        evaluator_hints: ['c', 'd'],
       },
-      meta: {
-        prompt_blocks_result: { blocks: [] },
-        evaluation_source: 'payload_v3.evaluator_context',
-        evaluation_hash: 'hash-prompt',
-      },
-      next_gen_seed: {
-        enabled: false,
-        source: 'evaluation_preview',
-        revision_ref: null,
-        intent: null,
-        seed_payload_ref: null,
-      },
+      meta: { prompt_blocks_result: { blocks: [] } },
     }
 
     mockFetch(async (input) => {
@@ -3110,7 +2825,7 @@ describe('snapshot history list', () => {
       return { ok: false, json: async () => ({}) }
     })
 
-    const wrapper = mountViewer(snapshotBody)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
     await flushPromises()
 
     await wrapper.get('[data-testid="revision-style-guide"]').setValue('Tight prose')
@@ -3124,15 +2839,10 @@ describe('snapshot history list', () => {
     )
     expect(promptText).toContain('Style Guide: Tight prose')
     expect(promptText).toContain('Persona Guardrails: No OOC actions')
-    expect(promptText).toContain('revision_meta.snapshot_id: prompt')
-    expect(promptText).toContain('revision_meta.evaluation_hash: hash-prompt')
-    expect(promptText).toContain('revision_meta.next_gen_candidate: false')
     const checklistLines = promptText
       .split('\n')
       .filter((line) => line.startsWith('- '))
     expect(checklistLines).toEqual(['- a', '- b', '- c', '- d'])
-    expect(promptText).not.toContain('WRONG_A')
-    expect(promptText).not.toContain('WRONG_C')
   })
 
   it('uses N/A when revision prompt checklist is empty', async () => {
@@ -3156,31 +2866,16 @@ describe('snapshot history list', () => {
         },
       ],
     }
-    const snapshotBody = makeCanonicalSnapshot({
-      snapshot_id: 'prompt-empty',
-      snapshot_sha256: 'sha-prompt-empty',
+    const snapshotBody = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
       sha256: 'sha-prompt-empty',
-      payload_v3: {
-        template_context: {},
-        evaluator_context: {
-          revision_suggestions: [],
-          evaluator_hints: ['  '],
-        },
-      },
+      payload_v3: { template_context: {} },
       rendered: {
-        evaluation_preview: {
-          revision_suggestions: [],
-          evaluator_hints: ['  '],
-        },
-        revision_suggestions: ['WRONG_SOURCE'],
-        evaluator_hints: ['WRONG_HINT'],
+        revision_suggestions: [],
+        evaluator_hints: ['  '],
       },
-      meta: {
-        prompt_blocks_result: { blocks: [] },
-        evaluation_source: 'payload_v3.evaluator_context',
-        evaluation_hash: 'hash-prompt-empty',
-      },
-    })
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
 
     mockFetch(async (input) => {
       const url = String(input)
@@ -3193,7 +2888,7 @@ describe('snapshot history list', () => {
       return { ok: false, json: async () => ({}) }
     })
 
-    const wrapper = mountViewer(snapshotBody)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
     await flushPromises()
 
     await wrapper.get('[data-testid="revision-style-guide"]').setValue('   ')
@@ -3229,32 +2924,17 @@ describe('snapshot history list', () => {
         },
       ],
     }
-    const snapshotBody = makeCanonicalSnapshot({
-      snapshot_id: 'bundle',
-      snapshot_sha256: 'sha-bundle',
+    const snapshotBody = {
+      task_id: 'NS-PE-911-E2E-FullLoop-v1',
       sha256: 'sha-bundle',
-      payload_v3: {
-        template_context: {},
-        evaluator_context: {
-          revision_suggestions: ['fix pacing'],
-          evaluator_hints: ['clarity'],
-        },
-      },
+      payload_v3: { template_context: {} },
       rendered: {
         generation_result: { text: 'bundle content' },
-        evaluation_preview: {
-          revision_suggestions: ['fix pacing'],
-          evaluator_hints: ['clarity'],
-        },
-        revision_suggestions: ['WRONG_SOURCE'],
-        evaluator_hints: ['WRONG_HINT'],
+        revision_suggestions: ['fix pacing'],
+        evaluator_hints: ['clarity'],
       },
-      meta: {
-        prompt_blocks_result: { blocks: [] },
-        evaluation_source: 'payload_v3.evaluator_context',
-        evaluation_hash: 'hash-bundle',
-      },
-    })
+      meta: { prompt_blocks_result: { blocks: [] } },
+    }
 
     mockFetch(async (input) => {
       const url = String(input)
@@ -3267,7 +2947,7 @@ describe('snapshot history list', () => {
       return { ok: false, json: async () => ({}) }
     })
 
-    const wrapper = mountViewer(snapshotBody)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
     await flushPromises()
 
     await wrapper.get('[data-testid="publish-draft-preset"]').setValue('default')
@@ -3327,7 +3007,7 @@ describe('snapshot history list', () => {
       return { ok: false, json: async () => ({}) }
     })
 
-    const wrapper = mountViewer(snapshotBody)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
     await flushPromises()
 
     expect(wrapper.text()).toContain('data/snapshots/path.json')
@@ -3375,7 +3055,7 @@ describe('snapshot history list', () => {
       return { ok: false, json: async () => ({}) }
     })
 
-    const wrapper = mountViewer(snapshotBody)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: snapshotBody } })
     await flushPromises()
 
     expect(wrapper.text()).toContain('Snapshot Path')
@@ -3438,7 +3118,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(initialSnapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot: initialSnapshot } })
     await flushPromises()
 
     await wrapper.get('[data-testid="pin-button"]').trigger('click')
@@ -3499,7 +3179,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
     expect(indexFetches).toBe(1)
 
@@ -3566,7 +3246,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     const search = wrapper.get('[data-testid=\"snapshot-history-search\"]')
@@ -3623,7 +3303,7 @@ describe('snapshot history list', () => {
       meta: { prompt_blocks_result: { blocks: [] } },
     }
 
-    const wrapper = mountViewer(snapshot)
+    const wrapper = mount(SnapshotViewer, { props: { snapshot } })
     await flushPromises()
 
     const search = wrapper.get('[data-testid=\"snapshot-history-search\"]')

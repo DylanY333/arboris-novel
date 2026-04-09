@@ -11,11 +11,6 @@ from typing import Iterable, List, Optional
 
 import tempfile
 
-
-def _default_git_station_root() -> str:
-    return str(Path.home() / "Dev" / "GitStation" / "arboris-novel-gitstation")
-
-
 def resolve_tmp_dir(factory_root: Path, prefer_mktemp: bool = True) -> Path:
     """
     Local helper (single-file safe): resolve an allowed temp dir without relying on repo package imports.
@@ -131,10 +126,7 @@ def parse_args(argv: Optional[Iterable[str]] = None) -> argparse.Namespace:
     parser.add_argument("--factory-root", required=True)
     parser.add_argument("--commit-message", required=True)
     parser.add_argument("--repo", default="arboris-novel-v1.1.0-enhanced")
-    parser.add_argument(
-        "--git-station-root",
-        default=os.environ.get("GIT_STATION_ROOT", _default_git_station_root()),
-    )
+    parser.add_argument("--git-station-root", default="/Users/dylanyeh/Dev/GitStation/arboris-novel-gitstation")
     parser.add_argument("--source-branch", default="task/next")
     parser.add_argument("--merge-chain", default="ci/finalized,main")
     parser.add_argument("--tag-name")

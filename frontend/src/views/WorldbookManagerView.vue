@@ -138,14 +138,10 @@
           </div>
           <div class="border-t border-gray-200 pt-2 mt-2">
             <h4 class="text-sm font-semibold text-gray-800">相關 RAG 片段</h4>
-            <p v-if="store.entityContext.retrieval_provenance" class="text-xs text-gray-500 mt-1">
-              檢索策略：{{ formatRetrievalStrategy(store.entityContext.retrieval_provenance.strategy) }}
-              <span v-if="store.entityContext.retrieval_provenance.fallback_used">（已使用 hint fallback）</span>
-            </p>
             <p class="text-xs text-gray-500" v-if="!store.entityContext.related_rag_snippets.length">暫無資料</p>
             <ul v-else class="text-sm text-gray-700 list-disc list-inside space-y-1">
               <li v-for="(snip, idx) in store.entityContext.related_rag_snippets" :key="idx">
-                {{ snip.text }}
+                {{ snip }}
               </li>
             </ul>
           </div>
@@ -186,20 +182,6 @@ const totalChunks = computed(() =>
   )
 )
 const limitedResults = computed<RAGChunk[]>(() => ragResults.value.slice(0, 3))
-const formatRetrievalStrategy = (strategy?: string) => {
-  switch (strategy) {
-    case 'entity_linked':
-      return '實體關聯優先'
-    case 'hint_fallback':
-      return '實體關聯優先，提示詞回退'
-    case 'no_match':
-      return '已查詢但無命中'
-    case 'error':
-      return '查詢失敗'
-    default:
-      return '暫無檢索'
-  }
-}
 const onRagSearch = async () => {
   const q = (ragQuery.value || '').trim()
   if (!q) {

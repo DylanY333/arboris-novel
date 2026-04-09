@@ -263,7 +263,7 @@
 
       <div class="meta-row">
         <span>Task ID: {{ result.snapshot.task_id }}</span>
-        <span v-if="result.snapshot.snapshot_sha256">SHA: {{ result.snapshot.snapshot_sha256 }}</span>
+        <span v-if="result.snapshot.sha256">SHA: {{ result.snapshot.sha256 }}</span>
       </div>
 
       <div class="panel">
@@ -310,7 +310,7 @@
         <h4>Revision Suggestions</h4>
         <p v-if="!hasRevisionSuggestions" class="placeholder">N/A</p>
         <ul v-else class="hint-list">
-          <li v-for="(item, index) in revisionSuggestionsList" :key="index">
+          <li v-for="(item, index) in result.snapshot.rendered.revision_suggestions" :key="index">
             {{ item }}
           </li>
         </ul>
@@ -320,15 +320,10 @@
         <h4>Evaluator Hints</h4>
         <p v-if="!hasEvaluatorHints" class="placeholder">N/A</p>
         <ul v-else class="hint-list">
-          <li v-for="(item, index) in evaluatorHintsList" :key="index">
+          <li v-for="(item, index) in result.snapshot.rendered.evaluator_hints" :key="index">
             {{ item }}
           </li>
         </ul>
-      </div>
-
-      <div class="panel">
-        <h4>Next-Gen Loop</h4>
-        <p class="placeholder" data-testid="next-gen-status">{{ nextGenStatusText }}</p>
       </div>
 
       <div class="panel">
@@ -427,7 +422,6 @@ export default {
     const listLoading = ref(true);
     const listError = ref("");
     const viewError = ref("");
-    const selectedLoadBlocked = ref(false);
     const indexRefreshedAt = ref("");
     const selectedLoadedAt = ref("");
     const latestIdAtSelection = ref("");
@@ -496,7 +490,7 @@ export default {
       if (!selectedId.value || !selectedLoadedAt.value) {
         return false;
       }
-      return selectedLoadBlocked.value;
+      return isPlaceholderSnapshot(currentSnapshot.value);
     });
     const latestExists = computed(() => !!latestSnapshotId.value);
     const indexRefreshedAfterSelection = computed(() => {
@@ -567,32 +561,11 @@ export default {
 
     const loadSnapshot = async (snapshotId) => {
       viewError.value = "";
-      selectedLoadBlocked.value = false;
       try {
         const snapshot = await loadSnapshotById(snapshotId);
-        if (snapshot?.snapshot_id && snapshot.snapshot_id !== snapshotId) {
-          viewError.value = "snapshot_identity_mismatch";
-          selectedLoadBlocked.value = true;
-          selectedLoadedAt.value = new Date().toISOString();
-          return;
-        }
-        if (isPlaceholderSnapshot(snapshot)) {
-          viewError.value = "missing_snapshot";
-          selectedLoadBlocked.value = true;
-          selectedLoadedAt.value = new Date().toISOString();
-          return;
-        }
-        const consumed = consumeSnapshot(snapshot);
-        if (!consumed.ok) {
-          viewError.value = consumed.error;
-          selectedLoadBlocked.value = true;
-          selectedLoadedAt.value = new Date().toISOString();
-          return;
-        }
         currentSnapshot.value = snapshot;
         selectedLoadedAt.value = new Date().toISOString();
       } catch (err) {
-        selectedLoadBlocked.value = true;
         viewError.value = err instanceof Error ? err.message : "missing_snapshot";
       }
     };
@@ -877,53 +850,20 @@ export default {
       const text = normalizeField(value);
       return `${label}: ${text || "N/A"}`;
     };
-    const getEvaluationPreview = (rendered) => {
-      const preview = rendered?.evaluation_preview;
-      return preview && typeof preview === "object" ? preview : {};
-    };
-    const normalizeChecklistItems = (items) => {
-      if (!Array.isArray(items)) {
-        return [];
-      }
-      return items
-        .map((item) => String(item ?? "").trim())
-        .filter((item) => item.length > 0);
-    };
-    const getRevisionSuggestions = (rendered) => {
-      const preview = getEvaluationPreview(rendered);
-      return normalizeChecklistItems(preview.revision_checklist ?? preview.revision_suggestions);
-    };
-    const getEvaluatorHints = (rendered) => {
-      const preview = getEvaluationPreview(rendered);
-      return normalizeChecklistItems(preview.evaluator_hints);
-    };
-    const buildRevisionMetaLines = (snapshotId, evaluationHash) => {
-      return [
-        `revision_meta.snapshot_id: ${snapshotId || "N/A"}`,
-        `revision_meta.evaluation_hash: ${evaluationHash || "N/A"}`,
-        "revision_meta.next_gen_candidate: false",
-      ];
-    };
     const buildExportContent = (snapshot) => {
-      const revisionList = getRevisionSuggestions({
-        evaluation_preview: snapshot.evaluation_preview,
-      });
-      const evaluatorList = getEvaluatorHints({
-        evaluation_preview: snapshot.evaluation_preview,
-      });
       return [
         `snapshot_id: ${snapshot.snapshot_id ?? "N/A"}`,
         `snapshot_sha256: ${snapshot.snapshot_sha256 ?? "N/A"}`,
         formatLine("generation_result", snapshot.generation_result),
         formatLine("evaluation_preview", snapshot.evaluation_preview),
         `revision_suggestions: ${
-          revisionList.length
-            ? revisionList.join(" | ")
+          Array.isArray(snapshot.revision_suggestions) && snapshot.revision_suggestions.length
+            ? snapshot.revision_suggestions.join(" | ")
             : "N/A"
         }`,
         `evaluator_hints: ${
-          evaluatorList.length
-            ? evaluatorList.join(" | ")
+          Array.isArray(snapshot.evaluator_hints) && snapshot.evaluator_hints.length
+            ? snapshot.evaluator_hints.join(" | ")
             : "N/A"
         }`,
         "",
@@ -934,13 +874,14 @@ export default {
         return;
       }
       const rendered = result.value.snapshot.rendered ?? {};
+      const snapshotSha = result.value.snapshot.sha256 ?? "N/A";
       const exportPayload = {
-        snapshot_id: result.value.snapshot.snapshot_id,
-        snapshot_sha256: result.value.snapshot.snapshot_sha256,
+        snapshot_id: snapshotSha,
+        snapshot_sha256: snapshotSha,
         generation_result: rendered.generation_result,
         evaluation_preview: rendered.evaluation_preview,
-        revision_suggestions: getRevisionSuggestions(rendered),
-        evaluator_hints: getEvaluatorHints(rendered),
+        revision_suggestions: rendered.revision_suggestions,
+        evaluator_hints: rendered.evaluator_hints,
       };
       const content = buildExportContent(exportPayload);
       const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
@@ -955,12 +896,12 @@ export default {
     const buildDefaultPublishDraft = (snapshotId, snapshotSha, rendered, titleInput) => {
       const generation = normalizeField(rendered?.generation_result);
       const evaluation = normalizeField(rendered?.evaluation_preview);
-      const revisionList = getRevisionSuggestions(rendered);
-      const evaluatorList = getEvaluatorHints(rendered);
+      const revisionList = rendered?.revision_suggestions;
+      const evaluatorList = rendered?.evaluator_hints;
       const revisionText =
-        revisionList.length ? revisionList.join("\n") : "N/A";
+        Array.isArray(revisionList) && revisionList.length ? revisionList.join("\n") : "N/A";
       const evaluatorText =
-        evaluatorList.length ? evaluatorList.join("\n") : "N/A";
+        Array.isArray(evaluatorList) && evaluatorList.length ? evaluatorList.join("\n") : "N/A";
       const trimmedTitle = typeof titleInput === "string" ? titleInput.trim() : "";
       const titleLine = trimmedTitle ? `# ${trimmedTitle}` : "";
 
@@ -998,8 +939,8 @@ export default {
         return "";
       }
       const rendered = result.value.snapshot.rendered ?? {};
-      const snapshotId = selectedId.value || result.value.snapshot.snapshot_id || "";
-      const snapshotSha = result.value.snapshot.snapshot_sha256 ?? "";
+      const snapshotId = selectedId.value || result.value.snapshot.sha256 || "";
+      const snapshotSha = result.value.snapshot.sha256 ?? "";
       return publishPreset.value === "clean"
         ? buildCleanPublishDraft(rendered)
         : buildDefaultPublishDraft(snapshotId, snapshotSha, rendered, chapterTitle.value);
@@ -1055,10 +996,10 @@ export default {
         return;
       }
       const rendered = result.value.snapshot.rendered ?? {};
-      const pinId = selectedId.value || result.value.snapshot.snapshot_id || "N/A";
+      const pinId = selectedId.value || result.value.snapshot.sha256 || "N/A";
       pinnedSnapshot.value = {
         snapshot_id: pinId,
-        snapshot_sha256: result.value.snapshot.snapshot_sha256 ?? "N/A",
+        snapshot_sha256: result.value.snapshot.sha256 ?? "N/A",
         generation_result: rendered.generation_result,
       };
     };
@@ -1095,34 +1036,25 @@ export default {
       if (!result.value.ok) {
         return false;
       }
-      return getRevisionSuggestions(result.value.snapshot.rendered ?? {}).length > 0;
+      const items = result.value.snapshot.rendered?.revision_suggestions;
+      return Array.isArray(items) && items.length > 0;
     });
     const hasEvaluatorHints = computed(() => {
       if (!result.value.ok) {
         return false;
       }
-      return getEvaluatorHints(result.value.snapshot.rendered ?? {}).length > 0;
+      const items = result.value.snapshot.rendered?.evaluator_hints;
+      return Array.isArray(items) && items.length > 0;
     });
-    const revisionSuggestionsList = computed(() => {
-      if (!result.value.ok) {
+
+    const normalizeChecklistItems = (items) => {
+      if (!Array.isArray(items)) {
         return [];
       }
-      return getRevisionSuggestions(result.value.snapshot.rendered ?? {});
-    });
-    const evaluatorHintsList = computed(() => {
-      if (!result.value.ok) {
-        return [];
-      }
-      return getEvaluatorHints(result.value.snapshot.rendered ?? {});
-    });
-    const nextGenStatusText = computed(() => {
-      if (!result.value.ok) {
-        return "N/A";
-      }
-      return result.value.snapshot.next_gen_seed?.enabled
-        ? "Next-Gen Loop: invalid enabled state in P7"
-        : "Next-Gen Loop: disabled (P7 phase)";
-    });
+      return items
+        .map((item) => String(item ?? "").trim())
+        .filter((item) => item.length > 0);
+    };
 
     const buildChecklistSection = (title, items) => {
       const cleaned = normalizeChecklistItems(items);
@@ -1130,13 +1062,12 @@ export default {
       return [title, ...lines].join("\n");
     };
 
-    const buildRevisionChecklist = (snapshotId, evaluationHash, rendered) => {
-      const suggestions = getRevisionSuggestions(rendered);
-      const hints = getEvaluatorHints(rendered);
+    const buildRevisionChecklist = (snapshotId, rendered) => {
+      const suggestions = rendered?.revision_suggestions;
+      const hints = rendered?.evaluator_hints;
       return [
         "# Revision Checklist",
         `snapshot_id: ${snapshotId || "N/A"}`,
-        ...buildRevisionMetaLines(snapshotId, evaluationHash),
         "---",
         buildChecklistSection("## Suggestions", suggestions),
         "---",
@@ -1144,9 +1075,9 @@ export default {
       ].join("\n");
     };
 
-    const buildRevisionPrompt = (snapshotId, evaluationHash, rendered, styleGuideInput, personaGuardrailsInput) => {
-      const suggestions = getRevisionSuggestions(rendered);
-      const hints = getEvaluatorHints(rendered);
+    const buildRevisionPrompt = (snapshotId, rendered, styleGuideInput, personaGuardrailsInput) => {
+      const suggestions = normalizeChecklistItems(rendered?.revision_suggestions);
+      const hints = normalizeChecklistItems(rendered?.evaluator_hints);
       const checklistItems = [...suggestions, ...hints];
       const checklistLines =
         checklistItems.length > 0 ? checklistItems.map((item) => `- ${item}`) : ["- N/A"];
@@ -1161,7 +1092,6 @@ export default {
       return [
         "# Revision Prompt",
         `snapshot_id: ${snapshotId || "N/A"}`,
-        ...buildRevisionMetaLines(snapshotId, evaluationHash),
         "---",
         "You are an editor. Rewrite the draft to address the checklist below.",
         "Constraints: keep meaning, improve clarity, do not add new plot points.",
@@ -1183,9 +1113,8 @@ export default {
         return;
       }
       const rendered = result.value.snapshot.rendered ?? {};
-      const snapshotId = selectedId.value || result.value.snapshot.snapshot_id || "";
-      const evaluationHash = result.value.snapshot.meta?.evaluation_hash ?? "";
-      const checklistText = buildRevisionChecklist(snapshotId, evaluationHash, rendered);
+      const snapshotId = selectedId.value || result.value.snapshot.sha256 || "";
+      const checklistText = buildRevisionChecklist(snapshotId, rendered);
       try {
         await navigator.clipboard.writeText(checklistText);
       } catch (err) {
@@ -1203,11 +1132,9 @@ export default {
         return;
       }
       const rendered = result.value.snapshot.rendered ?? {};
-      const snapshotId = selectedId.value || result.value.snapshot.snapshot_id || "";
-      const evaluationHash = result.value.snapshot.meta?.evaluation_hash ?? "";
+      const snapshotId = selectedId.value || result.value.snapshot.sha256 || "";
       const promptText = buildRevisionPrompt(
         snapshotId,
-        evaluationHash,
         rendered,
         revisionStyleGuide.value,
         revisionPersonaGuardrails.value,
@@ -1229,12 +1156,11 @@ export default {
         return;
       }
       const rendered = result.value.snapshot.rendered ?? {};
-      const snapshotId = selectedId.value || result.value.snapshot.snapshot_id || "";
-      const evaluationHash = result.value.snapshot.meta?.evaluation_hash ?? "";
+      const snapshotId = selectedId.value || result.value.snapshot.sha256 || "";
+      const snapshotSha = result.value.snapshot.sha256 ?? "";
       const publishText = publishDraftText.value;
       const revisionText = buildRevisionPrompt(
         snapshotId,
-        evaluationHash,
         rendered,
         revisionStyleGuide.value,
         revisionPersonaGuardrails.value,
@@ -1299,9 +1225,6 @@ export default {
       revisionPromptError,
       revisionStyleGuide,
       revisionPersonaGuardrails,
-      revisionSuggestionsList,
-      evaluatorHintsList,
-      nextGenStatusText,
       bundleError,
       diffAId,
       diffBId,

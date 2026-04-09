@@ -1,12 +1,9 @@
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 
-from app.data.prompt_blueprints import PROMPT_BLUEPRINTS
 from app.models.prompt import Prompt
-from app.services.prompt_service import PROMPTS_DIR, PromptService
+from app.services.prompt_service import PromptService
 from app.schemas.prompt import PromptCreate, PromptUpdate
 
 
@@ -84,8 +81,3 @@ async def test_prompt_default_restore(db_session):
     refreshed = await service.get_prompt_by_id(concept.id)
     assert refreshed.default_status is not None
     assert refreshed.default_status.in_sync is True
-
-
-def test_all_prompt_blueprints_exist_in_runtime_root():
-    missing = [entry["filename"] for entry in PROMPT_BLUEPRINTS if not (PROMPTS_DIR / entry["filename"]).is_file()]
-    assert missing == []

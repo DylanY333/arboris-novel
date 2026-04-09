@@ -9,10 +9,6 @@ on:
       - ".github/workflows/universe-pack-guard.yml"
   workflow_dispatch:
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
 jobs:
   universe-pack-guard:
     runs-on: ubuntu-latest

@@ -12,55 +12,6 @@
       <div class="text-sm text-red-500" v-if="error">{{ error }}</div>
     </div>
 
-    <div class="bg-white border border-gray-200 rounded-lg shadow p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-semibold text-gray-800">WritingDesk Snapshot 索引</h2>
-          <p class="text-sm text-gray-500">
-            這裡顯示前端目前能讀到的 prompt snapshot index，避免 snapshot flow 只存在於 backend contract。
-          </p>
-        </div>
-        <button
-          class="px-3 py-2 bg-white border border-gray-300 text-gray-700 rounded-md text-sm hover:bg-gray-50"
-          :disabled="snapshotLoading"
-          @click="loadSnapshotIndex"
-        >
-          刷新 Snapshot
-        </button>
-      </div>
-
-      <div v-if="snapshotLoading" class="text-sm text-gray-500">讀取 snapshot index 中...</div>
-      <div v-else-if="snapshotError" class="text-sm text-red-500">{{ snapshotError }}</div>
-      <div
-        v-else-if="snapshotIndex?.availability === 'missing'"
-        class="text-sm text-gray-500"
-      >
-        尚未生成 snapshot index；前端 wrapper 已就位，但目前沒有可展示的 snapshot 條目。
-      </div>
-      <div v-else class="grid md:grid-cols-4 gap-3 text-sm">
-        <div class="rounded-md border border-gray-200 bg-gray-50 p-3">
-          <div class="text-xs text-gray-500">索引版本</div>
-          <div class="font-medium text-gray-800">{{ snapshotIndex?.version || 'v1' }}</div>
-        </div>
-        <div class="rounded-md border border-gray-200 bg-gray-50 p-3">
-          <div class="text-xs text-gray-500">Snapshot 數量</div>
-          <div class="font-medium text-gray-800">{{ snapshotCount }}</div>
-        </div>
-        <div class="rounded-md border border-gray-200 bg-gray-50 p-3">
-          <div class="text-xs text-gray-500">最新 Snapshot</div>
-          <div class="font-medium text-gray-800 break-all">
-            {{ latestSnapshot?.snapshot_id?.slice(0, 16) || '無' }}
-          </div>
-        </div>
-        <div class="rounded-md border border-gray-200 bg-gray-50 p-3">
-          <div class="text-xs text-gray-500">來源 Task</div>
-          <div class="font-medium text-gray-800 break-all">
-            {{ latestSnapshot?.producer_task_id || '無' }}
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- RAG 概況卡片 -->
     <RAGOverviewCard
       title="RAG 知識庫概況"
@@ -155,11 +106,6 @@
             </button>
           </div>
         </div>
-
-        <WDOpenClawAssistantPanel
-          :project-id="form.project_id"
-          :chapter-id="chapterResult?.chapter_id || null"
-        />
 
         <div class="bg-white border border-gray-200 rounded-lg shadow p-4 space-y-2">
           <div class="flex items-center justify-between">
@@ -441,11 +387,9 @@ import { useRouter } from 'vue-router'
 import { useStoryEngineStore } from '@/stores/storyEngine'
 import { useRagStore } from '@/stores/rag'
 import { useRagAdminStore } from '@/stores/ragAdminStore'
-import { WritingDeskSnapshotsAPI, type WritingDeskSnapshotIndex } from '@/api/writingdeskSnapshots'
 import type { RagHit } from '@/stores/rag'
 import RAGOverviewCard from '@/components/RAGOverviewCard.vue'
 import EvaluatorPreviewPanel from '@/components/EvaluatorPreviewPanel.vue'
-import WDOpenClawAssistantPanel from '@/components/writing-desk/WDOpenClawAssistantPanel.vue'
 
 const FORM_STORAGE_KEY = 'writing_desk_form_v1'
 
@@ -512,9 +456,6 @@ const previewRagSnippets = computed(() =>
   payloadPreviewContext.value?.compat_v2?.rag_snippets || []
 )
 const chapterResultOverride = ref<string | null>(null)
-const snapshotIndex = ref<WritingDeskSnapshotIndex | null>(null)
-const snapshotLoading = ref(false)
-const snapshotError = ref<string | null>(null)
 const totalChunks = computed(() =>
   ragAdminStore.corpus.reduce(
     (sum: number, d: { chunks_count?: number | null }) =>
@@ -527,8 +468,6 @@ const displayedChapterText = computed(
     chapterResultOverride.value ??
     (chapterResult.value?.data?.text || '尚未生成章節')
 )
-const snapshotCount = computed(() => snapshotIndex.value?.snapshots?.length ?? 0)
-const latestSnapshot = computed(() => snapshotIndex.value?.snapshots?.[0] ?? null)
 
 const presets = [5, 10, 20, 50]
 
@@ -758,21 +697,8 @@ const saveCurrentForm = () => {
   }
 }
 
-const loadSnapshotIndex = async () => {
-  snapshotLoading.value = true
-  snapshotError.value = null
-  try {
-    snapshotIndex.value = await WritingDeskSnapshotsAPI.getIndex()
-  } catch (err) {
-    snapshotError.value = err instanceof Error ? err.message : '讀取 snapshot index 失敗'
-  } finally {
-    snapshotLoading.value = false
-  }
-}
-
 onMounted(() => {
   ragAdminStore.loadCorpus()
-  void loadSnapshotIndex()
   try {
     const saved = localStorage.getItem(FORM_STORAGE_KEY)
     if (saved) {

@@ -54,13 +54,8 @@ services:
     volumes:
       - ${SQLITE_STORAGE_SOURCE:-sqlite-data}:/app/storage
       - ../backend/app:/app/app
-      - ../backend/prompts:/app/prompts:ro
-      - ../knowledge_hot_core:/app/knowledge_hot_core:ro
       - ../frontend/dist:/usr/share/nginx/html
       - /Users/dylanyeh/models:/models:ro
-    depends_on:
-      db:
-        condition: service_healthy
     networks:
       - app-network
     healthcheck:
@@ -73,6 +68,8 @@ services:
   db:
     image: mysql:8.0
     container_name: arboris-db
+    profiles:
+      - mysql
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-ChangeMe_RootPassword123}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-arboris}

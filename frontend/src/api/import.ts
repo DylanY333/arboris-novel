@@ -42,7 +42,6 @@ export interface ExtractionResultPayload {
   timeline?: any
   plot_points?: any
   custom?: Record<string, any>
-  novel_decomp?: NovelDecompRuntimePayload
   mapping?: {
     project_id: string
     import_id: number
@@ -51,41 +50,6 @@ export interface ExtractionResultPayload {
     plot_edges_written: number
     storylines_written: number
   }
-}
-
-export interface NovelDecompIngestReport {
-  total_documents: number
-  total_chunks: number
-  total_embedded?: number
-  success?: boolean
-  [key: string]: unknown
-}
-
-export interface NovelDecompRuntimePayload {
-  status: string
-  invariant_id: string
-  canonical_ingest_path: string
-  documents_prepared: number
-  ingest_report: NovelDecompIngestReport
-  [key: string]: unknown
-}
-
-export const isNovelDecompRuntimePayload = (value: unknown): value is NovelDecompRuntimePayload => {
-  if (!value || typeof value !== 'object') {
-    return false
-  }
-  const payload = value as Record<string, unknown>
-  const ingestReport = payload.ingest_report
-  return (
-    typeof payload.status === 'string' &&
-    typeof payload.invariant_id === 'string' &&
-    typeof payload.canonical_ingest_path === 'string' &&
-    typeof payload.documents_prepared === 'number' &&
-    !!ingestReport &&
-    typeof ingestReport === 'object' &&
-    typeof (ingestReport as Record<string, unknown>).total_documents === 'number' &&
-    typeof (ingestReport as Record<string, unknown>).total_chunks === 'number'
-  )
 }
 
 export interface ExtractionPlanTask {

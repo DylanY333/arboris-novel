@@ -1,4 +1,0 @@
-worldbook_context /api/worldbook/entities/1/context -> 200
-llm_config /api/llm-config -> 200
-writingdesk_snapshots_index /api/writingdesk/snapshots/index -> 200
-prompt_modules /api/prompt-modules/ -> 200
