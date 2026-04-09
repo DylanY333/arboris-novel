@@ -7,11 +7,12 @@ from ...core.dependencies import get_current_user
 from ...db.session import get_session
 from ...schemas.user import UserInDB
 from ...schemas.worldbook import (
+    WorldbookCharacterWithProfile,
+    WorldbookContextResponse,
+    WorldbookEntityContextResponse,
     WorldbookEntityCreate,
     WorldbookEntityRead,
     WorldbookEntityUpdate,
-    WorldbookContextResponse,
-    WorldbookCharacterWithProfile,
 )
 from ...services.worldbook_service import WorldbookService
 
@@ -65,6 +66,32 @@ async def update_entity(
     if not updated:
         raise HTTPException(status_code=404, detail="Worldbook entity not found")
     return WorldbookEntityRead.model_validate(updated)
+
+
+@router.get("/entities/{entity_id}/context", response_model=WorldbookEntityContextResponse)
+async def get_entity_context(
+    entity_id: int,
+    service: WorldbookService = Depends(get_service),
+    current_user: UserInDB = Depends(get_current_user),
+) -> WorldbookEntityContextResponse:
+    entity = await service.get(entity_id)
+    if not entity:
+        raise HTTPException(status_code=404, detail="Worldbook entity not found")
+
+    details = await service.get_entity_context_details(entity)
+    return WorldbookEntityContextResponse(
+        entity=WorldbookEntityRead.model_validate(entity),
+        recent_notes=details.get("recent_notes") or [],
+        related_rag_snippets=[{"text": item} for item in (details.get("related_rag_snippets") or [])],
+        retrieval_provenance=details.get("retrieval_provenance")
+        or {
+            "strategy": "unavailable",
+            "worldbook_filters_applied": False,
+            "worldbook_hints_applied": False,
+            "fallback_used": False,
+            "snippet_count": 0,
+        },
+    )
 
 
 @router.get("/characters/{entity_id}", response_model=WorldbookCharacterWithProfile)

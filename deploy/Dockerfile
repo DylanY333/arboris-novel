@@ -3,18 +3,37 @@
 # ============================================
 FROM node:20-slim AS frontend-builder
 
+ARG NPM_REGISTRY=https://registry.npmmirror.com
+ARG NPM_REGISTRY_FALLBACK=https://registry.npmjs.org
 WORKDIR /frontend
-
-# 配置 npm 使用中国镜像源
-RUN npm config set registry https://registry.npmmirror.com
 
 # 复制前端依赖文件
 COPY frontend/package*.json ./
 
-RUN npm install
-
-# 安装前端依赖
-RUN npm ci --prefer-offline --no-audit
+# 安装前端依赖（以 lockfile 为准，且强制验证关键构建二进制存在）
+RUN set -eux; \
+    rewrite_lock_host() { \
+      local target="${1%/}"; \
+      sed -i "s#https://registry.npmjs.org/#${target}/#g" package-lock.json; \
+      sed -i "s#https://repo.huaweicloud.com/repository/npm/#${target}/#g" package-lock.json; \
+      sed -i "s#https://registry.npmmirror.com/#${target}/#g" package-lock.json; \
+    }; \
+    install_and_verify() { \
+      npm ci --no-audit --no-fund --fetch-retries=5 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=15000; \
+      test -x node_modules/.bin/run-p; \
+      test -x node_modules/.bin/vite; \
+      test -x node_modules/.bin/vue-tsc; \
+    }; \
+    npm config set registry ${NPM_REGISTRY}; \
+    rewrite_lock_host ${NPM_REGISTRY}; \
+    (install_and_verify && echo "npm_ci_registry=${NPM_REGISTRY}") || { \
+      echo "WARN: npm ci failed/incomplete with ${NPM_REGISTRY}, fallback to ${NPM_REGISTRY_FALLBACK}" >&2; \
+      rm -rf node_modules; \
+      npm config set registry ${NPM_REGISTRY_FALLBACK}; \
+      rewrite_lock_host ${NPM_REGISTRY_FALLBACK}; \
+      install_and_verify; \
+      echo "npm_ci_registry=${NPM_REGISTRY_FALLBACK}"; \
+    }
 
 # 复制前端源码
 COPY frontend/ ./
@@ -27,9 +46,12 @@ RUN npm run build
 # ============================================
 FROM python:3.11-slim
 
-# 配置 apt 使用中国镜像源
-RUN sed -i 's/deb.debian.org/mirrors.tuna.tsinghua.edu.cn/g' /etc/apt/sources.list.d/debian.sources && \
-    sed -i 's|security.debian.org/debian-security|mirrors.tuna.tsinghua.edu.cn/debian-security|g' /etc/apt/sources.list.d/debian.sources
+ARG APT_MIRROR=deb.debian.org
+ARG APT_SECURITY_MIRROR=security.debian.org
+
+# 可配置 apt mirror（默认官方源；需要镜像时通过 --build-arg 覆盖）
+RUN sed -i "s/deb.debian.org/${APT_MIRROR}/g" /etc/apt/sources.list.d/debian.sources && \
+    sed -i "s|security.debian.org/debian-security|${APT_SECURITY_MIRROR}/debian-security|g" /etc/apt/sources.list.d/debian.sources
 
 WORKDIR /app
 
@@ -43,8 +65,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# 配置 pip 使用中国镜像源
-RUN pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
+ARG PIP_INDEX_URL=https://pypi.org/simple
+# 可配置 pip index（默认官方源；需要镜像时通过 --build-arg 覆盖）
+RUN pip config set global.index-url ${PIP_INDEX_URL}
 
 # 复制后端依赖文件
 COPY backend/requirements.txt .
@@ -54,6 +77,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # 复制后端应用代码
 COPY backend/ ./
+COPY knowledge_hot_core/ ./knowledge_hot_core/
 
 # 清理可能被带入的 SQLite 数据文件，确保首次启动时根据环境变量初始化管理员密码
 RUN rm -rf /app/storage && mkdir -p /app/storage

@@ -1,0 +1,18 @@
+{
+  "schema": "p0_rebuild_network_switch_receipt_v1",
+  "status": "PASS",
+  "timestamp_utc": "2026-04-09T11:17:39Z",
+  "npm_error_exit_handler_present": false,
+  "npm_error_lines_present": false,
+  "network_switch": {
+    "primary_registry": "https://registry.npmmirror.com",
+    "fallback_registry": "https://registry.npmjs.org"
+  },
+  "artifacts": {
+    "rebuild_log": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/docs/runbooks/novelsys_memory_contract/evidence/p0_docker_rebuild_network_switch_v1.log",
+    "page_log": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/docs/runbooks/novelsys_memory_contract/evidence/p0_live_page_checks_after_rebuild_v2.log",
+    "api_log": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/docs/runbooks/novelsys_memory_contract/evidence/p0_live_api_checks_after_rebuild_v2.log",
+    "drift_report": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/docs/runbooks/novelsys_memory_contract/evidence/drift_check_v2_report.json",
+    "smoke_review": "/Users/dylanyeh/Dev/Projects/arboris-novel-v1.1.0-enhanced/docs/runbooks/novelsys_memory_contract/evidence/p0_live_smoke_review_v2.md"
+  }
+}
