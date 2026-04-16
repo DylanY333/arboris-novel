@@ -92,6 +92,41 @@ class WorldbookService:
             },
         }
 
+    async def get_entity_context_details(self, entity: WorldbookEntity) -> Dict[str, Any]:
+        return {
+            "recent_notes": self._extract_recent_notes(entity),
+            "related_rag_snippets": [],
+            "retrieval_provenance": {
+                "strategy": "unavailable",
+                "worldbook_filters_applied": False,
+                "worldbook_hints_applied": False,
+                "fallback_used": False,
+                "snippet_count": 0,
+            },
+        }
+
+    @staticmethod
+    def _extract_recent_notes(entity: WorldbookEntity) -> list[str]:
+        data = entity.data if isinstance(entity.data, dict) else {}
+        world_meta = data.get("world_meta") or data.get("worldMeta") or {}
+        notes: list[str] = []
+
+        def _append_note(value: Any) -> None:
+            if isinstance(value, str):
+                cleaned = value.strip()
+                if cleaned and cleaned not in notes:
+                    notes.append(cleaned)
+            elif isinstance(value, list):
+                for item in value:
+                    _append_note(item)
+
+        _append_note(data.get("notes"))
+        _append_note(data.get("note"))
+        if isinstance(world_meta, dict):
+            _append_note(world_meta.get("notes"))
+        _append_note(data.get("rumors"))
+        return notes[:5]
+
     @staticmethod
     def _sanitize_character_payload(payload_dict: Dict[str, Any]) -> Dict[str, Any]:
         """Remove psychology/voice/growth payloads for character nodes to keep CharacterProfile as the source of truth."""

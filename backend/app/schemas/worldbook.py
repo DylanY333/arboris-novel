@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, List, Optional
+from typing import Any, List, Literal, Optional
 from pydantic import BaseModel, Field
 
 from .character import CharacterProfile
@@ -78,6 +78,25 @@ class NovelMemoryBrief(BaseModel):
     open_loops: List[str] = Field(default_factory=list)
     resolved_loops: List[str] = Field(default_factory=list)
     notes: Optional[str] = None
+
+
+class WorldbookEntityContextSnippet(BaseModel):
+    text: str
+
+
+class WorldbookEntityContextProvenance(BaseModel):
+    strategy: Literal["unavailable", "entity_linked", "hint_fallback", "no_match", "error"]
+    worldbook_filters_applied: bool = False
+    worldbook_hints_applied: bool = False
+    fallback_used: bool = False
+    snippet_count: int = 0
+
+
+class WorldbookEntityContextResponse(BaseModel):
+    entity: WorldbookEntityRead
+    recent_notes: List[str] = Field(default_factory=list)
+    related_rag_snippets: List[WorldbookEntityContextSnippet] = Field(default_factory=list)
+    retrieval_provenance: WorldbookEntityContextProvenance
 
 
 class WorldbookContextResponse(BaseModel):
