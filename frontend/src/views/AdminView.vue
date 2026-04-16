@@ -131,7 +131,7 @@ const handleMenuSelect = (key: string) => {
     return
   }
   activeKey.value = key
-  router.replace({ name: 'admin', query: { tab: key } })
+  router.replace({ name: 'Admin', query: { tab: key } })
 }
 
 const activeComponent = computed(() => components[activeKey.value])

@@ -46,6 +46,67 @@ def _entry_exists(entries: List[Dict[str, Any]], snapshot_id: str) -> bool:
     return any(entry.get("snapshot_id") == snapshot_id for entry in entries)
 
 
+def _as_mapping(value: Any) -> Dict[str, Any]:
+    return value if isinstance(value, dict) else {}
+
+
+def _coerce_str(value: Any) -> Optional[str]:
+    if isinstance(value, str):
+        stripped = value.strip()
+        return stripped or None
+    return None
+
+
+def _coerce_int(value: Any) -> Optional[int]:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, str):
+        stripped = value.strip()
+        if stripped.isdigit() or (stripped.startswith("-") and stripped[1:].isdigit()):
+            try:
+                return int(stripped)
+            except ValueError:
+                return None
+    return None
+
+
+def _extract_resume_metadata(snapshot_body: Dict[str, Any]) -> Dict[str, Any]:
+    candidates = [
+        _as_mapping(snapshot_body.get("payload_v3")).get("orchestrator_context"),
+        _as_mapping(snapshot_body.get("snapshot")).get("orchestrator_context"),
+        _as_mapping(_as_mapping(snapshot_body.get("rendered")).get("snapshot")).get("orchestrator_context"),
+        snapshot_body.get("orchestrator_context"),
+    ]
+
+    project_id: Optional[str] = None
+    chapter_id: Optional[int] = None
+    route_hint: Optional[str] = None
+
+    for candidate in candidates:
+        context = _as_mapping(candidate)
+        if not context:
+            continue
+        project_id = project_id or _coerce_str(context.get("project_id") or context.get("projectId"))
+        chapter_id = chapter_id if chapter_id is not None else _coerce_int(context.get("chapter_id") or context.get("chapterId"))
+        route_hint = route_hint or _coerce_str(context.get("route_hint") or context.get("routeHint") or context.get("resume_path"))
+
+    if route_hint is None and (project_id is not None or chapter_id is not None):
+        route_hint = "/writing-desk"
+
+    metadata: Dict[str, Any] = {}
+    if project_id is not None:
+        metadata["project_id"] = project_id
+    if chapter_id is not None:
+        metadata["chapter_id"] = chapter_id
+    if route_hint is not None:
+        metadata["route_hint"] = route_hint
+    return metadata
+
+
 def record_snapshot(
     *,
     snapshot_body: Dict[str, Any],
@@ -73,6 +134,7 @@ def record_snapshot(
         "created_at": created_at or _iso_utc_now(),
         "relative_path": relative_path,
         "producer_task_id": producer_task_id,
+        **_extract_resume_metadata(snapshot_body),
     }
 
     index = _load_index(index_path)

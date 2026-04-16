@@ -7,13 +7,15 @@ const router = createRouter({
     // 主入口 / 儀表板
     {
       path: '/',
-      name: 'Dashboard',
-      component: () => import('@/views/MainDashboardView.vue'),
-      meta: { requiresAuth: true, title: '主控制台' },
+      name: 'Home',
+      component: () => import('@/views/WorkspaceEntry.vue'),
+      meta: { requiresAuth: true, title: '创作中心 Home' },
     },
     {
       path: '/dashboard',
-      redirect: { name: 'Dashboard' },
+      name: 'Dashboard',
+      component: () => import('@/views/MainDashboardView.vue'),
+      meta: { requiresAuth: true, title: '主控制台' },
     },
     // Chat / 靈感
     {
@@ -161,13 +163,13 @@ const router = createRouter({
     {
       path: '/rag-debug',
       name: 'RAGDebug',
-      component: () => import('@/views/RAGDebugView.vue'),
+      redirect: { name: 'RAGDebugPanelV3' },
       meta: { requiresAuth: true, title: 'RAG Debug' },
     },
     {
       path: '/rag/debug',
       name: 'RAGDebugAlt',
-      component: () => import('@/views/RAGDebugView.vue'),
+      redirect: { name: 'RAGDebugPanelV3' },
       meta: { requiresAuth: true, title: 'RAG Debug' },
     },
     {
@@ -305,8 +307,8 @@ router.beforeEach(async (to, from, next) => {
   } else if (requiresAdmin && !isAdmin) {
     next('/') // Redirect to a non-admin page if not an admin
   } else if (isAuthenticated && mustChangePassword) {
-    if (to.name !== 'admin' || to.query.tab !== 'password') {
-      next({ name: 'admin', query: { tab: 'password' } })
+    if (to.name !== 'Admin' || to.query.tab !== 'password') {
+      next({ name: 'Admin', query: { tab: 'password' } })
     } else {
       next()
     }

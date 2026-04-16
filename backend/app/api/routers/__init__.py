@@ -4,6 +4,7 @@ from . import (
     admin,
     auth,
     batch_jobs,
+    dashboard_summary,
     chat_assistant,
     creative,
     council,
@@ -25,6 +26,7 @@ from . import (
     rewrite,
     habits,
     voice,
+    home_summary,
     prompt_engine,
     rag_author,
     rag_engine,
@@ -51,6 +53,7 @@ api_router.include_router(story_graph.router)
 api_router.include_router(import_and_extraction.router)
 api_router.include_router(materials.router)
 api_router.include_router(batch_jobs.router)
+api_router.include_router(dashboard_summary.router)
 api_router.include_router(token_meter.router)
 api_router.include_router(chat_assistant.router)
 api_router.include_router(council.router)
@@ -63,6 +66,7 @@ api_router.include_router(highlights.router)
 api_router.include_router(rewrite.router)
 api_router.include_router(habits.router)
 api_router.include_router(voice.router)
+api_router.include_router(home_summary.router)
 api_router.include_router(prompt_engine.router)
 api_router.include_router(rag_author.router)
 api_router.include_router(rag_engine.router)

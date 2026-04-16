@@ -434,7 +434,7 @@
 
 <script setup lang="ts">
 import { reactive, computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useStoryEngineStore } from '@/stores/storyEngine'
 import { useRagStore } from '@/stores/rag'
 import { useRagAdminStore } from '@/stores/ragAdminStore'
@@ -448,6 +448,7 @@ const FORM_STORAGE_KEY = 'writing_desk_form_v1'
 const storyStore = useStoryEngineStore()
 const ragStore = useRagStore()
 const ragAdminStore = useRagAdminStore()
+const route = useRoute()
 const router = useRouter()
 
 const ragHitKey = (hit: RagHit) => hit.doc_id || hit.id || String(hit.chunk_id ?? hit.chunk_index ?? '')
@@ -627,7 +628,7 @@ const filteredResults = computed(() => {
 const onViewInDebug = () => {
   if (!ragStore.query?.trim()) return
   router.push({
-    path: '/rag-debug',
+    path: '/rag/debug/v3',
     query: {
       q: ragStore.query,
       k: String(ragStore.topK),
@@ -729,7 +730,7 @@ const overrideChapterResultWithDraft = () => {
 }
 
 const goIngestion = () => router.push('/rag-ingestion')
-const goDebug = () => router.push('/rag-debug')
+const goDebug = () => router.push('/rag/debug/v3')
 const onPrevRagPage = () => {
   if (ragStore.page > 1) {
     void ragStore.prevPage()
@@ -778,6 +779,12 @@ onMounted(() => {
     }
   } catch (err) {
     console.warn('載入保存的表單失敗', err)
+  }
+
+  const routeProjectId = typeof route.query.project_id === 'string' ? route.query.project_id.trim() : ''
+  if (routeProjectId) {
+    form.project_id = routeProjectId
+    saveCurrentForm()
   }
 })
 </script>

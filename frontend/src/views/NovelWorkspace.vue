@@ -22,7 +22,6 @@
         <div class="flex justify-between items-center mb-8">
           <div class="flex items-center space-x-4">
             <h2 class="text-3xl font-bold text-gray-800">我的小说项目</h2>
-            <router-link v-if="authStore.user?.is_admin" to="/admin" class="text-sm text-indigo-600 hover:text-indigo-800">管理后台</router-link>
           </div>
           <button
             @click="goBack"

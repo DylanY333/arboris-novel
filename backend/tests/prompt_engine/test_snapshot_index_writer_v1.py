@@ -81,3 +81,27 @@ def test_renderer_calls_writer(monkeypatch) -> None:
     out = e2e_render_snapshot_v1.build_e2e_render_snapshot(payload_v3={})
     assert calls["producer_task_id"] == "NS-PE-911-E2E-FullLoop-v1"
     assert calls["snapshot_body"]["final_prompt"] == out["final_prompt"]
+
+
+def test_index_records_resume_metadata(tmp_path: Path) -> None:
+    index_path = tmp_path / "data/snapshots/snapshot_index.json"
+
+    record_snapshot(
+        snapshot_body={
+            "payload_v3": {
+                "orchestrator_context": {
+                    "project_id": "proj-home",
+                    "chapter_id": 7,
+                }
+            }
+        },
+        producer_task_id="NS-PE-911-E2E-FullLoop-v1",
+        created_at="2025-01-03T00:00:00Z",
+        root_dir=tmp_path,
+    )
+
+    data = read_index(index_path)
+    entry = data["snapshots"][0]
+    assert entry["project_id"] == "proj-home"
+    assert entry["chapter_id"] == 7
+    assert entry["route_hint"] == "/writing-desk"
